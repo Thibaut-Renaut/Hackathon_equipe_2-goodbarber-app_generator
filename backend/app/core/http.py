@@ -47,11 +47,15 @@ def _error_for_status(status: int, provider: str, body: str) -> AppError:
 
 def _retry_delay(attempt: int, response: httpx.Response | None) -> float:
     settings = _http_settings()
+    limited = response is not None and response.status_code == 429
+    cap = settings.get("rate_limit_backoff_max_seconds", 60) if limited else settings["backoff_max_seconds"]
     if response is not None and (retry_after := response.headers.get("retry-after")):
         try:
-            return min(float(retry_after), settings["backoff_max_seconds"])
+            return min(float(retry_after), cap)
         except ValueError:
             pass
+    if limited:  # quota par minute (ex. Firecrawl) : attendre que la fenêtre se libère, pas 1 s
+        return min(settings.get("rate_limit_backoff_seconds", 20) * (attempt + 1), cap)
     base = settings["backoff_base_seconds"] * (2**attempt)
     return min(base + random.uniform(0, base / 2), settings["backoff_max_seconds"])
 

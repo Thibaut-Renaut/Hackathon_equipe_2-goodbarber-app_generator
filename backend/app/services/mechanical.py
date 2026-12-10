@@ -20,6 +20,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from app.core.ids import new_id
 from app.services.fact_builder import FactBuilder, find_quote
+from app.services.search_fusion import to_uri
 
 SOCIAL_HOSTS = {
     "facebook.com": "facebook",
@@ -407,7 +408,7 @@ def _assets(
     seen: set[str] = set()
     header_logo_done = False
     for img in images:
-        url = urljoin(base_url, img.src)
+        url = to_uri(urljoin(base_url, img.src))  # src avec accents, espaces ou {…} : format uri valide
         if url in seen or not url.startswith(("http://", "https://")):
             continue
         seen.add(url)
@@ -431,5 +432,5 @@ def _assets(
             break
     og = metadata.get("og:image") or metadata.get("ogImage")
     if isinstance(og, str) and og.startswith(("http://", "https://")) and og not in seen:
-        out.append(_asset(document, og, "photo", "meta_og", metadata.get("og:image:alt"), ["hero"]))
+        out.append(_asset(document, to_uri(og), "photo", "meta_og", metadata.get("og:image:alt"), ["hero"]))
     return out

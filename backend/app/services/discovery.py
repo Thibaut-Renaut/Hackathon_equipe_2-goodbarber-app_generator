@@ -24,8 +24,9 @@ from app.core.errors import AppError
 from app.core.ids import new_id
 from app.providers.base import ProviderCallContext, SearchHit
 from app.services.intake import now_iso
-from app.services.search_fusion import MergedHit, SearchFusion, normalize_url
+from app.services.search_fusion import MergedHit, SearchFusion, normalize_url, to_uri
 
+ENGINE_DOMAINS = ("exa.ai", "tavily.com", "firecrawl.dev")
 KEPT_STATUSES = ("qualified", "queued", "crawled", "partially_crawled", "failed", "blocked")
 WANTED_TYPES = {
     "social_profile": ("social_profile",),
@@ -121,7 +122,8 @@ class SourceDiscovery:
         self.limits = limits
         self.platforms = platforms
         self.max_results = max_results
-        self.excluded = [d.lower().removeprefix("www.") for d in (excluded or [])]
+        # pages des moteurs eux-mêmes (fiches « knowledge » Tavily, pages Exa) : jamais des sources
+        self.excluded = [d.lower().removeprefix("www.") for d in (excluded or [])] + list(ENGINE_DOMAINS)
 
     async def _run(self, query: Query, official_url: str, ctx: ProviderCallContext) -> list[SearchHit]:
         provider = self.searchers[query.provider]
@@ -238,7 +240,7 @@ class SourceDiscovery:
         for url, kind in outbound:
             cand = Candidate(
                 candidate_id=f"c{len(result) + 1}",
-                url=url,
+                url=to_uri(url),
                 domain=registry_domain(url),
                 discovery_method="link_from_official_site",
                 evidence=f"lien présent sur l'accueil du site officiel {official_url}",
@@ -259,7 +261,7 @@ class SourceDiscovery:
                 continue
             if len(result) >= max_candidates:
                 break
-            url = item.alternate_urls[0] if item.alternate_urls else item.url
+            url = to_uri(item.alternate_urls[0] if item.alternate_urls else item.url)
             cand = Candidate(
                 candidate_id=f"c{len(result) + 1}",
                 url=url,
@@ -269,7 +271,7 @@ class SourceDiscovery:
                 queries=list(item.queries),
                 title=item.best_title,
                 snippet=item.best_snippet,
-                alternate_urls=[u for u in item.alternate_urls if u != url],
+                alternate_urls=[to_uri(u) for u in item.alternate_urls if to_uri(u) != url],
                 platform_type=self.platform_type(url),
             )
             result.append(cand)

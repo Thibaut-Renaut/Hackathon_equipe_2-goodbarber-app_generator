@@ -107,3 +107,18 @@ def test_invented_quote_is_rejected_and_real_quote_normalized():
     assert fact["normalized_value"] == "+33495250000"
     assert fact["evidence"][0]["start_offset"] == 100 and fact["evidence"][0]["quote_verified"]
     assert fact["provenance"][0]["agent_prompt_version"] == "fact_extractor@1"
+
+
+def test_asset_urls_with_braces_or_accents_are_valid_uris():
+    html = '<html><body><img src="https://media.cdnws.com/_i/1/fb{630}-99/pâte.jpg" alt="x"></body></html>'
+    result = extract(
+        document=document("x.html"),
+        html=html,
+        metadata_file_text="{}",
+        metadata={"og:image": "https://exemple.fr/images/gâteau 1.jpg"},
+        builder=FactBuilder("prj_01TESTEXTRACTION000000000", "Entité"),
+        max_assets=10,
+    )
+    urls = [a["source_url"] for a in result.assets]
+    assert "https://media.cdnws.com/_i/1/fb%7B630%7D-99/p%C3%A2te.jpg" in urls
+    assert "https://exemple.fr/images/g%C3%A2teau%201.jpg" in urls

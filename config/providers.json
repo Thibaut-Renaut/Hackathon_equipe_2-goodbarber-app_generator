@@ -1,12 +1,14 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Réglages des clients externes (P03). Formats d'API vérifiés sur la documentation officielle le 2026-12-10 : Exa /search (findSimilar déprécié), Tavily /search (Bearer), Firecrawl v2 (scrape, map -> links objets, search -> data.web[]). Les clés sont dans .env, jamais ici.",
+  "_doc": "Réglages des clients externes (P03). Formats d'API vérifiés sur la documentation officielle le 2026-12-10 : Exa /search (findSimilar déprécié), Tavily /search (Bearer), Firecrawl v2 (scrape, map -> links objets, search -> data.web[]). Les clés sont dans .env, jamais ici. http.rate_limit_* : attente après un HTTP 429 sans Retry-After (quotas par minute, ex. Firecrawl 13 req/min).",
   "http": {
     "max_retries": 2,
     "backoff_base_seconds": 0.5,
     "backoff_max_seconds": 8,
     "default_timeout_seconds": 30,
-    "user_agent": "GoodBarberAIBuilder/0.1 (hackathon; public data collection)"
+    "user_agent": "GoodBarberAIBuilder/0.1 (hackathon; public data collection)",
+    "rate_limit_backoff_seconds": 20,
+    "rate_limit_backoff_max_seconds": 60
   },
   "exa": {
     "base_url": "https://api.exa.ai",

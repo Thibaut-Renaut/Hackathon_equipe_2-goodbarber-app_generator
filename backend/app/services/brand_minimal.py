@@ -181,16 +181,32 @@ async def extract_brand_minimal(
         outcome.warnings.append("Aucune page d'accueil collectée : charte non mesurée")
 
     via = "playwright"
-    if home_document is not None and not styles and branding is not None:
+
+    def has_brand_color(measured: dict[str, Any]) -> bool:
+        return any(
+            css_to_hex(_style(measured, sel, "background-color"))
+            for sel in ("header", "nav", *BUTTON_SELECTORS)
+        )
+
+    # secours Firecrawl : rendu refusé OU rendu sans aucune couleur de marque (en-tête / bouton transparents)
+    if home_document is not None and branding is not None and not (styles and has_brand_color(styles)):
         url = home_document.get("final_url") or home_document["url"]
         try:
             raw = await branding(url)
-            styles = styles_from_branding(raw)
-            via = "firecrawl"
+            measured = styles_from_branding(raw)
             atomic_write_json(
                 paths.styles / f"{doc_ref}_firecrawl_branding.json", {"url": url, "branding": raw}
             )
-            outcome.warnings.append("Charte mesurée par Firecrawl (format branding) : rendu local refusé")
+            if has_brand_color(measured) or not styles:  # sinon : on garde la mesure locale
+                styles, via = measured, "firecrawl"
+                outcome.warnings.append(
+                    "Charte mesurée par Firecrawl (format branding) : "
+                    + (
+                        "rendu local refusé"
+                        if not outcome.screenshots
+                        else "aucune couleur de marque au rendu local"
+                    )
+                )
         except AppError as exc:
             outcome.errors.append(exc)
             outcome.warnings.append(f"Branding Firecrawl indisponible : {exc.message[:200]}")
