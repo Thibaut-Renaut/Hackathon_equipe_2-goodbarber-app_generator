@@ -1,11 +1,23 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventSourceLike } from '../api/events'
+import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
 import { GOODBARBER_CREATE_URL } from '../features/create/templates'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import { renderApp } from './render'
+
+/** Rythmes d'affichage à zéro (P10E : file des phrases ; P10F : mode API et assemblage), puis valeurs d'origine. */
+const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
+function fastPacing() {
+  Object.assign(SCENE_PACING, { minBeatMs: 0, liveMinBeatMs: 0 })
+  Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0 })
+}
+function restorePacing() {
+  Object.assign(SCENE_PACING, PACING_DEFAULTS.scene)
+  Object.assign(ASSEMBLY_PACING, PACING_DEFAULTS.assembly)
+}
 
 const cards = () => within(screen.getByRole('list', { name: 'App types' })).getAllByRole('button')
 
@@ -92,13 +104,17 @@ describe('page 2 : formulaire sur un seul écran (/generate)', () => {
   const submitButton = () => screen.getByRole('button', { name: 'Generate my app' })
   const refsInput = () => screen.getByLabelText(/Other references/)
 
-  it('en-tête sans barre d’étapes, titre court, retour, « Demo data », téléphone en attente, bouton dans le flux', async () => {
+  it('en-tête sans barre d’étapes, titre court, retour, « Demo data », iPhone des apps GoodBarber, bouton dans le flux', async () => {
     const { container } = renderApp('/generate')
     expect(await screen.findByRole('heading', { level: 1, name: 'Tell us who you are' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: '← Back to templates' })).toHaveAttribute('href', '/')
     expect(screen.getByText('Demo data')).toBeInTheDocument()
-    expect(screen.getByTestId('phone-placeholder')).toHaveTextContent('Send the form to start the generation')
+    // P10F : iPhone réaliste qui présente les apps GoodBarber (carrousel des captures)
+    const phone = within(screen.getByRole('complementary', { name: 'App preview' }))
+    expect(phone.getByTestId('device-iphone')).toBeInTheDocument()
+    expect(phone.getByTestId('form-phone')).toHaveAttribute('data-mode', 'carousel')
+    expect(phone.getByTestId('carousel-shot')).toHaveAttribute('src', '/gb-create/previews/176.webp')
     expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).not.toBeInTheDocument()
     // le bouton est sous le formulaire, pas dans un pied de page fixe
     expect(submitButton().closest('form')).toBe(screen.getByRole('form', { name: 'Tell us who you are' }))
@@ -202,12 +218,8 @@ describe('page 2 : formulaire sur un seul écran (/generate)', () => {
 })
 
 describe('scène de génération, mode Exemples', () => {
-  beforeEach(() => {
-    SCENE_PACING.minBeatMs = 0
-  })
-  afterEach(() => {
-    SCENE_PACING.minBeatMs = 1500
-  })
+  beforeEach(fastPacing)
+  afterEach(restorePacing)
 
   /** Suit les beats montrés par la scène (attribut data-beat), dès son montage. */
   function recordBeats() {
@@ -317,12 +329,8 @@ class FakeEventSource implements EventSourceLike {
 }
 
 describe('génération en direct, mode API (routes provisoires)', () => {
-  beforeEach(() => {
-    SCENE_PACING.minBeatMs = 0
-  })
-  afterEach(() => {
-    SCENE_PACING.minBeatMs = 1500
-  })
+  beforeEach(fastPacing)
+  afterEach(restorePacing)
 
   it('crée le projet, lance le run, suit le flux et valide par /approve', async () => {
     FakeEventSource.instances = []

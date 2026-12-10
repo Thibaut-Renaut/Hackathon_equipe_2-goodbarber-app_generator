@@ -30,15 +30,25 @@ describe('découpage du bundle', () => {
     }
   })
 
-  it('motion n’est importé que par la page /generate et sa scène (rien pour / ni le Studio)', () => {
+  it('motion n’est importé que par la page /generate et ses composants (rien pour / ni le Studio)', () => {
     const files = (dir: string): string[] =>
       readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? files(path.join(dir, entry.name)) : /\.tsx?$/.test(entry.name) && !dir.startsWith('test') ? [path.join(dir, entry.name).replaceAll('\\', '/')] : [],
       )
     const all = files('.').map((file) => file.replace(/^\.\//, ''))
     const usesMotion = all.filter((file) => staticImports(read(file)).some((source) => source === 'motion' || source.startsWith('motion/')))
-    expect(usesMotion.sort()).toEqual(['components/create/GenerationScene.tsx', 'pages/Generate.tsx'])
-    const importsScene = all.filter((file) => staticImports(read(file)).some((source) => source.endsWith('/GenerationScene')))
-    expect(importsScene).toEqual(['pages/Generate.tsx'])
+    // P10F : téléphone du formulaire et téléphone assemblé, eux aussi propres à /generate
+    expect(usesMotion.sort()).toEqual([
+      'components/create/AssemblyPhone.tsx',
+      'components/create/FormPhone.tsx',
+      'components/create/GenerationScene.tsx',
+      'pages/Generate.tsx',
+    ])
+    const importers = (name: string) => all.filter((file) => staticImports(read(file)).some((source) => source.endsWith(`/${name}`)))
+    expect(importers('GenerationScene')).toEqual(['pages/Generate.tsx'])
+    expect(importers('FormPhone')).toEqual(['pages/Generate.tsx'])
+    expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
+    // le cadre iPhone (sans motion) n'est utilisé que par ces deux téléphones
+    expect(importers('DeviceIphone').sort()).toEqual(['components/create/AssemblyPhone.tsx', 'components/create/FormPhone.tsx'])
   })
 })

@@ -5,7 +5,8 @@ import { ApiError } from '../api/client'
 import { parseReplaySpeed, useRunEvents } from '../api/events'
 import { useArtifactRef } from '../api/hooks'
 import { launchRun } from '../api/runs'
-import { GbHeader, GbPhone, GbPhonePlaceholder } from '../components/create/GbLayout'
+import { FormPhone } from '../components/create/FormPhone'
+import { GbHeader } from '../components/create/GbLayout'
 import { GenerationScene } from '../components/create/GenerationScene'
 import { TagInput } from '../components/create/TagInput'
 import { useGbRootClass } from '../components/create/useGbRootClass'
@@ -13,9 +14,9 @@ import '../components/create/generate.css'
 import { useDataSource } from '../data/DataSourceContext'
 import { useRunContext } from '../data/runContext'
 import { lastPreviewEvent, safePreviewUrl } from '../features/blueprint/preview'
-import { clientProgress } from '../features/create/clientSteps'
+import { clientProgress, verifiedChanges } from '../features/create/clientSteps'
 import { buildIntakeRequest, hasErrors, MAX_REFERENCES, normalizeUrl, validateIntake, type IntakeErrors, type IntakeForm } from '../features/create/intake'
-import { introName } from '../features/create/scene'
+import { introName, siteDomain } from '../features/create/scene'
 import type { AppBlueprint } from '../types/generated'
 
 /** Formulaire vide de la page : les références sont des pastilles (aucune ligne vide à l'avance). */
@@ -26,10 +27,12 @@ const withDraft = (form: IntakeForm, draft: string): IntakeForm => (draft.trim()
 
 /**
  * Page 2 (`/generate`, P10E) : formulaire sur un seul écran, puis scène de génération animée (GenerationScene).
+ * P10F : iPhone réaliste à droite du formulaire (FormPhone : apps GoodBarber, puis le nom saisi en direct) ; pendant
+ * la génération, l'app s'assemble dans le téléphone avec les données réelles du run.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.
  * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples), `?aurora=fluted|flat` (force l'effet du fond).
- * motion (LazyMotion + domMax pour l'animation de layout du téléphone) n'est chargé qu'avec cette page.
+ * motion (LazyMotion + domMax : transitions de layout et d'élément partagé) n'est chargé qu'avec cette page.
  */
 export default function GeneratePage() {
   useGbRootClass()
@@ -52,6 +55,7 @@ export default function GeneratePage() {
     [live.derived, live.events, blueprint.data],
   )
   const generating = activeRunId !== null
+  const syncCount = useMemo(() => verifiedChanges(live.events), [live.events])
 
   const submitted = withDraft(form, draft)
   const errors = validateIntake(submitted)
@@ -126,6 +130,7 @@ export default function GeneratePage() {
                     blueprintRef={blueprint.data ? blueprintRef : null}
                     latestArtifacts={live.derived.latestArtifacts}
                     introName={introName(form.name, normalizeUrl(form.website))}
+                    syncCount={syncCount}
                     runId={activeRunId}
                     demo={source === 'fixtures'}
                     onRelease={() => live.replay?.release()}
@@ -328,9 +333,7 @@ function IntakeFormView({ form, draft, errors, valid, launching, launchError, on
         </form>
       </div>
       <aside className="gb-gen-form-phone" aria-label="App preview">
-        <GbPhone>
-          <GbPhonePlaceholder label="Send the form to start the generation" />
-        </GbPhone>
+        <FormPhone name={form.name} domain={siteDomain(normalizeUrl(form.website))} />
       </aside>
     </div>
   )

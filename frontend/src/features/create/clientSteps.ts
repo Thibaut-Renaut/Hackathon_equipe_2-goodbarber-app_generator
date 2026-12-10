@@ -84,8 +84,8 @@ export interface ClientProgressExtras {
   sectionCount?: number | null
 }
 
-/** Opérations GoodBarber vérifiées (dédoublonnées par `operation_id`). */
-function verifiedChanges(events: readonly WorkflowEvent[]): number {
+/** Opérations GoodBarber vérifiées (dédoublonnées par `operation_id`) : ligne secondaire, et indicateur du téléphone (P10F). */
+export function verifiedChanges(events: readonly WorkflowEvent[]): number {
   const ids = new Set<string>()
   let anonymous = 0
   for (const event of events) {

@@ -19,7 +19,7 @@
  *   `background-position` ;
  * - trois ambiances (froide et lente, chaude, plus chaude et plus vive) superposées : l'étape change seulement
  *   leur opacité (fondu de 1,4 s), donc ni la teinte ni la vitesse ne « sautent » ;
- * - intensité réduite (opacité, flou, masque radial vers le haut à droite, voile blanc) : contraste AA du texte
+ * - intensité réduite (opacité, flou, masque radial, voile blanc ; P10F : centrée sur le téléphone, opacité 0,34) : contraste AA du texte
  *   vérifié par test (src/test/generateScene.test.tsx) ;
  * - effet cannelé (`backdrop-filter: url(#…)`) seulement dans les navigateurs Chromium, repli en dégradé flouté
  *   ailleurs ; fond figé avec `prefers-reduced-motion` et pendant l'écran d'erreur (`paused`).

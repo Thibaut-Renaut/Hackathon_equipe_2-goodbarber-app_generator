@@ -1,15 +1,24 @@
-import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
+import { AnimatePresence, LayoutGroup, m, useReducedMotion, type Transition } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { endpoints } from '../../api/endpoints'
+import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
+import { useDataSource } from '../../data/DataSourceContext'
+import { useRunContext } from '../../data/runContext'
+import { findFontAsset } from '../../features/blueprint/resolve'
+import { ASSEMBLY_PACING, assemblyData, MAX_SOURCE_CARDS, nextRevealStep, sourcesSummary, themeSummary, type AssemblyData } from '../../features/create/assembly'
 import { CLIENT_STEPS, type ClientProgress } from '../../features/create/clientSteps'
-import { beatStepIndex, sceneCopy, sourceChips, targetBeat } from '../../features/create/scene'
+import { beatStepIndex, SCENE_PACING, sceneCopy, targetBeat } from '../../features/create/scene'
+import { LAYOUT_IDS } from '../../features/create/stage'
+import { useAssemblyReveal } from '../../features/create/useAssemblyReveal'
+import { useLongWait } from '../../features/create/useLongWait'
 import { usePacedBeats } from '../../features/create/usePacedBeats'
 import type { LiveSource } from '../../features/run/derive'
-import type { AppBlueprint } from '../../types/generated'
-import { DesignedPreview } from '../phone/DesignedPreview'
+import type { AppBlueprint, AssetInventory, BrandDesign, ContentPackage, SourceRegistry } from '../../types/generated'
+import { useScopedFont } from '../phone/useScopedFont'
+import { AssemblyPhone } from './AssemblyPhone'
 import { AuroraBackground, type AuroraTone } from './AuroraBackground'
-import { GbPhonePlaceholder } from './GbLayout'
 
 export interface GenerationSceneProps {
   progress: ClientProgress
@@ -17,8 +26,10 @@ export interface GenerationSceneProps {
   blueprint: AppBlueprint | null
   blueprintRef: string | null
   latestArtifacts: Record<string, string>
-  /** Nom saisi (ou domaine du site), montré en grand à l'étape « Your info ». */
+  /** Nom saisi (ou domaine du site) : nom de l'app dans le header tant que le blueprint n'en donne pas. */
   introName: string | null
+  /** Opérations GoodBarber vérifiées (sync_operation). */
+  syncCount: number
   demo: boolean
   runId: string | null
   onRelease: () => void
@@ -31,229 +42,283 @@ export interface GenerationSceneProps {
 
 const EASE_OUT: Transition['ease'] = [0.22, 1, 0.36, 1]
 
+
 function toneOf(stepIndex: number): AuroraTone {
   if (stepIndex <= 1) return 'cool'
   if (stepIndex === 2) return 'warm'
   return 'hot'
 }
 
-/** Positions des pastilles de sources autour du centre de la zone visuelle (ellipse, ordre fixe). */
-function chipOffset(index: number): { x: number; y: number } {
-  const angle = -Math.PI / 2 + index * ((2 * Math.PI) / 6) + (index % 2 ? 0.25 : 0)
-  return { x: Math.round(Math.cos(angle) * 170), y: Math.round(Math.sin(angle) * 130) }
+/** Le BlueprintPhone est chargé une fois (même module que DesignedPreview) : le relais attend son code. */
+let blueprintPhoneChunk: Promise<unknown> | null = null
+type ChunkState = 'idle' | 'loading' | 'ready' | 'failed'
+function useBlueprintPhoneChunk(wanted: boolean): ChunkState {
+  const [state, setState] = useState<ChunkState>('idle')
+  useEffect(() => {
+    if (!wanted || state === 'ready' || state === 'failed') return
+    let alive = true
+    blueprintPhoneChunk ??= import('../phone/BlueprintPhone')
+    blueprintPhoneChunk.then(
+      () => alive && setState('ready'),
+      () => alive && setState('failed'),
+    )
+    return () => {
+      alive = false
+    }
+  }, [wanted, state])
+  return wanted && state === 'idle' ? 'loading' : state
 }
 
 /**
- * Scène de génération (P10E) : une phrase, une ligne secondaire, 5 points d'avancement ; le fond aurore et
- * une chorégraphie par étape (nom, sources, téléphone, rubriques, app prête). Le beat montré suit l'avancement
- * réel du run, au rythme de usePacedBeats (jamais plus d'un changement de phrase toutes les 1,5 s).
+ * Scène de génération (P10E, refondue en P10F « assemblage en direct ») : le téléphone est au centre dès le
+ * lancement et l'app s'y assemble avec les vraies données, à chaque événement (sources autour, charte qui glisse
+ * dans le téléphone, police, logo, phrase d'accueil, rubriques), puis le BlueprintPhone complet prend le relais.
+ * La phrase principale (plus discrète, à gauche) et les 5 points suivent l'avancement réel.
+ * Rythme : mode API, aucun ralentissement (600 ms de lisibilité pour la phrase) ; mode Exemples, file de P10E.
  */
 export function GenerationScene(props: GenerationSceneProps) {
-  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
-  const beat = usePacedBeats(targetBeat(progress))
+  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, syncCount, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
+  const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs)
   const reduce = useReducedMotion() ?? false
+  const { source } = useDataSource()
+  const { projectId } = useRunContext()
 
   const failed = beat === 'failed'
   const ready = beat === 'ready'
-  const stepIndex = failed ? progress.currentIndex : beatStepIndex(beat)
+  const stepIndex = failed ? -1 : beatStepIndex(beat)
+  const shownStep = failed ? progress.currentIndex : stepIndex
   const link = demo ? null : previewUrl
   const copy = sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
-  const chips = useMemo(() => sourceChips(sources), [sources])
-  const sections = useMemo(() => sectionLabels(blueprint), [blueprint])
-  const showPhone = !failed && stepIndex >= 2
 
-  // reduced motion : de simples fondus courts (MotionConfig neutralise déjà les déplacements)
-  const fade: Transition = reduce ? { duration: 0.2 } : { duration: 0.7, ease: EASE_OUT }
+  // artefacts annoncés (lus seulement après leur artifact_created, à la version annoncée)
+  const brand = useArtifactRef<BrandDesign>(latestArtifacts.brand_design ?? null)
+  const inventory = useArtifactRef<AssetInventory>(latestArtifacts.asset_inventory ?? null)
+  const registry = useArtifactRef<SourceRegistry>(latestArtifacts.source_registry ?? null)
+  const content = useArtifactRef<ContentPackage>(latestArtifacts.content_package ?? null)
+
+  const raw = useMemo(
+    () =>
+      assemblyData({
+        sources,
+        registry: registry.data ?? null,
+        brand: brand.data ?? null,
+        blueprint,
+        inventory: inventory.data ?? null,
+        introName,
+        syncCount,
+      }),
+    [sources, registry.data, brand.data, blueprint, inventory.data, introName, syncCount],
+  )
+  // logo : seulement s'il peut être affiché (servi par le backend) ; sinon le nom reste seul, sans emplacement vide
+  const logoSrc = raw.logo && source === 'api' && projectId ? endpoints.asset(projectId, raw.logo.asset.asset_id) : null
+  const data: AssemblyData = useMemo(() => (logoSrc ? raw : { ...raw, logo: null }), [raw, logoSrc])
+
+  // relais : le BlueprintPhone a tout ce qu'il lit (mêmes requêtes que DesignedPreview, en cache) et son code
+  const chunk = useBlueprintPhoneChunk(Boolean(blueprint))
+  const loading = [content, brand, inventory, registry].some((resource) => resource.isLoading)
+  const phoneReady = Boolean(blueprint && blueprintRef) && chunk === 'ready' && !loading
+  const gates = { stepIndex, phoneReady }
+  const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs)
+  // la carte de validation se pose sur le téléphone assemblé : elle attend la fin de l'assemblage
+  // (relais fait, ou plus rien à montrer ni à charger : données absentes, code du BlueprintPhone indisponible)
+  const assembling =
+    !reveal.handoff &&
+    (nextRevealStep(reveal, data, gates, 'phone') !== null ||
+      nextRevealStep(reveal, data, gates, 'dock') !== null ||
+      (data.sections.length > 0 && Boolean(blueprint) && (loading || chunk === 'loading')))
+
+  // polices du thème servies par le backend (essai A3), comme le BlueprintPhone : même rendu au relais
+  const headingFont = useScopedFont(useMemo(() => (data.theme ? findFontAsset(data.theme.fonts.heading.family, inventory.data) : null), [data.theme, inventory.data]))
+  const bodyFont = useScopedFont(useMemo(() => (data.theme ? findFontAsset(data.theme.fonts.body.family, inventory.data) : null), [data.theme, inventory.data]))
+
+  const longWait = useLongWait(!ready && !failed && beat !== 'review')
+
+  const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
+  const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)
+  const summaries = [sourcesSummary(reveal.sources), themeSummary(reveal)].filter(Boolean).join('. ')
+
+  const fade: Transition = reduce ? { duration: 0.2 } : { duration: 0.6, ease: EASE_OUT }
   const spring: Transition = reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 110, damping: 20, mass: 1 }
-  const settle: Transition = reduce ? { duration: 0.2 } : { type: 'spring', bounce: 0.32, duration: 0.95 }
 
   return (
     <section className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label="Creating your app" data-beat={beat}>
-      <AuroraBackground tone={toneOf(stepIndex)} paused={failed} fluted={fluted} />
-      <div className="gb-scene-stage">
-        <m.div layout="position" transition={{ layout: settle }} className="gb-scene-copy">
-          <div aria-live="polite" aria-atomic="true">
-            <div className="gb-scene-stack">
-              <AnimatePresence initial={false}>
-                <m.h1
-                  key={copy.headline}
-                  className="gb-scene-headline"
-                  data-testid="scene-headline"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
-                  transition={fade}
-                >
-                  {copy.headline}
-                </m.h1>
-              </AnimatePresence>
+      <AuroraBackground tone={toneOf(shownStep)} paused={failed} fluted={fluted} />
+      <LayoutGroup>
+        <div className="gb-scene-stage">
+          <div className="gb-scene-copy">
+            <div aria-live="polite" aria-atomic="true">
+              <div className="gb-scene-stack">
+                <AnimatePresence initial={false}>
+                  <m.h1
+                    key={copy.headline}
+                    className="gb-scene-headline"
+                    data-testid="scene-headline"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={fade}
+                  >
+                    {copy.headline}
+                  </m.h1>
+                </AnimatePresence>
+              </div>
+              <div className="gb-scene-stack">
+                <AnimatePresence initial={false}>
+                  <m.p
+                    key={copy.secondary}
+                    className="gb-scene-secondary"
+                    data-testid="scene-secondary"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ ...fade, delay: reduce ? 0 : 0.08 }}
+                  >
+                    {copy.secondary}
+                  </m.p>
+                </AnimatePresence>
+              </div>
             </div>
-            <div className="gb-scene-stack">
-              <AnimatePresence initial={false}>
-                <m.p
-                  key={copy.secondary}
-                  className="gb-scene-secondary"
-                  data-testid="scene-secondary"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ ...fade, delay: reduce ? 0 : 0.08 }}
-                >
-                  {copy.secondary}
+
+            <AnimatePresence>
+              {longWait && (
+                <m.p key="wait" className="gb-scene-wait" data-testid="long-wait" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+                  This can take a few minutes. Your app keeps building, you can leave this tab open.
                 </m.p>
-              </AnimatePresence>
-            </div>
+              )}
+            </AnimatePresence>
+            {/* « We'll email you when it's ready » : prévu derrière CLIENT_CAPABILITIES.emailWhenReady (features/create/capabilities.ts),
+                désactivé tant que le backend n'envoie pas d'e-mail ; aucun champ e-mail n'est affiché d'ici là. */}
+
+            <p className="sr-only" data-testid="assembly-summary">
+              {summaries}
+            </p>
+
+            <ProgressDots index={Math.max(0, shownStep)} failed={failed} transition={spring} />
+
+            <AnimatePresence>
+              {ready && (
+                <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
+                  {link ? (
+                    <a className="gb-next" href={link} target="_blank" rel="noopener noreferrer">
+                      Open my app in GoodBarber
+                    </a>
+                  ) : (
+                    <button type="button" className="gb-next" disabled aria-describedby="gb-open-why">
+                      Open my app in GoodBarber
+                    </button>
+                  )}
+                  <Link className="gb-link" to={studioLink}>
+                    See how it was built
+                  </Link>
+                  {!link && (
+                    <span id="gb-open-why" hidden>
+                      {demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
+                    </span>
+                  )}
+                </m.div>
+              )}
+              {failed && (
+                <m.div key="failed" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
+                  <button type="button" className="gb-next" onClick={onTryAgain}>
+                    Try again
+                  </button>
+                  <Link className="gb-link" to={studioLink}>
+                    See what happened
+                  </Link>
+                </m.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <ProgressDots index={Math.max(0, stepIndex)} failed={failed} transition={spring} />
-
-          <AnimatePresence>
-            {ready && (
-              <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
-                {link ? (
-                  <a className="gb-next" href={link} target="_blank" rel="noopener noreferrer">
-                    Open my app in GoodBarber
-                  </a>
-                ) : (
-                  <button type="button" className="gb-next" disabled aria-describedby="gb-open-why">
-                    Open my app in GoodBarber
-                  </button>
-                )}
-                <Link className="gb-link" to={studioLink}>
-                  See how it was built
-                </Link>
-                {!link && (
-                  <span id="gb-open-why" hidden>
-                    {demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
-                  </span>
-                )}
-              </m.div>
-            )}
-            {failed && (
-              <m.div key="failed" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
-                <button type="button" className="gb-next" onClick={onTryAgain}>
-                  Try again
-                </button>
-                <Link className="gb-link" to={studioLink}>
-                  See what happened
-                </Link>
-              </m.div>
-            )}
-          </AnimatePresence>
-        </m.div>
-
-        <m.div layout="position" transition={{ layout: settle }} className="gb-scene-visual">
-          <AnimatePresence>
-            {beat === 'info' && introName && (
-              <m.p
-                key="name"
-                className="gb-scene-name"
-                initial={{ opacity: 0, scale: 0.94, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 1.04, y: -12 }}
-                transition={{ ...fade, duration: reduce ? 0.2 : 0.9 }}
-              >
-                {introName}
-              </m.p>
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {beat === 'research' &&
-              chips.map((chip, index) => {
-                const offset = chipOffset(index)
-                return (
-                  <m.span
-                    key={chip.key}
-                    className="gb-scene-chip"
-                    data-testid="source-chip"
-                    initial={{ opacity: 0, scale: 0.85, x: offset.x * 0.7, y: offset.y * 0.7 }}
-                    animate={{ opacity: 1, scale: 1, x: offset.x, y: offset.y }}
-                    // « se rassemblent » : retour vers le centre en sortant
-                    exit={{ opacity: 0, scale: 0.6, x: 0, y: 0, transition: reduce ? { duration: 0.2 } : { duration: 0.6, ease: EASE_OUT } }}
-                    transition={{ ...spring, delay: reduce ? 0 : index * 0.22 }}
-                  >
-                    {chip.label}
-                  </m.span>
-                )
-              })}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {showPhone && (
-              <m.div
-                key="phone"
-                className="gb-scene-phone"
-                initial={{ opacity: 0, x: 80, scale: 0.97 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.3 } }}
-                transition={spring}
-              >
-                <div className="gb-phone-screen">
-                  <AnimatePresence initial={false}>
-                    {blueprint && blueprintRef ? (
-                      <m.div key={blueprintRef} className="gb-scene-phone-app" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0.2 : 0.9, ease: EASE_OUT }}>
-                        <DesignedPreview
-                          variant="bare"
-                          blueprint={blueprint}
-                          blueprintRef={blueprintRef}
-                          latestArtifacts={latestArtifacts}
-                          fallback={<GbPhonePlaceholder label="We're designing your app…" />}
-                        />
-                      </m.div>
-                    ) : (
-                      <m.div key="placeholder" className="gb-scene-phone-app" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
-                        <GbPhonePlaceholder label="We're designing your app…" />
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-
-                  <AnimatePresence>
-                    {beat === 'building' && sections.length > 0 && (
-                      <m.ul
-                        key="sections"
-                        className="gb-scene-sections"
-                        aria-label="Your sections"
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={fade}
-                      >
-                        {sections.map((label, index) => (
-                          <m.li
-                            key={label}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ ...spring, delay: reduce ? 0 : 0.25 + index * 0.18 }}
-                          >
-                            {label}
-                          </m.li>
-                        ))}
-                      </m.ul>
-                    )}
-                  </AnimatePresence>
-                </div>
-
+          <div className="gb-scene-center">
+            <AssemblyPhone
+              data={data}
+              reveal={reveal}
+              logoSrc={logoSrc}
+              loadedFonts={{ heading: headingFont, body: bodyFont }}
+              blueprint={blueprint}
+              blueprintRef={blueprintRef}
+              latestArtifacts={latestArtifacts}
+              highlighted={ready}
+              overlay={
                 <AnimatePresence>
-                  {beat === 'review' && progress.waitingReview && (
+                  {beat === 'review' && progress.waitingReview && !assembling && (
                     <ReviewCard key="review" runId={runId} reviewId={progress.waitingReview.reviewId} demo={demo} onRelease={onRelease} transition={spring} />
                   )}
                 </AnimatePresence>
-              </m.div>
+              }
+            />
+          </div>
+
+          <div className="gb-scene-side" aria-hidden="true">
+            <m.ul layout className="gb-scene-sources" data-testid="source-cards">
+              <AnimatePresence initial={false} mode="popLayout">
+                {showSources &&
+                  visibleSources.map((card) => (
+                    <m.li
+                      key={card.key}
+                      layout
+                      className="gb-scene-chip"
+                      data-testid="source-chip"
+                      initial={{ opacity: 0, x: -40, scale: 0.9 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.35 } }}
+                      transition={spring}
+                    >
+                      <span className="gb-scene-chip-domain">{card.domain}</span>
+                      {card.typeLabel && <span className="gb-scene-chip-type">{card.typeLabel}</span>}
+                    </m.li>
+                  ))}
+              </AnimatePresence>
+            </m.ul>
+
+            <AnimatePresence>
+              {reveal.palette === 'shown' && (
+                <m.div key="palette" className="gb-scene-palette" data-testid="palette" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+                  {data.swatches.map((swatch, index) => (
+                    <m.span
+                      key={swatch.role}
+                      layoutId={swatch.role === 'background' || swatch.role === 'primary' ? LAYOUT_IDS.swatch(swatch.role) : undefined}
+                      className="gb-scene-swatch"
+                      data-testid="swatch"
+                      data-color={swatch.value}
+                      style={{ background: swatch.value, borderRadius: 999 }}
+                      initial={{ opacity: 0, scale: 0.4 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, x: -80, scale: 0.3 }}
+                      transition={{ ...spring, delay: reduce ? 0 : index * 0.08 }}
+                    />
+                  ))}
+                </m.div>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {reveal.font === 'shown' && data.fontName && (
+                <m.p key="font" className="gb-scene-font" data-testid="font-name" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} transition={fade}>
+                  <span className="gb-scene-font-label">Font</span>
+                  <span style={{ fontFamily: data.theme ? `"${data.fontName}", ${data.theme.fonts.heading.fallback}` : undefined }}>{data.fontName}</span>
+                </m.p>
+              )}
+            </AnimatePresence>
+
+            {reveal.headline === 'big' && data.headline && (
+              <m.p
+                layoutId={LAYOUT_IDS.headline}
+                className="gb-scene-quote"
+                data-testid="big-headline"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: 'spring', bounce: 0.15, duration: 0.8 }}
+              >
+                {data.headline.quoted ? `“${data.headline.text}”` : data.headline.text}
+              </m.p>
             )}
-          </AnimatePresence>
-        </m.div>
-      </div>
+          </div>
+        </div>
+      </LayoutGroup>
     </section>
   )
-}
-
-/** Libellés des rubriques, dans l'ordre de la navigation (sinon l'ordre des rubriques). */
-function sectionLabels(blueprint: AppBlueprint | null): string[] {
-  if (!blueprint) return []
-  const items = [...(blueprint.navigation?.items ?? [])].sort((a, b) => a.order - b.order).map((item) => item.label)
-  const labels = items.length > 0 ? items : blueprint.sections.map((section) => section.title)
-  return [...new Set(labels.filter(Boolean))].slice(0, 6)
 }
 
 /** 5 points ; le point courant (allongé, corail) glisse d'un point à l'autre (transform seulement). */
@@ -275,7 +340,7 @@ function ProgressDots({ index, failed, transition }: { index: number; failed: bo
   )
 }
 
-/** Carte de validation (verre dépoli), au-dessus du téléphone ; elle reçoit le focus à son apparition. */
+/** Carte de validation (verre dépoli), au-dessus du téléphone assemblé ; elle reçoit le focus à son apparition. */
 function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: string | null; reviewId: string | null; demo: boolean; onRelease: () => void; transition: Transition }) {
   const ref = useRef<HTMLElement>(null)
   const [sending, setSending] = useState(false)
@@ -331,4 +396,3 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
     </m.section>
   )
 }
-

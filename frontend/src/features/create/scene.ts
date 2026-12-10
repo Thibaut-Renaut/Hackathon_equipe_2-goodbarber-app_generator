@@ -14,8 +14,11 @@ import { CLIENT_STEPS, type ClientProgress, type ClientStepId } from './clientSt
 /** Un temps de la scène : les 5 étapes client, plus la pause de validation et l'échec. */
 export type SceneBeat = ClientStepId | 'review' | 'failed'
 
-/** Durée minimale d'affichage d'une phrase (ms). Modifiable par les tests de page (0 = sans attente). */
-export const SCENE_PACING = { minBeatMs: 1500 }
+/**
+ * Durée minimale d'affichage d'une phrase (ms). Modifiable par les tests de page (0 = sans attente).
+ * minBeatMs : mode Exemples (file de P10E) ; liveMinBeatMs : mode API (P10F, délai de lisibilité seulement).
+ */
+export const SCENE_PACING = { minBeatMs: 1500, liveMinBeatMs: 600 }
 
 /** Rang d'un beat dans l'ordre des étapes (la validation fait partie de « Building »). */
 export function beatStepIndex(beat: SceneBeat): number {
@@ -144,6 +147,17 @@ export function introName(name: string, website: string | null): string | null {
   if (!website) return null
   try {
     return new URL(website).hostname.replace(/^www\./, '')
+  } catch {
+    return null
+  }
+}
+
+/** Domaine d'une adresse saisie (sans « www. »), pour le header du téléphone du formulaire (P10F) ; null si illisible. */
+export function siteDomain(website: string | null): string | null {
+  if (!website) return null
+  try {
+    const host = new URL(website).hostname.replace(/^www\./, '')
+    return host.includes('.') ? host : null
   } catch {
     return null
   }

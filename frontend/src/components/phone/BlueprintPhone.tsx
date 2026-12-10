@@ -1,5 +1,5 @@
 import { QuestionIcon, TextAaIcon } from '@phosphor-icons/react'
-import { useCallback, useMemo, useState } from 'react'
+import { createElement, useCallback, useMemo, useState } from 'react'
 import { endpoints } from '../../api/endpoints'
 import { useDataSource } from '../../data/DataSourceContext'
 import { useRunContext } from '../../data/runContext'
@@ -11,6 +11,7 @@ import { cn } from '../ui/cn'
 import { ContrastIndicator } from './ContrastIndicator'
 import { HomeScreen } from './home/HomeScreen'
 import { NAVIGATION_COMPONENTS } from './navigation'
+import { navIcon } from './navigation/icons'
 import { PhoneDisplayContext, type PhoneDisplay, type PhoneScreen } from './phoneContext'
 import { PhoneFrame } from './PhoneFrame'
 import { PhoneProblems } from './PhoneProblems'
@@ -141,6 +142,14 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
       {rationaleFor && <SectionRationale section={rationaleFor} onClose={() => setRationaleFor(null)} />}
     </PhoneDisplayContext>
   )
+}
+
+/**
+ * Icône d'une entrée de navigation, comme dans les barres du téléphone (`navIcon`). Exportée pour le téléphone
+ * assemblé de /generate (P10F), qui la charge avec ce module : le registre d'icônes reste dans ce chunk.
+ */
+export function NavItemIcon({ keyword, active }: { keyword: string | null; active: boolean }) {
+  return createElement(navIcon(keyword), { 'aria-hidden': true, size: 20, weight: active ? 'fill' : 'regular' })
 }
 
 /** Nom des polices prévues et police réellement utilisée (secours ou fichier servi par le backend). */

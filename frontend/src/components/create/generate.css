@@ -1,5 +1,6 @@
 /*
  * Page /generate (P10E) : formulaire sur un seul écran et scène de génération animée.
+ * P10F : iPhone (DeviceIphone), téléphone du formulaire (FormPhone), assemblage en direct (AssemblyPhone).
  * Importé par pages/Generate.tsx seulement (chunk chargé à la demande) : rien ne s'applique à la page / ni au Studio.
  * Base commune (police, couleurs, pilule .gb-next, cartes .gb-field) : gb-create.css.
  * Animations : transform et opacity uniquement (le fond, en CSS ; la scène, avec motion).
@@ -236,21 +237,238 @@
   outline: none;
 }
 
-/* Téléphone d'attente : à la hauteur de la fenêtre (proportions de la référence). */
-.gb-create.gb-gen .gb-phone {
+/* ——— iPhone (adapté du composant « iPhone » de Magic UI, MIT : voir DeviceIphone.tsx) ——— */
+.gb-create.gb-gen .gb-iphone {
   position: relative;
-  top: auto;
+  display: block;
+  height: 100%;
   width: auto;
-  height: min(600px, calc(100dvh - 90px - 48px));
-  aspect-ratio: 331 / 672;
-  margin: 0;
-  transform: none;
+  line-height: normal;
 }
+/* ombre portée sous le cadre (pseudo-élément statique : rien à repeindre pendant l'inclinaison) */
+.gb-create.gb-gen .gb-iphone::before,
+.gb-create.gb-gen .gb-iphone::after {
+  content: '';
+  position: absolute;
+  inset: 1% 1.5%;
+  z-index: 0;
+  border-radius: 17% / 8.3%;
+  pointer-events: none;
+}
+.gb-create.gb-gen .gb-iphone::before {
+  box-shadow:
+    0 34px 70px -30px rgba(28, 42, 57, 0.45),
+    0 14px 28px -16px rgba(28, 42, 57, 0.25);
+}
+.gb-create.gb-gen .gb-iphone::after {
+  box-shadow: 0 46px 110px -34px rgba(254, 108, 117, 0.6);
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gb-create.gb-gen .gb-iphone-screen {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff;
+}
+.gb-create.gb-gen .gb-iphone-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gb-create.gb-gen .gb-iphone-edge {
+  fill: #cfd2d8;
+}
+.gb-create.gb-gen .gb-iphone-body {
+  fill: #e9eaee;
+}
+.gb-create.gb-gen .gb-iphone-bezel {
+  fill: #111215;
+  stroke: #111215;
+  stroke-width: 0.5;
+}
+.gb-create.gb-gen .gb-iphone-island {
+  fill: #0a0a0b;
+}
+.gb-create.gb-gen .gb-iphone-lens {
+  fill: #1b2130;
+}
+/* barre d'état : place de la Dynamic Island (5,7 % de l'écran), heure décorative */
+.gb-create.gb-gen .gb-iphone-status {
+  display: flex;
+  flex: 0 0 6.8%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8% 0 11%;
+  color: var(--gb-ink);
+  font-size: 11px;
+  font-weight: 700;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+.gb-create.gb-gen .gb-iphone-status-right {
+  display: inline-flex;
+  align-items: center;
+  min-width: 1px;
+}
+
+/* ——— Téléphone du formulaire : carrousel des apps GoodBarber, puis l'app du client ——— */
 .gb-create.gb-gen .gb-gen-form-phone {
   flex: 0 0 auto;
 }
+.gb-create.gb-gen .gb-form-phone {
+  position: relative;
+  height: min(600px, calc(100dvh - 90px - 48px));
+  aspect-ratio: 433 / 882;
+}
+.gb-create.gb-gen .gb-form-phone-tilt,
+.gb-create.gb-gen .gb-form-phone-device {
+  position: absolute;
+  inset: 0;
+}
+.gb-create.gb-gen .gb-form-phone-device {
+  z-index: 1;
+  will-change: transform;
+}
+.gb-create.gb-gen .gb-form-phone-side {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.5;
+  perspective: 1200px;
+  pointer-events: none;
+}
+.gb-create.gb-gen .gb-form-phone-side-shot {
+  position: absolute;
+  top: 9%;
+  width: 84%;
+  height: auto;
+  aspect-ratio: 397 / 806;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px -24px rgba(28, 42, 57, 0.5);
+  object-fit: cover;
+}
+.gb-create.gb-gen .gb-form-phone-side-shot.is-left {
+  left: -28%;
+  transform: rotateY(32deg) scale(0.82);
+  transform-origin: right center;
+}
+.gb-create.gb-gen .gb-form-phone-side-shot.is-right {
+  left: 44%;
+  transform: rotateY(-32deg) scale(0.82);
+  transform-origin: left center;
+}
+.gb-create.gb-gen .gb-form-phone-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.gb-create.gb-gen .gb-form-phone-shots {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.gb-create.gb-gen .gb-form-phone-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.gb-create.gb-gen .gb-name-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f7f8fa;
+}
+.gb-create.gb-gen .gb-name-header {
+  padding: 10px 16px 14px;
+  background: var(--gb-coral);
+  color: #fff;
+}
+.gb-create.gb-gen .gb-name-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.gb-create.gb-gen .gb-name-domain {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.9;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-create.gb-gen .gb-name-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px;
+  overflow: hidden;
+}
+.gb-create.gb-gen .gb-skel {
+  border-radius: 10px;
+  background: #e7e9ee;
+}
+.gb-create.gb-gen .gb-skel-hero {
+  aspect-ratio: 16 / 10;
+}
+.gb-create.gb-gen .gb-skel-line {
+  height: 10px;
+  width: 78%;
+}
+.gb-create.gb-gen .gb-skel-line.is-short {
+  width: 46%;
+}
+.gb-create.gb-gen .gb-name-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gb-create.gb-gen .gb-skel-card {
+  height: 72px;
+}
+.gb-create.gb-gen .gb-skel-card.is-wide {
+  height: 56px;
+}
+.gb-create.gb-gen .gb-name-tabs {
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 18px 22px;
+  border-top: 1px solid #e7e9ee;
+  background: #fff;
+}
+.gb-create.gb-gen .gb-name-tab {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: #e7e9ee;
+}
+.gb-create.gb-gen .gb-name-tab.is-on {
+  background: var(--gb-coral);
+}
 
-/* ——— Scène ——— */
+/* ——— Scène : phrase à gauche, téléphone au centre, ce qui arrive (sources, charte, phrase) à droite ——— */
 .gb-create.gb-gen .gb-scene {
   position: relative;
   height: 100%;
@@ -261,25 +479,20 @@
 .gb-create.gb-gen .gb-scene-stage {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 72px;
-  max-width: 1200px;
+  gap: 56px;
+  max-width: 1440px;
   height: 100%;
   margin: 0 auto;
   padding: 24px 40px;
 }
-.gb-create.gb-gen .gb-scene.is-ready .gb-scene-stage,
-.gb-create.gb-gen .gb-scene.is-failed .gb-scene-stage {
-  justify-content: center;
-}
 .gb-create.gb-gen .gb-scene-copy {
-  flex: 0 1 560px;
+  justify-self: end;
+  width: 100%;
+  max-width: 380px;
   min-width: 0;
-}
-.gb-create.gb-gen .gb-scene.is-ready .gb-scene-copy {
-  flex-basis: 460px;
 }
 /* phrases superposées : le fondu croisé ne décale rien */
 .gb-create.gb-gen .gb-scene-stack {
@@ -290,19 +503,25 @@
 }
 .gb-create.gb-gen .gb-scene-headline {
   margin: 0;
-  font-size: clamp(40px, 3.4vw, 56px);
+  font-size: clamp(28px, 2.3vw, 38px);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 .gb-create.gb-gen .gb-scene-secondary {
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   color: var(--gb-text-soft);
-  font-size: 19px;
+  font-size: 16px;
   line-height: 1.45;
 }
+.gb-create.gb-gen .gb-scene-wait {
+  margin: 14px 0 0;
+  color: var(--gb-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .gb-create.gb-gen .gb-scene-dots-wrap {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 .gb-create.gb-gen .gb-scene-dots {
   position: relative;
@@ -333,10 +552,10 @@
 }
 .gb-create.gb-gen .gb-scene-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  margin-top: 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 28px;
 }
 .gb-create.gb-gen .gb-scene-actions .gb-next {
   width: auto;
@@ -344,78 +563,326 @@
   padding: 16px 28px;
 }
 
-.gb-create.gb-gen .gb-scene-visual {
+.gb-create.gb-gen .gb-scene-center {
   position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  aspect-ratio: 331 / 672;
-  max-height: 640px;
+  height: min(640px, calc(100dvh - 90px - 48px));
+  aspect-ratio: 433 / 882;
 }
-.gb-create.gb-gen .gb-scene-name {
-  position: absolute;
-  margin: 0;
-  max-width: 460px;
-  color: var(--gb-ink);
-  font-size: clamp(40px, 3.6vw, 60px);
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.gb-create.gb-gen .gb-scene-chip {
-  position: absolute;
-  padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 6px 20px -10px rgba(28, 42, 57, 0.35);
-  color: var(--gb-ink);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.gb-create.gb-gen .gb-scene-phone {
+.gb-create.gb-gen .gb-scene-device {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 24px 64px -24px rgba(169, 151, 117, 0.9);
 }
-.gb-create.gb-gen .gb-scene-phone-app {
-  position: absolute;
-  inset: 0;
+.gb-create.gb-gen .gb-scene-device.is-highlighted .gb-iphone::after {
+  opacity: 1;
 }
-.gb-create.gb-gen .gb-scene-sections {
-  position: absolute;
-  right: 12px;
-  bottom: 76px;
-  left: 12px;
-  z-index: 3;
+
+.gb-create.gb-gen .gb-scene-side {
+  display: flex;
+  flex-direction: column;
+  justify-self: start;
+  gap: 22px;
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+}
+.gb-create.gb-gen .gb-scene-sources {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 10px 30px -14px rgba(28, 42, 57, 0.4);
+  padding: 0;
   list-style: none;
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
-.gb-create.gb-gen .gb-scene-sections li {
-  padding: 6px 12px;
-  border-radius: 100px;
-  background: var(--gb-cream);
+.gb-create.gb-gen .gb-scene-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 20px -12px rgba(28, 42, 57, 0.4);
   color: var(--gb-ink);
+  white-space: nowrap;
+}
+.gb-create.gb-gen .gb-scene-chip-domain {
+  overflow: hidden;
   font-size: 13px;
   font-weight: 700;
+  text-overflow: ellipsis;
 }
+.gb-create.gb-gen .gb-scene-chip-type {
+  color: var(--gb-text-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+.gb-create.gb-gen .gb-scene-palette {
+  display: flex;
+  gap: 10px;
+}
+.gb-create.gb-gen .gb-scene-swatch {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff;
+  box-shadow: 0 8px 20px -10px rgba(28, 42, 57, 0.5);
+}
+.gb-create.gb-gen .gb-scene-font {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.gb-create.gb-gen .gb-scene-font-label {
+  color: var(--gb-text-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gb-create.gb-gen .gb-scene-quote {
+  margin: 0;
+  color: var(--gb-ink);
+  font-size: clamp(24px, 2.1vw, 34px);
+  font-weight: 700;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+/* ——— Écran assemblé (mêmes mesures que le BlueprintPhone en audience client : aucun saut au relais) ——— */
+.gb-create.gb-gen .gb-asm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bp-background, #fff);
+  color: var(--bp-text, var(--gb-ink));
+  font-family: var(--bp-font-body);
+  transition: background-color 0.6s ease;
+}
+.gb-create.gb-gen .gb-asm-app {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.gb-create.gb-gen .gb-asm-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+}
+.gb-create.gb-gen .gb-asm-layer.is-real {
+  z-index: 1;
+}
+/*
+ * BlueprintPhone sur /generate : la règle « .gb-create h1–h3 { font-family: inherit } » (gb-create.css, hors couche)
+ * l'emportait sur la classe Tailwind de police des titres ; les titres qui la demandent la retrouvent (continuité
+ * avec l'écran assemblé au relais). La page / et le Studio ne chargent pas ce fichier.
+ */
+.gb-create.gb-gen .gb-asm-layer.is-real :is(h1, h2, h3)[class*='--bp-font-heading'] {
+  font-family: var(--bp-font-heading);
+}
+.gb-create.gb-gen .gb-asm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+/* = TopBar : h-12, px-3, gap-2, bordure basse current/10, titre 1rem semi-gras en police des titres */
+.gb-create.gb-gen .gb-asm-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+.gb-create.gb-gen .gb-asm-logo {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 4rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+.gb-create.gb-gen .gb-asm-name {
+  flex: 1 1 0%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--bp-font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-create.gb-gen .gb-asm-skel {
+  display: block;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.gb-create.gb-gen .gb-asm-skel-name {
+  width: 45%;
+  height: 12px;
+}
+.gb-create.gb-gen .gb-asm-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  padding-bottom: 1rem;
+  overflow: hidden;
+}
+.gb-create.gb-gen .gb-asm-hero {
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.gb-create.gb-gen .gb-asm-home {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0 1rem;
+}
+.gb-create.gb-gen .gb-asm-headline {
+  margin: 0;
+  font-family: var(--bp-font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.gb-create.gb-gen .gb-asm-skel-line {
+  width: 85%;
+  height: 14px;
+}
+.gb-create.gb-gen .gb-asm-skel-line.is-short {
+  width: 55%;
+}
+.gb-create.gb-gen .gb-asm-cta {
+  display: block;
+  width: 6.5rem;
+  height: 2.25rem;
+}
+.gb-create.gb-gen .gb-asm-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+}
+.gb-create.gb-gen .gb-asm-card {
+  height: 3rem;
+  border-radius: var(--bp-radius, 6px);
+}
+.gb-create.gb-gen .gb-asm-card.is-placed {
+  display: flex;
+  align-items: center;
+  height: auto;
+  padding: 0.75rem;
+  background: var(--bp-surface, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-family: var(--bp-font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* = BottomBar / TabButton : bordure haute current/10, libellés 10 px, icône 22 px, trait actif 2 px */
+.gb-create.gb-gen .gb-asm-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 3.3rem;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  list-style: none;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+.gb-create.gb-gen .gb-asm-tab {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0.375rem 0.25rem 0.5rem;
+  font-size: 10px;
+  line-height: 1.25;
+  opacity: 0.75;
+}
+.gb-create.gb-gen .gb-asm-tab svg,
+.gb-create.gb-gen .gb-asm-tab-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.gb-create.gb-gen .gb-asm-tab span {
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-create.gb-gen .gb-asm-tab::after {
+  content: '';
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 99px;
+  background: transparent;
+}
+.gb-create.gb-gen .gb-asm-tab.is-active {
+  color: var(--bp-primary, var(--gb-coral));
+  font-weight: 600;
+  opacity: 1;
+}
+.gb-create.gb-gen .gb-asm-tab.is-active::after {
+  background: var(--bp-primary, var(--gb-coral));
+}
+.gb-create.gb-gen .gb-asm-home-indicator {
+  display: flex;
+  flex: 0 0 3.4%;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.6s ease;
+}
+.gb-create.gb-gen .gb-asm-home-indicator span {
+  width: 36%;
+  height: 4px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.gb-create.gb-gen .gb-asm-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+}
+.gb-create.gb-gen .gb-asm-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--gb-coral);
+}
+
 
 /* Carte de validation en verre dépoli, au-dessus du téléphone. */
 .gb-create.gb-gen .gb-review-card {
@@ -476,9 +943,9 @@
   opacity: 0;
   transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
   filter: blur(18px) saturate(130%);
-  /* intensité concentrée en haut à droite (côté téléphone) : le texte, à gauche, reste sur un fond très clair */
-  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 78% 18%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 80% at 78% 18%, #000 25%, transparent 75%);
+  /* P10F : intensité autour du téléphone (au centre), plus calme ; les bords et le texte restent très clairs */
+  -webkit-mask-image: radial-gradient(ellipse 46% 70% at 50% 45%, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse 46% 70% at 50% 45%, #000 20%, transparent 72%);
 }
 .gb-create.gb-gen .gb-aurora-layer.is-on {
   opacity: var(--aurora-strength);
@@ -565,6 +1032,14 @@
   .gb-create.gb-gen .gb-aurora-flow {
     animation: none;
   }
+  .gb-create.gb-gen .gb-iphone::after,
+  .gb-create.gb-gen .gb-iphone-status,
+  .gb-create.gb-gen .gb-asm,
+  .gb-create.gb-gen .gb-asm-header,
+  .gb-create.gb-gen .gb-asm-tabs,
+  .gb-create.gb-gen .gb-asm-home-indicator {
+    transition-duration: 0.01s;
+  }
   .gb-create.gb-gen .gb-aurora-layer {
     transition-duration: 0.2s;
   }
@@ -624,18 +1099,24 @@
     height: auto;
     min-height: calc(100dvh - 90px);
   }
-  .gb-create.gb-gen .gb-scene-stage,
-  .gb-create.gb-gen .gb-scene.is-ready .gb-scene-stage {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 40px;
+  .gb-create.gb-gen .gb-scene-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 36px;
     height: auto;
     padding: 48px 32px;
   }
-  .gb-create.gb-gen .gb-scene-copy {
-    flex: 0 0 auto;
-    align-self: stretch;
+  .gb-create.gb-gen .gb-scene-copy,
+  .gb-create.gb-gen .gb-scene-side {
+    justify-self: center;
+    max-width: 560px;
     text-align: center;
+  }
+  .gb-create.gb-gen .gb-scene-side {
+    align-items: center;
+  }
+  .gb-create.gb-gen .gb-scene-sources {
+    justify-content: center;
   }
   .gb-create.gb-gen .gb-scene-dots {
     justify-content: center;
@@ -643,9 +1124,9 @@
     margin: 0 auto;
   }
   .gb-create.gb-gen .gb-scene-actions {
-    justify-content: center;
+    align-items: center;
   }
-  .gb-create.gb-gen .gb-scene-visual {
+  .gb-create.gb-gen .gb-scene-center {
     height: min(640px, 70dvh);
   }
   .gb-create.gb-gen .gb-aurora-layer {

@@ -130,3 +130,26 @@ Contenu du corps de `POST /api/projects` :
 Formulaire valide = au moins un nom ou une URL (règle du schéma). Le backend ne doit pas supposer qu'un site web est présent : sans site, `urls` ne contient que des références (ou rien si seul le nom est fourni).
 
 Erreurs : un 404 au lancement affiche « Automatic generation is not available yet on this server. » ; les autres erreurs, un message générique avec « Try again ».
+
+## 6. Assemblage en direct (`/generate`, P10F)
+
+Le téléphone de la génération s'assemble **uniquement** avec ce qui est déjà au contrat (aucune nouvelle clé lue) :
+
+| Élément montré | Source |
+|---|---|
+| Cartes de sources (6 au plus, rejetées exclues) | `source_discovered` (`domain`, `url`, `status`, `source_type`), puis `source_registry` annoncé (type, statut) |
+| Pastilles, couleurs et police du téléphone | `brand_design.mobile_theme` annoncé, puis `app_blueprint.theme` (même résolution que le BlueprintPhone) |
+| Logo du header | `app_blueprint.app_identity.logo_asset_ref`, sinon `brand_design.logos.primary_logo_ref` → `asset_inventory` (téléchargé, réutilisable), servi par `GET /api/projects/{id}/assets/{asset_id}` ; `alt` = `detection_context.alt` |
+| Phrase d'accueil | `app_blueprint.home.headline` (guillemets si `headline_origin = existing`) |
+| Rubriques | `app_blueprint.navigation.items` (ordre), sinon `sections` |
+| Indicateur GoodBarber | `sync_operation` avec `status: verified`, dédoublonnées par `operation_id` |
+
+Donnée absente (artefact non annoncé ou non servi, logo en erreur) : l'élément n'est pas affiché, sans emplacement vide.
+
+### Prévenir par e-mail (non disponible)
+
+« We'll email you when it's ready » est prévu derrière `CLIENT_CAPABILITIES.emailWhenReady` (`features/create/capabilities.ts`), **désactivé** : aucun champ e-mail n'est affiché tant que le backend n'envoie rien. Pour l'activer, le front aurait besoin de :
+
+- une route `POST /api/runs/{run_id}/notify` avec `{ "email": "<adresse>" }` → `202` (ou `409` si le run est déjà terminé), l'adresse n'étant ni journalisée ni copiée dans les événements ou les artefacts ;
+- un événement `notification_scheduled` (puis `notification_sent` / `notification_failed`) avec `data: { channel: "email" }` sans l'adresse, pour confirmer au client que l'envoi est bien prévu ;
+- une capacité annoncée par le backend (par exemple `GET /api/health` → `features.email_notifications: true`) pour que le front n'affiche le champ que si l'envoi existe.
