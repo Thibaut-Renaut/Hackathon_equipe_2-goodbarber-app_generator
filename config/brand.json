@@ -77,6 +77,16 @@
     "font_extensions": [".woff2", ".woff", ".ttf", ".otf", ".eot"],
     "hero_class_keywords": ["hero", "banner", "slider", "carousel", "jumbotron", "cover"]
   },
+  "agent": {
+    "_doc": "Agent brand (vision). Captures envoyées : écran visible (au-dessus de la ligne de flottaison) des premières pages, mobile puis desktop. Le nombre d'appels (1 + 1 réparation au plus) est plafonné par config/limits.json assets.vision_calls_max.",
+    "max_screenshots": 2,
+    "notable_assets_max": 6,
+    "logo_candidates_max": 6,
+    "_doc_fallback": "Valeurs de secours, marquées generated_proposal avec raison, seulement si rien n'a été mesuré (fond) ou si le texte sur la couleur primaire manque : on prend la plus contrastée de fallback_text_colors.",
+    "fallback_background": "#ffffff",
+    "fallback_text_colors": ["#ffffff", "#000000"],
+    "fallback_font_family": "sans-serif"
+  },
   "logo_ranker": {
     "_doc": "Score déterministe (somme de poids) ; candidats sous min_score ignorés ; top_n transmis à l'agent brand. filename_variant_suffixes : suffixes retirés pour regrouper les variantes d'un même logo.",
     "weights": {

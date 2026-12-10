@@ -1,6 +1,6 @@
 # P07 — Charte graphique complète et Digital Asset Intelligence
 
-> **État (2026-12-10)** — Fait sur la branche `p07-brand` : `services/color.py`, `services/style_sampler.py` (ComputedStyleSampler + `derive_design_tokens`), `services/assets.py` (AssetInventoryService + LogoRanker), `config/brand.json`, tests `tests/brand/` (56, dont Chromium réel). Reste : **agent `brand`** (vision + `llm-brand` → `brand-design` complet avec `mobile_theme`), à écrire avec `run_agent` (P03b, disponible) ; branchement dans le nœud `brand_extraction` (P04) ; choix du nœud qui télécharge les médias (ADR-041).
+> **État (2026-12-10)** — Fait sur la branche `p07-brand` : `services/color.py`, `services/style_sampler.py` (ComputedStyleSampler + `derive_design_tokens`), `services/assets.py` (AssetInventoryService + LogoRanker), `agents/brand.py` (agent vision + contrôles + réparation + repli sans IA, ADR-042), `config/brand.json`, `scripts/smoke_brand.py`, tests `tests/brand/` (63, dont Chromium réel ; LLM simulé). Reste : essai réel de l'agent avec une clé OpenAI valide ; branchement dans le nœud `brand_extraction` (P04) ; choix du nœud qui télécharge les médias (ADR-041).
 
 > Reprend la partie « Extraction de charte graphique complète » et « Inventaire médias » du prompt v1 P04, avec la mesure par styles calculés (ADR-020).
 

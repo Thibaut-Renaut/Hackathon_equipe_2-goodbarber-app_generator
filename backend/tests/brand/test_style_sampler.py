@@ -3,148 +3,14 @@ Chromium sur les fixtures locales (ignorée si Chromium n'est pas installé)."""
 
 from __future__ import annotations
 
-import copy
 import json
 from pathlib import Path
 
 import pytest
-from brand_helpers import LocalOnlySafety, make_ctx
+from brand_helpers import SITE, FakeRenderer, LocalOnlySafety, entry, make_ctx
 
 from app.contracts.schema_registry import validate
-from app.core.errors import AppError, ErrorCode
-from app.providers.base import RenderResult
 from app.services.style_sampler import ComputedStyleSampler, SamplePage, corner_style
-
-# --- faux renderer ------------------------------------------------------------------------------------
-
-
-def entry(values: dict[str, str], area: int = 10_000, count: int = 1, extra: dict | None = None) -> dict:
-    variants = {prop: {value: area} for prop, value in values.items()}
-    for prop, more in (extra or {}).items():
-        variants.setdefault(prop, {}).update(more)
-    return {"count": count, "area": area, "values": values, "variants": variants}
-
-
-SITE = "https://www.jardins-du-golfe.example"
-
-STYLES = {
-    "body": entry(
-        {
-            "background-color": "rgb(253, 248, 242)",
-            "color": "rgb(34, 34, 34)",
-            "font-family": "Lato, sans-serif",
-        },
-        area=300_000,
-    ),
-    "header": entry({"background-color": "rgb(11, 61, 92)", "color": "rgb(255, 255, 255)"}, area=40_000),
-    "nav a": entry({"color": "rgb(255, 255, 255)", "font-family": "Lato, sans-serif"}, area=2_000, count=4),
-    "h1": entry(
-        {
-            "color": "rgb(11, 61, 92)",
-            "font-family": '"Playfair Display", serif',
-            "font-size": "32px",
-            "font-weight": "700",
-        },
-        area=12_000,
-    ),
-    # nuance quasi identique (ΔE < seuil) d'une couleur déjà couverte par un rôle : pas de token en double
-    "h2": entry({"color": "rgb(12, 62, 93)", "font-family": '"Playfair Display", serif'}, area=6_000),
-    # accent visible dans un titre : token « unknown » (rôle laissé à l'agent brand)
-    "h1 *": entry({"color": "rgb(255, 107, 122)"}, area=3_000),
-    "p": entry(
-        {"color": "rgb(34, 34, 34)", "font-family": "Lato, sans-serif", "line-height": "24px"},
-        area=80_000,
-        extra={"color": {"lab(50% 20 30)": 50}},  # valeur illisible : comptée, jamais convertie
-    ),
-    ".btn": entry(
-        {
-            "background-color": "rgb(224, 122, 45)",
-            "color": "rgb(255, 255, 255)",
-            "font-family": "Arial, sans-serif",
-            "border-radius": "24px",
-            "box-shadow": "none",
-            "padding-top": "12px",
-            "padding-right": "20px",
-            "padding-bottom": "12px",
-            "padding-left": "20px",
-        },
-        area=5_000,
-    ),
-    "a": entry({"color": "rgba(0, 0, 0, 0)"}, area=4_000),  # transparent : ignoré
-    "[class*='card']": entry(
-        {
-            "background-color": "rgb(255, 255, 255)",
-            "border-radius": "12px",
-            "box-shadow": "rgba(0, 0, 0, 0.15) 0px 2px 8px 0px",
-        },
-        area=20_000,
-    ),
-}
-
-STATES = [
-    {
-        "selector": ".btn",
-        "index": 0,
-        "base": {"background-color": "rgb(224, 122, 45)", "color": "rgb(255, 255, 255)"},
-        "hover": {"background-color": "rgb(196, 98, 26)", "color": "rgb(255, 255, 255)"},
-        "focus": {"background-color": "rgb(224, 122, 45)", "color": "rgb(255, 255, 255)"},
-        "hover_changed": ["background-color"],
-        "focus_changed": [],
-    }
-]
-
-CSSOM = {
-    "media": {
-        "(min-width: 1024px)": 3,
-        "(max-width: 768px)": 5,
-        "print": 1,
-        "(prefers-color-scheme: dark)": 1,
-    },
-    "font_faces": [
-        {
-            "family": "Playfair Display",
-            "src": 'url("https://fonts.gstatic.com/s/playfair/v1/x.woff2") format("woff2")',
-            "base": "https://fonts.googleapis.com/css2?family=Playfair+Display",
-        },
-        {"family": "Lato", "src": "url(/fonts/lato.woff2)", "base": f"{SITE}/css/site.css"},
-    ],
-    "sheets": 3,
-    "unreadable_sheets": 0,
-    "stylesheet_links": [f"{SITE}/css/site.css"],
-}
-
-FONTS = [
-    {"family": "Playfair Display", "weight": "700", "style": "normal"},
-    {"family": "Lato", "weight": "400", "style": "normal"},
-]
-
-
-class FakeRenderer:
-    def __init__(self, failing: set[str] = frozenset()):
-        self.failing = failing
-        self.calls: list[tuple[str, str]] = []
-
-    async def render(
-        self, url, *, ctx, viewport="mobile", screenshot=True, computed_styles=None, probes=None
-    ):
-        self.calls.append((url, viewport))
-        if url in self.failing:
-            raise AppError(ErrorCode.not_found, f"HTTP 404 sur {url}", False, "playwright")
-        styles = copy.deepcopy(STYLES)
-        if viewport == "mobile":
-            styles["h1"]["values"]["font-size"] = "26px"
-        return RenderResult(
-            url=url,
-            final_url=url,
-            viewport=viewport,
-            html="<html></html>",
-            screenshot_paths=[f"/shots/{viewport}.png"],
-            computed_styles=styles,
-            loaded_fonts=FONTS,
-            blocked_requests=[],
-            duration_ms=5,
-            probes={"states": STATES, "cssom": CSSOM} if probes else {},
-        )
 
 
 def brand_design_with(tokens: dict) -> dict:
