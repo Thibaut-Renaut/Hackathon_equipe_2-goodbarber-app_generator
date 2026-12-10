@@ -1,15 +1,53 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Règles du mode auto et poids du score de confiance. Les écritures GoodBarber exigent toujours un humain (limits.json > goodbarber).",
-  "confidence_weights": { "source_officiality": 0.25, "quote_verified": 0.2, "corroboration": 0.2, "open_data_match": 0.15, "freshness": 0.1, "temporal_consistency": 0.05, "extraction_method": 0.05 },
-  "extraction_method_scores": { "json_ld": 1.0, "microdata": 1.0, "opengraph": 0.9, "html": 0.9, "open_data_api": 1.0, "browser_computed": 1.0, "llm": 0.8, "vision": 0.6, "ocr": 0.6, "manual": 1.0 },
+  "_doc": "Règles du mode auto et poids du score de confiance. Les écritures GoodBarber exigent toujours un humain (limits.json > goodbarber). single_valued_predicates : prédicats à valeur unique, comparés par la détection de contradictions (P06) ; les horaires sont comparés par jours et périodes.",
+  "confidence_weights": {
+    "source_officiality": 0.25,
+    "quote_verified": 0.2,
+    "corroboration": 0.2,
+    "open_data_match": 0.15,
+    "freshness": 0.1,
+    "temporal_consistency": 0.05,
+    "extraction_method": 0.05
+  },
+  "extraction_method_scores": {
+    "json_ld": 1.0,
+    "microdata": 1.0,
+    "opengraph": 0.9,
+    "html": 0.9,
+    "open_data_api": 1.0,
+    "browser_computed": 1.0,
+    "llm": 0.8,
+    "vision": 0.6,
+    "ocr": 0.6,
+    "manual": 1.0
+  },
   "auto_policy": {
-    "auto_approve_business_dna_if": { "entity_resolution_status": ["confirmed", "probable"], "min_modules_complete_or_partial": 6 },
+    "auto_approve_business_dna_if": {
+      "entity_resolution_status": [
+        "confirmed",
+        "probable"
+      ],
+      "min_modules_complete_or_partial": 6
+    },
     "block_if": [
       "entity_resolution_status == ambiguous",
       "unresolved contradiction on contact or opening_hours",
       "asset with reuse_status in [unknown, restricted, not_reusable] selected for publication"
     ],
     "generated_content_requires_review": true
-  }
+  },
+  "single_valued_predicates": [
+    "founded_in",
+    "founding_year",
+    "star_rating",
+    "legal_name",
+    "siret",
+    "siren",
+    "vat_number",
+    "registered_address",
+    "headquarters_address",
+    "capacity",
+    "number_of_rooms"
+  ]
 }

@@ -30,7 +30,8 @@
         "chunk_overlap_chars": 300,
         "max_parallel_llm_calls": 6,
         "max_repair_attempts": 1,
-        "require_verified_quote": true
+        "require_verified_quote": true,
+        "max_chunks_per_run": 40
       },
       "gap_filler": {
         "enabled": true,
@@ -75,7 +76,8 @@
         "chunk_overlap_chars": 400,
         "max_parallel_llm_calls": 6,
         "max_repair_attempts": 1,
-        "require_verified_quote": true
+        "require_verified_quote": true,
+        "max_chunks_per_run": 200
       },
       "gap_filler": {
         "enabled": true,

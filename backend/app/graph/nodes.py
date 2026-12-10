@@ -40,7 +40,8 @@ from app.services import converters
 from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
 from app.services.capability_registry import CapabilityRegistry
-from app.services.chunker import first_chunk
+from app.services.chunker import chunk_markdown, interleave
+from app.services.consolidation import Consolidator
 from app.services.crawl import CrawlOutcome, crawl_pages, read_text
 from app.services.crawl_plan import CrawlPlanner, PlannedPage
 from app.services.discovery import (
@@ -755,15 +756,18 @@ class PipelineNodes:
             )
             extraction = self._profile(state)["extraction"]
             documents = self._documents(state)
-            chunks = []
+            per_document = []
+            chunks_created: dict[str, int] = {}
             for doc in documents:
-                chunk = first_chunk(
+                found = chunk_markdown(
                     doc["document_id"],
                     read_text(paths, doc["storage"]["markdown_path"]),
                     extraction["max_chunk_chars"],
                 )
-                if chunk:
-                    chunks.append((doc, chunk))
+                chunks_created[doc["document_id"]] = len(found)
+                per_document.append([(doc, c) for c in found])
+            # budget du profil : 1er chunk de chaque document, puis 2e… ; le reste est compté, jamais caché
+            chunks, deferred = interleave(per_document, extraction.get("max_chunks_per_run", 10**6))
             semaphore = asyncio.Semaphore(extraction["max_parallel_llm_calls"])
             ctx = self._ctx(state, "semantic_extraction")
 
@@ -790,6 +794,9 @@ class PipelineNodes:
             total_facts, rejected_total = 0, 0
             warnings: list[str] = []
             errors: list[AppError] = []
+            processed: dict[str, int] = {}
+            failed_docs: set[str] = set()
+            facts_per_doc: dict[str, int] = {}
             for doc, chunk, agent, exc, duration in results:
                 facts: list[dict[str, Any]] = []
                 rejected = 0
@@ -837,7 +844,7 @@ class PipelineNodes:
                     }
                     if agent
                     else None,
-                    "warnings": ["chunk tronqué (P04 : 1 extrait par page)"] if chunk["truncated"] else [],
+                    "warnings": [],
                     "failure_reason": exc.message[:300] if exc else None,
                 }
                 batch_ref = self._save(state, "extraction_batch", batch)
@@ -860,20 +867,45 @@ class PipelineNodes:
                     artifact_ref=batch_ref,
                     data={"facts": len(facts), "quotes_rejected": rejected},
                 )
+                processed[doc["document_id"]] = processed.get(doc["document_id"], 0) + 1
+                facts_per_doc[doc["document_id"]] = facts_per_doc.get(doc["document_id"], 0) + len(facts)
+                if agent is None:
+                    failed_docs.add(doc["document_id"])
+            for doc in documents:  # Coverage Ledger : chunks créés / traités par document
+                created = chunks_created[doc["document_id"]]
+                done = processed.get(doc["document_id"], 0)
+                if created == 0:
+                    status = "skipped"
+                elif doc["document_id"] in failed_docs and done == 1:
+                    status = "failed"
+                elif done < created or doc["document_id"] in failed_docs:
+                    status = "partial"
+                else:
+                    status = "done"
                 self.d.documents.upsert(
                     state["project_id"],
                     {
                         **doc,
                         "processing": {
                             **doc["processing"],
-                            "chunks_created": 1,
-                            "chunks_processed": 1,
-                            "facts_extracted": len(facts),
-                            "semantic_extraction": "failed"
-                            if agent is None
-                            else ("partial" if chunk["truncated"] else "done"),
+                            "chunks_created": created,
+                            "chunks_processed": done,
+                            "facts_extracted": facts_per_doc.get(doc["document_id"], 0),
+                            "semantic_extraction": status,
+                            "skip_reason": "aucun texte exploitable"
+                            if created == 0
+                            else (
+                                f"budget du profil : {created - done} chunk(s) non traité(s)"
+                                if done < created
+                                else None
+                            ),
                         },
                     },
+                )
+            if deferred:
+                warnings.append(
+                    f"{len(deferred)} chunk(s) non traité(s) : budget max_chunks_per_run "
+                    f"({len(chunks)}/{len(chunks) + len(deferred)})"
                 )
             if rejected_total:
                 warnings.append(f"{rejected_total} fait(s) rejeté(s) : citation introuvable dans la page")
@@ -889,7 +921,45 @@ class PipelineNodes:
 
     async def consolidation(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
-            return NodeOutput(warnings=["P04 : passe-plat (normalisation, doublons, confiance en P06)"])
+            registry = self._load(state, "source_registry")
+            facts = self.d.facts.query(state["project_id"], exclude_status=())
+            result = Consolidator(get_settings().config["review_policy"], registry["sources"]).run(facts)
+            before = {f["fact_id"]: f for f in facts}
+            changed = 0
+            for fact_id, fact in result.facts.items():
+                old = before[fact_id]
+                fields = {k: fact[k] for k in FactRepository.UPDATABLE if fact.get(k) != old.get(k)}
+                if fields:  # seuls les champs de consolidation changent ; le contenu observé reste intact
+                    self.d.facts.update_status(fact_id, **fields)
+                    changed += 1
+            summary = result.summary()
+            atomic_write_json(self._run_dir(state["run_id"]) / "consolidation.json", summary)
+            await self.d.events.publish(
+                state["run_id"],
+                "facts_extracted",  # enum workflow-event : pas de type dédié à la consolidation
+                "consolidation",
+                f"{summary['unique_facts']} fait(s) uniques, {result.duplicates} doublon(s), "
+                f"{len(result.contradictions)} contradiction(s)",
+                data={
+                    "facts": summary["facts"],
+                    "unique_facts": summary["unique_facts"],
+                    "duplicates": result.duplicates,
+                    "corroborated": result.corroborated,
+                    "contradictions": len(result.contradictions),
+                    "mean_confidence": summary["mean_confidence"],
+                },
+            )
+            warnings = [
+                f"contradiction {c['predicate']} : {', '.join(map(str, c['values']))[:200]}"
+                for c in result.contradictions
+            ]
+            return NodeOutput(
+                warnings=warnings
+                + [
+                    f"{summary['facts']} fait(s) consolidé(s), {changed} mis à jour, confiance moyenne "
+                    f"{summary['mean_confidence']}"
+                ]
+            )
 
         return await self._node(state, "consolidation", body)
 
