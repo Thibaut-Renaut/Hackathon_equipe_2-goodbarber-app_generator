@@ -7,6 +7,7 @@ P05 ajoute Playwright pour les pages JS, Crawl4AI en secours et la reprise sur c
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -43,13 +44,25 @@ async def crawl_pages(
     discovered_urls: int,
     unvisited: list[dict[str, str]],
     metadata_only: bool = False,
+    concurrency: int = 1,
 ) -> CrawlOutcome:
     """`metadata_only` (réseaux sociaux) : seules les métadonnées Open Graph et les liens sont gardés pour
     l'extraction ; le HTML brut est conservé tel quel, sans forcer l'accès au contenu."""
     started = now_iso()
     rows: list[dict[str, Any]] = []
     outcome = CrawlOutcome(report={})
-    for depth_rank, page in enumerate(pages):
+    # lectures en parallèle (plafond `crawling.max_concurrency`), traitement ensuite dans l'ordre du plan
+    semaphore = asyncio.Semaphore(max(1, concurrency))
+
+    async def fetch(page: PlannedPage) -> Any:
+        async with semaphore:
+            try:
+                return await crawler.scrape(page.url, ctx=ctx)
+            except AppError as exc:
+                return exc
+
+    fetched = await asyncio.gather(*(fetch(p) for p in pages))
+    for depth_rank, (page, result) in enumerate(zip(pages, fetched, strict=True)):
         row: dict[str, Any] = {
             "url": page.url,
             "document_id": None,
@@ -58,9 +71,8 @@ async def crawl_pages(
             "reason": page.reason,
             "warnings": [],
         }
-        try:
-            result = await crawler.scrape(page.url, ctx=ctx)
-        except AppError as exc:
+        if isinstance(result, AppError):
+            exc = result
             outcome.errors.append(exc)
             rows.append(
                 {**row, "status": _page_status(exc), "http_status": None, "reason": exc.message[:300]}

@@ -562,19 +562,27 @@ class PipelineNodes:
             if plan["source_id"] is None:
                 return await self._crawl_without_official(state, registry, paths)
             source = next(s for s in registry["sources"] if s["source_id"] == plan["source_id"])
-            outcome = await crawl_pages(
-                state["project_id"],
-                source,
-                [PlannedPage(**p) for p in plan["pages"]],
-                crawler=self._crawler(state),
-                ctx=self._ctx(state, "crawl"),
-                paths=paths,
-                discovered_urls=plan["discovered_urls"],
-                unvisited=plan["skipped"],
-            )
+            # pages tierces lues EN MÊME TEMPS que le site officiel (avant : après)
+            third_task = asyncio.create_task(self._crawl_third_parties(state, registry, paths))
+            try:
+                outcome = await crawl_pages(
+                    state["project_id"],
+                    source,
+                    [PlannedPage(**p) for p in plan["pages"]],
+                    crawler=self._crawler(state),
+                    ctx=self._ctx(state, "crawl"),
+                    paths=paths,
+                    discovered_urls=plan["discovered_urls"],
+                    unvisited=plan["skipped"],
+                    concurrency=self._profile(state)["crawling"]["max_concurrency"],
+                )
+            except BaseException:
+                third_task.cancel()
+                raise
             for exc in outcome.errors:
                 await self._warn(state, "crawl", exc)
             if not outcome.documents:
+                third_task.cancel()
                 raise AppError(ErrorCode.not_found, "Aucune page collectée sur le site officiel", False)
             for doc in outcome.documents:
                 self.d.documents.upsert(state["project_id"], doc)
@@ -595,7 +603,7 @@ class PipelineNodes:
                 for r in outcome.report["pages"]
                 if r["status"] in ("failed", "blocked")
             ]
-            third = await self._crawl_third_parties(state, registry, paths)
+            third = await third_task
             statuses.update(third["statuses"])
             warnings += third["warnings"]
             report_ref = self._save(state, "crawl_report", outcome.report)  # dernier = site officiel
