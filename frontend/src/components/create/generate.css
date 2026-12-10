@@ -98,42 +98,73 @@
     linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35));
 }
 
+/*
+ * Colonne centrée : seuls le titre (zone de 2 lignes) et le champ comptent dans sa hauteur ; tout ce qui est dessous
+ * (message, pastilles, navigation, récapitulatif) est posé en absolu avec une place réservée. Le padding du bas
+ * (hauteur de cette zone) garde l'ensemble visuellement centré. Rien ne bouge d'une étape à l'autre.
+ */
 .gb-create.gb-gen .gb-onestep-center {
+  --field-h: 64px;
+  --under-h: 164px;
+  --title-size: clamp(30px, 3.4vw, 48px);
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: min(680px, calc(100% - 40px));
+  padding-bottom: var(--under-h);
   text-align: center;
 }
 .gb-create.gb-gen .gb-onestep-title-wrap {
   display: grid;
   align-items: end;
-  min-height: calc(2 * 1.15 * clamp(30px, 3.4vw, 48px));
+  width: 100%;
+  height: calc(2 * 1.15 * var(--title-size));
   margin-bottom: 26px;
 }
 .gb-create.gb-gen .gb-onestep-title {
   grid-area: 1 / 1;
   margin: 0;
-  font-size: clamp(30px, 3.4vw, 48px);
+  font-size: var(--title-size);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.gb-create.gb-gen .gb-onestep-body {
+.gb-create.gb-gen .gb-onestep-stage {
+  position: relative;
+  width: 100%;
+  height: var(--field-h);
+}
+.gb-create.gb-gen .gb-onestep-under,
+.gb-create.gb-gen .gb-onestep-recap {
+  position: absolute;
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+.gb-create.gb-gen .gb-onestep-under {
+  top: 100%;
+}
+.gb-create.gb-gen .gb-onestep-recap {
+  top: 0;
+}
+/* place des pastilles, réservée à chaque étape (défilement interne au-delà de deux lignes) */
+.gb-create.gb-gen .gb-onestep-tags-slot {
   width: 100%;
+  height: 84px;
+  padding-top: 6px;
+  overflow-y: auto;
 }
 
 /* Champ Vanish : pilule blanche, exemples superposés, flèche corail ; canvas posé sur le texte pendant la dissolution. */
 .gb-create.gb-gen .gb-vanish {
   position: relative;
   width: 100%;
-  height: 64px;
+  height: var(--field-h);
   border-radius: 100px;
   background: #fff;
   box-shadow:
@@ -164,6 +195,8 @@
   color: var(--gb-ink);
   font: inherit;
   font-size: 19px;
+  /* hauteur de ligne assez grande pour les jambages (p, g, j, y, q) */
+  line-height: 1.5;
 }
 .gb-create.gb-gen .gb-vanish.is-vanishing .gb-vanish-input {
   color: transparent;
@@ -176,18 +209,23 @@
   height: 100%;
   pointer-events: none;
 }
+/* exemples : l'ancien et le nouveau se croisent dans la même case (l'ancien monte, le nouveau arrive par le bas) */
 .gb-create.gb-gen .gb-vanish-placeholder {
   position: absolute;
   inset: 0 72px 0 28px;
-  display: flex;
+  display: grid;
   align-items: center;
   overflow: hidden;
+  text-align: left;
   pointer-events: none;
 }
 .gb-create.gb-gen .gb-vanish-placeholder-text {
+  grid-area: 1 / 1;
   overflow: hidden;
+  padding: 2px 0;
   color: #6a707f;
   font-size: 19px;
+  line-height: 1.5;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -222,8 +260,12 @@
 
 /* Ligne réservée sous le champ : précision ou erreur, sans changer la hauteur. */
 .gb-create.gb-gen .gb-onestep-msg {
-  min-height: 22px;
+  width: 100%;
+  height: 22px;
   margin: 10px 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--gb-text-soft);
   font-size: 14px;
   line-height: 22px;
@@ -239,10 +281,8 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  max-height: 76px;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 2px;
-  overflow-y: auto;
   list-style: none;
 }
 .gb-create.gb-gen .gb-tag {
@@ -344,7 +384,8 @@
   align-items: center;
   gap: 16px;
   width: 100%;
-  margin-top: 22px;
+  height: 40px;
+  margin-top: 8px;
 }
 .gb-create.gb-gen .gb-onestep-nav-side {
   display: flex;
@@ -1050,8 +1091,8 @@
   .gb-create.gb-gen .gb-onestep-title-wrap {
     margin-bottom: 18px;
   }
-  .gb-create.gb-gen .gb-vanish {
-    height: 56px;
+  .gb-create.gb-gen .gb-onestep-center {
+    --field-h: 56px;
   }
   .gb-create.gb-gen .gb-recap-row {
     padding: 9px 18px;

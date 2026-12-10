@@ -7,7 +7,8 @@
  * d'accueil d'OpenAI et de l'article de Rauno Freiberg sur l'effet « vanish ».
  *
  * - Le canvas (aria-hidden) n'existe et ne tourne que pendant la dissolution ; sans contexte 2D, simple attente.
- * - Avec prefers-reduced-motion : ni dissolution ni défilement des exemples (le premier reste affiché).
+ * - Exemples : l'ancien monte en s'effaçant, le nouveau arrive par le bas (300 ms). Avec prefers-reduced-motion :
+ *   simple fondu entre deux exemples, et pas de dissolution.
  * - Le parent décide : `onSubmit` renvoie la suite à exécuter après la dissolution, ou null (rien ne se dissout).
  */
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
@@ -47,13 +48,13 @@ interface Particle {
   color: string
 }
 
-/** Échantillonne le texte dessiné : un point tous les `step` pixels (au plus ~3 000 particules). */
-function sampleText(ctx: CanvasRenderingContext2D, width: number, height: number): Particle[] {
+/** Échantillonne le texte dessiné : un point par pixel CSS (un sur deux pixels physiques en écran dense). */
+function sampleText(ctx: CanvasRenderingContext2D, width: number, height: number, dpr: number): Particle[] {
   const { data } = ctx.getImageData(0, 0, width, height)
   let minX = width
   let maxX = 0
   const points: { x: number; y: number; color: string }[] = []
-  const step = Math.max(2, Math.round(Math.sqrt((width * height) / 60_000)))
+  const step = Math.max(1, Math.round(dpr))
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
       const i = (y * width + x) * 4
@@ -73,8 +74,20 @@ function sampleText(ctx: CanvasRenderingContext2D, width: number, height: number
   }))
 }
 
+/** Apparence du texte saisi, relevée AVANT de le masquer (pendant la dissolution, le champ a un texte transparent). */
+interface TextLook {
+  font: string
+  color: string
+  left: number
+}
+
+function readLook(input: HTMLInputElement): TextLook {
+  const style = getComputedStyle(input)
+  return { font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, color: style.color, left: parseFloat(style.paddingLeft) - input.scrollLeft }
+}
+
 /** Lance la dissolution ; renvoie la fonction d'arrêt. `done` est appelé une fois, à la fin ou à l'arrêt. */
-function runVanish(canvas: HTMLCanvasElement, input: HTMLInputElement, text: string, durationMs: number, done: () => void): () => void {
+function runVanish(canvas: HTMLCanvasElement, input: HTMLInputElement, text: string, look: TextLook, durationMs: number, done: () => void): () => void {
   let finished = false
   let frame = 0
   const finish = () => {
@@ -98,15 +111,14 @@ function runVanish(canvas: HTMLCanvasElement, input: HTMLInputElement, text: str
     return finish
   }
 
-  const style = getComputedStyle(input)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-  ctx.fillStyle = style.color
+  ctx.font = look.font
+  ctx.fillStyle = look.color
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, parseFloat(style.paddingLeft) - input.scrollLeft, rect.height / 2)
+  ctx.fillText(text, look.left, rect.height / 2)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  const particles = sampleText(ctx, width, height)
-  const size = Math.max(1, Math.round(dpr * 1.2))
+  const particles = sampleText(ctx, width, height, dpr)
+  const size = 1.6 * dpr
   const start = performance.now()
 
   const draw = (now: number) => {
@@ -160,7 +172,7 @@ export function VanishInput({
     setIndex(0)
   }
 
-  const cycling = !reduce && visible && !value && vanishing === null && placeholders.length > 1
+  const cycling = visible && !value && vanishing === null && placeholders.length > 1
   useEffect(() => {
     if (!cycling) return
     const timer = setInterval(() => setIndex((current) => (current + 1) % placeholders.length), ONE_STEP.placeholderMs)
@@ -169,6 +181,7 @@ export function VanishInput({
 
   // pendant la dissolution, le canvas est monté : on la lance, puis on exécute la suite
   const pending = useRef<(() => void) | null>(null)
+  const look = useRef<TextLook | null>(null)
   useEffect(() => {
     if (vanishing === null) return
     const canvas = canvasRef.current
@@ -180,11 +193,11 @@ export function VanishInput({
       pending.current = null
       next?.()
     }
-    if (!canvas || !input) {
+    if (!canvas || !input || !look.current) {
       then()
       return
     }
-    stopRef.current = runVanish(canvas, input, vanishing, ONE_STEP.vanishMs, then)
+    stopRef.current = runVanish(canvas, input, vanishing, look.current, ONE_STEP.vanishMs, then)
   }, [vanishing, ownInput])
   useEffect(
     () => () => {
@@ -205,6 +218,7 @@ export function VanishInput({
       return
     }
     pending.current = next
+    look.current = ownInput.current ? readLook(ownInput.current) : null
     setVanishing(value)
   }
 
@@ -232,14 +246,14 @@ export function VanishInput({
       />
       {!value && vanishing === null && (
         <span className="gb-vanish-placeholder" aria-hidden="true">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence initial={false}>
             <m.span
               key={placeholder}
               className="gb-vanish-placeholder-text"
               data-testid="vanish-placeholder"
-              initial={{ opacity: 0, y: reduce ? 0 : 6 }}
+              initial={{ opacity: 0, y: reduce ? 0 : 18 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -18 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
             >
               {placeholder}

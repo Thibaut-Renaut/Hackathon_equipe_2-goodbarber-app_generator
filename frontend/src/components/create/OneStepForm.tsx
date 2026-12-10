@@ -158,9 +158,30 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
   const titleId = `${ids}-title-${step}`
   const messageId = `${ids}-msg`
   const hintId = `${ids}-hint`
-  const message = error ?? (current?.hint && !(current.multiple && form.references.length > 0) ? current.hint : null)
+  const fullLinks = Boolean(current?.multiple) && form.references.length >= MAX_REFERENCES
+  const message = error ?? (fullLinks ? `You can add up to ${MAX_REFERENCES} links.` : current?.hint && !(current.multiple && form.references.length > 0) ? current.hint : null)
   const titleTransition = reduce ? { duration: 0.2 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }
   const titleMotion = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -18 } }
+
+  const nav = (
+    <div className="gb-onestep-nav">
+      <div className="gb-onestep-nav-side">
+        {step > 0 && (
+          <button type="button" className="gb-onestep-link" onClick={() => goTo(step - 1)}>
+            ← Back
+          </button>
+        )}
+      </div>
+      <StepDots step={step} reached={reached} onSelect={(target) => (target < step ? goTo(target) : goForward(target))} reduce={reduce} />
+      <div className="gb-onestep-nav-side is-end">
+        {current?.multiple && (
+          <button type="button" className="gb-onestep-link" onClick={() => goForward(step + 1)}>
+            {form.references.length > 0 || draft.trim() ? 'Continue →' : 'Skip →'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
 
   return (
     <div className="gb-onestep">
@@ -178,97 +199,85 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
           </AnimatePresence>
         </div>
 
-        {current ? (
-          <div className="gb-onestep-body" key="question">
-            <VanishInput
-              id={`${ids}-field`}
-              labelledBy={titleId}
-              inputRef={inputRef}
-              value={stepValue(current.id, form, draft)}
-              onValueChange={setValue}
-              placeholders={current.placeholders}
-              onSubmit={submitStep}
-              submitLabel={current.multiple ? 'Add this link' : 'Next question'}
-              type={current.input.type}
-              inputMode={current.input.inputMode}
-              autoComplete={current.input.autoComplete}
-              invalid={Boolean(error)}
-              describedBy={[message ? messageId : '', current.multiple ? hintId : ''].filter(Boolean).join(' ') || undefined}
-              onKeyDown={onKeyDown}
-              onPaste={onPaste}
-            />
-            <p className={['gb-onestep-msg', error ? 'is-error' : ''].filter(Boolean).join(' ')} id={messageId}>
-              {error ? <span role="alert">{error}</span> : message}
-            </p>
-            {current.multiple && (
-              <>
-                <span id={hintId} className="sr-only">
-                  Press Enter or comma to add a link. Press Enter in the empty field to continue. Press Backspace in the empty field to remove the last link.
-                </span>
-                {form.references.length > 0 && (
-                  <ul className="gb-onestep-tags" aria-label="Links added">
-                    {form.references.map((tag, index) => (
-                      <li key={tag} className="gb-tag" title={tag}>
-                        <span className="gb-tag-text">{display(tag)}</span>
-                        <button
-                          type="button"
-                          className="gb-tag-remove"
-                          aria-label={`Remove ${display(tag)}`}
-                          onClick={() => {
-                            onChange({ ...form, references: form.references.filter((_, i) => i !== index) })
-                            inputRef.current?.focus()
-                          }}
-                        >
-                          <svg viewBox="0 0 12 12" aria-hidden="true">
-                            <path d="M3 3l6 6M9 3L3 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                          </svg>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {form.references.length >= MAX_REFERENCES && <p className="gb-onestep-msg">You can add up to {MAX_REFERENCES} links.</p>}
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="gb-onestep-body" key="recap">
-            <ul className="gb-recap" aria-label="Your answers">
-              {FORM_STEPS.map((item, index) => (
-                <li key={item.id}>
-                  <button type="button" className="gb-recap-row" onClick={() => goTo(index)} aria-label={`${item.label}: ${recapValue(item.id, form)}. Edit`}>
-                    <span className="gb-recap-label">{item.label}</span>
-                    <span className="gb-recap-value">{recapValue(item.id, form)}</span>
-                    <span className="gb-recap-edit" aria-hidden="true">
-                      Edit
+        {/* le titre et le champ ne bougent pas : tout ce qui apparaît dessous a une place réservée */}
+        <div className="gb-onestep-stage">
+          {current ? (
+            <>
+              <VanishInput
+                id={`${ids}-field`}
+                labelledBy={titleId}
+                inputRef={inputRef}
+                value={stepValue(current.id, form, draft)}
+                onValueChange={setValue}
+                placeholders={current.placeholders}
+                onSubmit={submitStep}
+                submitLabel={current.multiple ? 'Add this link' : 'Next question'}
+                type={current.input.type}
+                inputMode={current.input.inputMode}
+                autoComplete={current.input.autoComplete}
+                invalid={Boolean(error)}
+                describedBy={[message ? messageId : '', current.multiple ? hintId : ''].filter(Boolean).join(' ') || undefined}
+                onKeyDown={onKeyDown}
+                onPaste={onPaste}
+              />
+              <div className="gb-onestep-under" data-testid="under-field">
+                <p className={['gb-onestep-msg', error ? 'is-error' : ''].filter(Boolean).join(' ')} id={messageId}>
+                  {error ? <span role="alert">{error}</span> : message}
+                </p>
+                <div className="gb-onestep-tags-slot">
+                  {current.multiple && (
+                    <span id={hintId} className="sr-only">
+                      Press Enter or comma to add a link. Press Enter in the empty field to continue. Press Backspace in the empty field to remove the last link.
                     </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button ref={createRef} type="button" className="gb-next gb-onestep-create" onClick={create} disabled={launching}>
-              {launching ? 'Starting…' : 'Create my app'}
-            </button>
-            <p className="gb-onestep-msg is-error">{launchError && <span role="alert">{launchError}</span>}</p>
-          </div>
-        )}
-
-        <div className="gb-onestep-nav">
-          <div className="gb-onestep-nav-side">
-            {step > 0 && (
-              <button type="button" className="gb-onestep-link" onClick={() => goTo(step - 1)}>
-                ← Back
+                  )}
+                  {current.multiple && form.references.length > 0 && (
+                    <ul className="gb-onestep-tags" aria-label="Links added">
+                      {form.references.map((tag, index) => (
+                        <li key={tag} className="gb-tag" title={tag}>
+                          <span className="gb-tag-text">{display(tag)}</span>
+                          <button
+                            type="button"
+                            className="gb-tag-remove"
+                            aria-label={`Remove ${display(tag)}`}
+                            onClick={() => {
+                              onChange({ ...form, references: form.references.filter((_, i) => i !== index) })
+                              inputRef.current?.focus()
+                            }}
+                          >
+                            <svg viewBox="0 0 12 12" aria-hidden="true">
+                              <path d="M3 3l6 6M9 3L3 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                            </svg>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {nav}
+              </div>
+            </>
+          ) : (
+            <div className="gb-onestep-recap">
+              <ul className="gb-recap" aria-label="Your answers">
+                {FORM_STEPS.map((item, index) => (
+                  <li key={item.id}>
+                    <button type="button" className="gb-recap-row" onClick={() => goTo(index)} aria-label={`${item.label}: ${recapValue(item.id, form)}. Edit`}>
+                      <span className="gb-recap-label">{item.label}</span>
+                      <span className="gb-recap-value">{recapValue(item.id, form)}</span>
+                      <span className="gb-recap-edit" aria-hidden="true">
+                        Edit
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button ref={createRef} type="button" className="gb-next gb-onestep-create" onClick={create} disabled={launching}>
+                {launching ? 'Starting…' : 'Create my app'}
               </button>
-            )}
-          </div>
-          <StepDots step={step} reached={reached} onSelect={(target) => (target < step ? goTo(target) : goForward(target))} reduce={reduce} />
-          <div className="gb-onestep-nav-side is-end">
-            {current?.multiple && (
-              <button type="button" className="gb-onestep-link" onClick={() => goForward(step + 1)}>
-                {form.references.length > 0 || draft.trim() ? 'Continue →' : 'Skip →'}
-              </button>
-            )}
-          </div>
+              <p className="gb-onestep-msg is-error">{launchError && <span role="alert">{launchError}</span>}</p>
+              {nav}
+            </div>
+          )}
         </div>
       </div>
     </div>

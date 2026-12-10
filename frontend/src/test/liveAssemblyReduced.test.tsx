@@ -1,9 +1,9 @@
 /**
  * P10F avec `prefers-reduced-motion: reduce` (fichier séparé : motion lit la préférence une fois par module).
- * P10G : cylindre immobile, exemples du champ fixes, pas de dissolution. Génération : couleurs appliquées
+ * P10G : cylindre immobile, exemples du champ en simple fondu, pas de dissolution. Génération : couleurs appliquées
  * sans glissement ; l'assemblage reste complet (simples fondus).
  */
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
@@ -32,14 +32,15 @@ afterEach(() => {
 })
 
 describe('prefers-reduced-motion', () => {
-  it('formulaire (P10G) : cylindre immobile, exemples fixes, pas de dissolution (étape suivante tout de suite)', async () => {
+  it('formulaire (P10G) : cylindre immobile, exemples en simple fondu (sans glissement), pas de dissolution', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     renderApp('/generate')
     await screen.findByRole('heading', { level: 1 })
     expect(screen.getByTestId('cylinder')).toHaveAttribute('data-state', 'still')
     expect(screen.getByTestId('vanish-placeholder')).toHaveTextContent('Corsica Ferries')
-    act(() => vi.advanceTimersByTime(ONE_STEP.placeholderMs * 3))
-    expect(screen.getByTestId('vanish-placeholder')).toHaveTextContent('Corsica Ferries')
+    // les exemples changent toujours, par un fondu : aucun déplacement vertical
+    act(() => vi.advanceTimersByTime(ONE_STEP.placeholderMs))
+    await waitFor(() => expect(screen.getByTestId('vanish-placeholder')).toHaveTextContent('Le Petit Café'))
 
     const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
     const input = screen.getByLabelText(stepTitle('name'))
