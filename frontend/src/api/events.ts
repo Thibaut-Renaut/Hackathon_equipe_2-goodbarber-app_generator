@@ -275,12 +275,31 @@ export class ScenarioRunEventStream extends RunEventStream {
   private timer: ReturnType<typeof setTimeout> | null = null
   private stopped = true
   private dropping = false
+  /** Pause sur `review_required` (parcours client) : le lecteur attend `release()`, comme le graphe attend la validation. */
+  private readonly pauseAtReview: boolean
+  private held = false
+  private readonly released = new Set<number>()
   speed: ReplaySpeed
 
-  constructor(scenario: readonly WorkflowEvent[], options: { speed?: ReplaySpeed } = {}) {
+  constructor(scenario: readonly WorkflowEvent[], options: { speed?: ReplaySpeed; pauseAtReview?: boolean } = {}) {
     super(0)
     this.scenario = [...scenario].sort((a, b) => a.seq - b.seq)
     this.speed = options.speed ?? 1
+    this.pauseAtReview = options.pauseAtReview ?? false
+  }
+
+  /** Reprend la lecture après une pause sur `review_required` (sans effet si le lecteur n'est pas en pause). */
+  release() {
+    if (!this.held) return
+    this.held = false
+    const previous = this.scenario[this.index - 1]
+    if (previous) this.released.add(previous.seq)
+    if (!this.stopped && !this.dropping) this.scheduleNext()
+  }
+
+  /** Vrai si l'événement doit mettre le lecteur en pause une fois livré. */
+  private holdsAfter(event: WorkflowEvent): boolean {
+    return this.pauseAtReview && event.type === 'review_required' && !this.released.has(event.seq)
   }
 
   start() {
@@ -331,11 +350,14 @@ export class ScenarioRunEventStream extends RunEventStream {
   }
 
   private scheduleNext() {
-    if (this.stopped || this.index >= this.scenario.length || this.snapshot.ended) return
+    if (this.stopped || this.held || this.index >= this.scenario.length || this.snapshot.ended) return
     if (this.speed === 'instant') {
       const rest = this.scenario.slice(this.index)
-      this.index = this.scenario.length
-      this.enqueue(rest)
+      const hold = rest.findIndex((event) => this.holdsAfter(event))
+      const batch = hold === -1 ? rest : rest.slice(0, hold + 1)
+      this.index += batch.length
+      this.enqueue(batch)
+      if (hold !== -1) this.held = true
       return
     }
     const next = this.scenario[this.index]
@@ -344,7 +366,8 @@ export class ScenarioRunEventStream extends RunEventStream {
       this.timer = null
       this.index += 1
       this.enqueue([next])
-      this.scheduleNext()
+      if (this.holdsAfter(next)) this.held = true
+      else this.scheduleNext()
     }, delay)
   }
 
@@ -369,6 +392,8 @@ export interface ReplayControls {
   /** Relance le scénario depuis le début. */
   restart: () => void
   simulateDrop: () => void
+  /** Reprend un rejeu mis en pause sur `review_required` (option `pauseAtReview`). */
+  release: () => void
 }
 
 export interface UseRunEventsResult extends RunEventsSnapshot {
@@ -386,6 +411,8 @@ export interface UseRunEventsOptions {
   sse?: SseOptions
   /** Vitesse de départ du lecteur (mode Exemples). */
   initialSpeed?: ReplaySpeed
+  /** Mode Exemples : le lecteur s'arrête sur `review_required` jusqu'à `replay.release()` (parcours client). */
+  pauseAtReview?: boolean
 }
 
 /** Lit la vitesse de rejeu d'un paramètre d'URL (`?replay=instant|x4|x1`) ; undefined si absent ou invalide. */
@@ -401,14 +428,15 @@ export function useRunEvents(runId: string | null, options: UseRunEventsOptions 
   const { source } = useDataSource()
   const scenario = options.scenario ?? DEMO_RUN_SCENARIO
   const sse = options.sse
+  const pauseAtReview = options.pauseAtReview ?? false
   const [speed, setSpeed] = useState<ReplaySpeed>(options.initialSpeed ?? 1)
   const [restartKey, setRestartKey] = useState(0)
 
   const stream = useMemo<RunEventStream>(() => {
     void restartKey
     if (!runId) return new IdleStream()
-    return source === 'fixtures' ? new ScenarioRunEventStream(scenario) : new SseRunEventStream(runId, sse)
-  }, [source, runId, scenario, sse, restartKey])
+    return source === 'fixtures' ? new ScenarioRunEventStream(scenario, { pauseAtReview }) : new SseRunEventStream(runId, sse)
+  }, [source, runId, scenario, sse, restartKey, pauseAtReview])
 
   // la vitesse est appliquée avant le démarrage (effets exécutés dans l'ordre de déclaration)
   useEffect(() => {
@@ -431,6 +459,7 @@ export function useRunEvents(runId: string | null, options: UseRunEventsOptions 
             setSpeed,
             restart: () => setRestartKey((key) => key + 1),
             simulateDrop: () => stream.simulateDrop(),
+            release: () => stream.release(),
           }
         : null,
     [stream, speed],

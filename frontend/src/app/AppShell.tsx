@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Skeleton } from '../components/ui/Skeleton'
 import { ApiStatus } from '../components/ApiStatus'
 import { DataSourceSwitch } from '../components/DataSourceSwitch'
@@ -11,8 +11,8 @@ import { NAV_ITEMS } from './navigation'
 export function AppShell() {
   const { source, setSource } = useDataSource()
   const { pathname, search } = useLocation()
-  // /_ui (revue visuelle) n'affiche aucune donnée métier : pas de bandeau « Données d'exemple ».
-  const showSampleBanner = source === 'fixtures' && pathname !== '/_ui'
+  // /studio/_ui (revue visuelle) n'affiche aucune donnée métier : pas de bandeau « Données d'exemple ».
+  const showSampleBanner = source === 'fixtures' && pathname !== '/studio/_ui'
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -27,6 +27,10 @@ export function AppShell() {
             GoodBarber AI Builder <span className="font-normal text-ink-faint">· Studio</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {/* P10D : le Studio est la vue « coulisses » ; le client passe par / puis /generate */}
+            <Link to="/generate" className="text-sm text-ink-muted underline underline-offset-2 hover:text-ink">
+              Parcours client
+            </Link>
             <DataSourceSwitch />
             <ApiStatus />
           </div>
@@ -37,6 +41,7 @@ export function AppShell() {
               <li key={path}>
                 <NavLink
                   to={{ pathname: path, search }}
+                  end={path === '/studio'}
                   className={({ isActive }) =>
                     cn(
                       '-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',

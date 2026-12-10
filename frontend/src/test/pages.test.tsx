@@ -4,13 +4,13 @@ import { NAV_ITEMS } from '../app/navigation'
 import { renderApp } from './render'
 
 const PAGES = [
-  { path: '/nouveau', title: 'Nouveau projet', fixtureText: /Jardins du Golfe/ },
+  { path: '/studio/nouveau', title: 'Nouveau projet', fixtureText: /Jardins du Golfe/ },
   // rejeu instantané : la colonne App n'affiche le blueprint qu'une fois annoncé par le run
   { path: '/studio?replay=instant', title: 'Studio', fixtureText: /Face au golfe d'Ajaccio/ },
-  { path: '/business-dna', title: 'Business DNA', fixtureText: /Familles en vacances/ },
-  { path: '/charte', title: 'Charte', fixtureText: /#1F5E4B/ },
-  { path: '/review', title: 'Review & Sync', fixtureText: /approved/ },
-  { path: '/rapport', title: 'Rapport', fixtureText: /passed_with_warnings/ },
+  { path: '/studio/business-dna', title: 'Business DNA', fixtureText: /Familles en vacances/ },
+  { path: '/studio/charte', title: 'Charte', fixtureText: /#1F5E4B/ },
+  { path: '/studio/review', title: 'Review & Sync', fixtureText: /approved/ },
+  { path: '/studio/rapport', title: 'Rapport', fixtureText: /passed_with_warnings/ },
 ]
 
 describe('pages sur fixtures', () => {
@@ -28,11 +28,11 @@ describe('pages sur fixtures', () => {
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual(NAV_ITEMS.map((item) => item.label))
-    expect(links.some((link) => link.getAttribute('href')?.startsWith('/_ui'))).toBe(false)
+    expect(links.some((link) => link.getAttribute('href')?.includes('/_ui'))).toBe(false)
   })
 
-  it('/_ui affiche les composants de base', async () => {
-    renderApp('/_ui')
+  it('/studio/_ui affiche les composants de base', async () => {
+    renderApp('/studio/_ui')
     expect(await screen.findByRole('heading', { level: 1, name: 'Design system' })).toBeInTheDocument()
     for (const name of ['Origines (OriginBadge)', 'Boutons', 'Badges', 'Onglets', 'Tooltip', 'Chargement', 'État vide', 'Erreur']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument()
@@ -41,6 +41,21 @@ describe('pages sur fixtures', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('timeout')
     // page de revue visuelle sans donnée métier : pas de bandeau, même en mode Exemples
     expect(screen.queryByRole('note', { name: "Données d'exemple" })).not.toBeInTheDocument()
+  })
+
+  it.each(['nouveau', 'business-dna', 'charte', 'review', 'rapport', '_ui'])(
+    'l’ancienne adresse /%s redirige vers /studio/%s en gardant les paramètres',
+    async (page) => {
+      const { router } = renderApp(`/${page}?project=prj_x&run=run_y`)
+      await screen.findAllByRole('heading', { level: 1 })
+      expect(router.state.location.pathname).toBe(`/studio/${page}`)
+      expect(router.state.location.search).toBe('?project=prj_x&run=run_y')
+    },
+  )
+
+  it('une route inconnue sous /studio affiche « Page introuvable »', async () => {
+    renderApp('/studio/nimporte-quoi')
+    expect(await screen.findByText('Page introuvable')).toBeInTheDocument()
   })
 
   it('une route inconnue affiche « Page introuvable »', async () => {

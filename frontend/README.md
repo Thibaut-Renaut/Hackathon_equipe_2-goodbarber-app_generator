@@ -24,12 +24,24 @@ Après toute modification de `schemas/` : `npm run gen:types`, puis `npm run syn
 | `src/api/` | client REST (`client.ts`), routes provisoires (`endpoints.ts`), hooks TanStack Query (`hooks.ts`) |
 | `src/data/` | sélecteur de source API / Exemples, projet et run courants |
 | `src/app/` | shell, navigation, routes |
-| `src/pages/` | Nouveau projet, Studio, Business DNA, Charte, Review & Sync, Rapport, `/_ui` |
+| `src/pages/` | parcours client (`CreateTemplates`, `Generate`) ; Studio : Nouveau projet, Studio, Business DNA, Charte, Review & Sync, Rapport, `/_ui` |
+| `src/features/create/` | modèles, saisie du projet (`intake.ts`), table node → étape client (`clientSteps.ts`) |
+| `src/components/create/` | mise en page et styles des pages client (`gb-create.css`, portée `.gb-create`) |
 | `src/components/ui/` | design system : Button, Card, Badge, Tabs, EmptyState, ErrorState, Skeleton, Tooltip |
 | `src/components/` | OriginBadge, SampleDataBanner, StudioLayout, ResourceView… |
 
+## Adresses (P10D)
+
+| Adresse | Page |
+|---|---|
+| `/` | choix du modèle (reproduction de la page GoodBarber « Create », autorisée pour le hackathon) ; `?order=fixed` fige l'ordre des cartes |
+| `/generate` | saisie du projet puis suivi de la génération ; `?replay=instant` en mode Exemples |
+| `/studio`, `/studio/nouveau`, `/studio/business-dna`, `/studio/charte`, `/studio/review`, `/studio/rapport`, `/studio/_ui` | Studio (les anciennes adresses sans `/studio` redirigent) |
+
+Ressources des pages client : `public/gb-create/` (voir son README). Relevé et comparaison : `docs/CREATE_PAGE_REFERENCE.md`.
+
 ## Source des données
 
-Le sélecteur **API / Exemples** (en-tête) choisit d'où viennent les données ; par défaut **Exemples** (fixtures), signalé par le bandeau « Données d'exemple ». En mode API, le projet et le run sont pris dans l'adresse (`?project=prj_…&run=run_…`) en attendant les routes paramétrées. Les routes de lecture attendues du backend sont toutes dans `src/api/endpoints.ts`.
+Le sélecteur **API / Exemples** (en-tête) choisit d'où viennent les données ; par défaut **Exemples** (fixtures), signalé par le bandeau « Données d'exemple ». En mode API, le projet et le run sont pris dans l'adresse (`?project=prj_…&run=run_…`) en attendant les routes paramétrées. Les routes attendues du backend (lecture, et saisie du projet en P10D) sont toutes dans `src/api/endpoints.ts`.
 
-`/_ui` (non lié dans la navigation) affiche tous les composants et toutes les origines pour la revue visuelle.
+`/studio/_ui` (non lié dans la navigation) affiche tous les composants et toutes les origines pour la revue visuelle.

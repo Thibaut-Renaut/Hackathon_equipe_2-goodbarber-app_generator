@@ -17,7 +17,7 @@ export interface PhoneImageProps {
  * Texte alternatif : `detection_context.alt` de l'inventaire quand il existe.
  */
 export function PhoneImage({ asset, className, aspect = 'aspect-[16/9]' }: PhoneImageProps) {
-  const { imageSrc } = usePhoneDisplay()
+  const { imageSrc, audience } = usePhoneDisplay()
   const [failed, setFailed] = useState(false)
   if (!asset) return null
 
@@ -46,6 +46,22 @@ export function PhoneImage({ asset, className, aspect = 'aspect-[16/9]' }: Phone
             ? 'image non servie par le backend'
             : 'image de l’organisation (non chargée en mode Exemples)'
   const alt = asset.status === 'missing' ? null : asset.alt
+  // client : emplacement neutre (icône + texte alternatif), sans raison technique ; image manquante : rien
+  if (audience === 'client') {
+    if (asset.status === 'missing') return null
+    return (
+      <div
+        role="img"
+        aria-label={alt ?? 'Image'}
+        data-asset={asset.ref}
+        data-asset-status={asset.status}
+        className={cn('flex w-full flex-col items-center justify-center gap-1 rounded-(--bp-radius) bg-current/5 px-3 text-center opacity-80', aspect, className)}
+      >
+        <ImageIcon aria-hidden="true" size={22} />
+        {alt && <span className="text-[11px] leading-tight opacity-80">{alt}</span>}
+      </div>
+    )
+  }
   const Icon = blocked || asset.status === 'missing' ? ProhibitIcon : ImageIcon
   return (
     <div

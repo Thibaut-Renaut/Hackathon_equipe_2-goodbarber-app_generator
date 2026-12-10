@@ -18,6 +18,8 @@ interface DetailProps {
 
 /** Emplacement explicite d'une référence de contenu introuvable (jamais comblée). */
 export function MissingContent({ contentRef }: { contentRef: string }) {
+  const { audience } = usePhoneDisplay()
+  if (audience === 'client') return null
   return (
     <div
       data-missing-content={contentRef}
@@ -42,6 +44,8 @@ function Line({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
 
 /** Une URL ne quitte jamais le Studio : elle s'affiche comme un lien, sans navigation. */
 export function UrlText({ url }: { url: string }) {
+  const { audience } = usePhoneDisplay()
+  if (audience === 'client') return null
   return <span className="font-mono text-[11px] break-all underline decoration-dotted underline-offset-2 opacity-80">{url}</span>
 }
 

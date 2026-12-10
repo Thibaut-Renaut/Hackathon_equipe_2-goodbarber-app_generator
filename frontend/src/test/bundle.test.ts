@@ -21,9 +21,12 @@ describe('découpage du bundle', () => {
     }
   })
 
-  it('le BlueprintPhone est chargé à la demande par la colonne App', () => {
-    const column = read('components/studio/AppColumn.tsx')
-    expect(column).toContain(`lazy(() => import('../phone/BlueprintPhone'))`)
-    expect(staticImports(column).filter((source) => source.includes('phone/'))).toEqual([])
+  it('le BlueprintPhone est chargé à la demande (DesignedPreview, utilisé par la colonne App et /generate)', () => {
+    const preview = read('components/phone/DesignedPreview.tsx')
+    expect(preview).toContain(`lazy(() => import('./BlueprintPhone'))`)
+    expect(staticImports(preview).filter((source) => source.includes('BlueprintPhone'))).toEqual([])
+    for (const file of ['components/studio/AppColumn.tsx', 'pages/Generate.tsx']) {
+      expect(staticImports(read(file)).filter((source) => source.endsWith('/BlueprintPhone')), file).toEqual([])
+    }
   })
 })

@@ -221,7 +221,7 @@ describe('chaque SectionType a un rendu', () => {
     blueprint.sections = [section]
     const app = resolveBlueprint({ blueprint, contentPackage: fixtures.contentPackage, assetInventory: fixtures.assetInventory })
     render(
-      <PhoneDisplayContext value={{ showOrigins: true, imageSrc: () => null, navigate: () => {}, locale: 'fr' }}>
+      <PhoneDisplayContext value={{ showOrigins: true, imageSrc: () => null, navigate: () => {}, locale: 'fr', audience: 'studio' }}>
         <SectionScreen section={app.sections[0]} />
       </PhoneDisplayContext>,
     )

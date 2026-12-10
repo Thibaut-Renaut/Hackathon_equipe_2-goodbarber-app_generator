@@ -16,7 +16,7 @@ export interface HomeScreenProps {
 
 /** Accueil : image d'en-tête, titre (avec son origine), sous-titre, bouton d'action, rubriques mises en avant. */
 export function HomeScreen({ app, gridItems, onOpenItem }: HomeScreenProps) {
-  const { navigate } = usePhoneDisplay()
+  const { navigate, audience } = usePhoneDisplay()
   const { home } = app
   const homeSection = home.homeSection
   const cta = home.cta
@@ -104,7 +104,7 @@ export function HomeScreen({ app, gridItems, onOpenItem }: HomeScreenProps) {
                 </span>
                 <CaretRightIcon aria-hidden="true" size={16} className="shrink-0 text-(--bp-primary)" />
               </button>
-            ) : (
+            ) : audience === 'client' ? null : (
               <p key={sectionId} className="rounded-(--bp-radius) border border-dashed border-current/40 px-3 py-2 text-xs">
                 rubrique manquante : <span className="font-mono">{sectionId}</span>
               </p>

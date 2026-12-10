@@ -14,7 +14,7 @@ import type { RunMetrics, SourceRegistry } from '../types/generated'
 import { PageHeader } from '../components/PageHeader'
 import { AppColumn } from '../components/studio/AppColumn'
 import { RunSummaryBar } from '../components/studio/RunSummaryBar'
-import { STUDIO_COLUMNS_QUERY, StudioLayout, type StudioColumn } from '../components/StudioLayout'
+import { PROJECTOR_QUERY, STUDIO_COLUMNS_QUERY, StudioLayout, type StudioColumn } from '../components/StudioLayout'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 
 export default function StudioPage() {
@@ -26,8 +26,11 @@ export default function StudioPage() {
   const registry = useArtifactRef<SourceRegistry>(live.derived.latestArtifacts.source_registry ?? null)
   const metrics = useArtifactRef<RunMetrics>(live.derived.latestArtifacts.run_metrics ?? null)
   const run = useMemo(() => applyRunMetrics(live.derived, metrics.data), [live.derived, metrics.data])
-  // tablette (< 1024 px) : frise et carte temps/coût repliées sur une ligne, pour que les colonnes restent visibles
+  // Frise et carte temps/coût repliées sur une ligne (dépliable) sur tablette (< 1024 px) et sur écran de projection
+  // (≥ 1600 px, P10D) : en 1920 × 1080, les colonnes commencent ainsi dans la moitié haute de l'écran.
   const wide = useMediaQuery(STUDIO_COLUMNS_QUERY)
+  const projector = useMediaQuery(PROJECTOR_QUERY)
+  const fullSummary = wide && !projector
 
   const columns: StudioColumn[] = [
     {
@@ -82,7 +85,7 @@ export default function StudioPage() {
               ignored={live.ignored}
               replay={live.replay}
             />
-            {wide ? (
+            {fullSummary ? (
               <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] projector:grid-cols-[minmax(0,1fr)_28rem] projector:gap-8">
                 <RunTimeline run={run} status={live.status} />
                 <CostTimeCard run={run} metrics={metrics.data} />

@@ -15,6 +15,11 @@ export interface PhoneDisplay {
   navigate: (screen: PhoneScreen) => void
   /** Langue de l'app (`app_identity.language`) pour les dates et les prix. */
   locale: string
+  /**
+   * studio : annotations de contrôle (raisons des emplacements vides, identifiants, URL, contenu généré).
+   * client (parcours /generate, P10D) : l'app seule, sans annotation technique ni marque d'origine.
+   */
+  audience: 'studio' | 'client'
 }
 
 export const PhoneDisplayContext = createContext<PhoneDisplay | null>(null)

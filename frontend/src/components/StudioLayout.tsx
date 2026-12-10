@@ -12,6 +12,9 @@ export interface StudioColumn {
 /** Largeur à partir de laquelle les 3 colonnes sont affichées côte à côte (breakpoint lg de Tailwind). */
 export const STUDIO_COLUMNS_QUERY = '(min-width: 1024px)'
 
+/** Écran de projection (même seuil que la variante Tailwind `projector` de index.css). */
+export const PROJECTOR_QUERY = '(min-width: 1600px)'
+
 /**
  * Écran de scène du Studio : Sources & couverture | Décisions | App.
  * ≥ 1024 px : 3 colonnes. En dessous (tablette) : une colonne à la fois, via des onglets,

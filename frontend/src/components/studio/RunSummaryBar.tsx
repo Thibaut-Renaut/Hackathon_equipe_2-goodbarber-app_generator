@@ -7,7 +7,7 @@ import type { RunMetrics } from '../../types/generated'
 import { Button } from '../ui/Button'
 
 /**
- * Version compacte (tablette, < 1024 px) de la frise et de la carte temps et coût : une ligne (étape en cours,
+ * Version compacte (tablette < 1024 px, et écran de projection ≥ 1600 px depuis P10D) de la frise et de la carte temps et coût : une ligne (étape en cours,
  * durée, coût), dépliable pour retrouver les deux composants complets.
  */
 export function RunSummaryBar({ run, metrics, children }: { run: DerivedRunState; metrics: RunMetrics | undefined; children: ReactNode }) {

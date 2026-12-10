@@ -103,3 +103,30 @@ Quand l'artefact `run_metrics` est annoncé (`artifact_created`), ses valeurs fo
 - `GET /api/projects/{project_id}/assets/{asset_id}` : fichier d'un asset téléchargé (`local_path`), images et polices de l'aperçu conçu (P10C) ; type MIME du fichier ; 404 si non téléchargé ; jamais un renvoi vers `source_url`
 - `GET /api/projects/{project_id}/artifacts/goodbarber_sync_plan/v{n}/screenshots/{i}` : capture n° `i` (0…n-1) de `preview.screenshot_paths` (P10C)
 - `GET /api/projects/{project_id}/facts/{fact_id}` : un `knowledge-fact`, pour ouvrir une preuve `fact_*` (P10C)
+- `POST /api/projects` : saisie du projet (P10D, voir §5)
+- `POST /api/runs` : lancement d'un run (P10D, voir §5)
+- `POST /api/runs/{run_id}/approve` : validation humaine de la revue (P10D, voir §5)
+
+## 5. Saisie du projet (parcours client `/generate`, P10D)
+
+> Côté front : `frontend/src/features/create/intake.ts` (construction et validation), `frontend/src/api/runs.ts` (appels). Routes **provisoires** reprises de P04, à confirmer par le backend.
+
+1. `POST /api/projects` — corps : un `project-intake` **sans** `project_id` ni `created_at` (le service les attribue). Réponse attendue : `{ "project_id": "prj_…" }`.
+2. `POST /api/runs` — corps : `{ "project_id": "prj_…" }`. Réponse attendue : `{ "run_id": "run_…" }`. Le front ouvre ensuite le flux SSE du §1.
+3. `POST /api/runs/{run_id}/approve` — corps : `{ "review_id": "…" }` (id lu dans `data.review_id` de `review_required`) ou `{}` si l'id est absent. Seul appel d'écriture après le lancement ; il est isolé dans `approveReview()` pour passer à `/decisions` (P11) en ne changeant que cette fonction.
+
+Contenu du corps de `POST /api/projects` :
+
+| Champ | Valeur envoyée |
+|---|---|
+| `name` | nom saisi, s'il existe |
+| `description` | description saisie (≤ 4000 caractères), si elle existe |
+| `urls` | **convention : `urls[0]` = site web du client s'il l'a fourni**, puis les « Other references » dans l'ordre de saisie ; `https://` ajouté si le schéma manque, doublons retirés, 20 au plus |
+| `references` | non envoyé |
+| `mode` | `live` |
+| `autonomy` | `review_before_sync` |
+| `limits_profile` | `demo` |
+
+Formulaire valide = au moins un nom ou une URL (règle du schéma). Le backend ne doit pas supposer qu'un site web est présent : sans site, `urls` ne contient que des références (ou rien si seul le nom est fourni).
+
+Erreurs : un 404 au lancement affiche « Automatic generation is not available yet on this server. » ; les autres erreurs, un message générique avec « Try again ».

@@ -43,4 +43,19 @@ export const endpoints = {
 
   /** Un fait (`knowledge-fact`) par son identifiant, pour ouvrir une preuve `fact_*`. PROVISOIRE (P10C). */
   fact: (projectId: string, factId: string) => `/api/projects/${seg(projectId)}/facts/${seg(factId)}`,
+
+  /**
+   * Création d'un projet à partir de la saisie (route P04). Corps : `project-intake` sans `project_id` ni
+   * `created_at` (attribués par le backend) ; réponse : `{ project_id }`. PROVISOIRE (P10D, non servie par le backend).
+   */
+  createProject: () => '/api/projects',
+
+  /** Lancement d'un run (route P04). Corps : `{ project_id }` ; réponse : `{ run_id }`. PROVISOIRE (P10D). */
+  createRun: () => '/api/runs',
+
+  /**
+   * Validation humaine du plan avant synchronisation (route P04 `/approve`). Corps : `{ review_id }` (facultatif).
+   * PROVISOIRE (P10D) : P11 prévoit `POST /api/runs/{id}/decisions` ; seul `approveReview` (api/runs.ts) l'appelle.
+   */
+  approveRun: (runId: string) => `/api/runs/${seg(runId)}/approve`,
 }

@@ -28,6 +28,11 @@ export interface BlueprintPhoneProps {
   brandDesign?: BrandDesign | null
   /** Registre des sources : nom de la source open data d'une rubrique. */
   sourceRegistry?: SourceRegistry | null
+  /**
+   * studio (défaut) : cadre du Studio, interrupteur des origines, « Pourquoi cette rubrique ? », polices, contrastes, écarts.
+   * bare (parcours client, P10D) : l'écran seul, qui remplit le cadre fourni par la page ; origines masquées, aucune note technique.
+   */
+  variant?: 'studio' | 'bare'
 }
 
 /**
@@ -36,11 +41,11 @@ export interface BlueprintPhoneProps {
  * Au-dessus : interrupteur des origines et « Pourquoi cette rubrique ? » ; en dessous : contrastes et écarts.
  * Chargé à la demande (React.lazy) par AppColumn.
  */
-export default function BlueprintPhone({ blueprint, contentPackage, assetInventory, brandDesign, sourceRegistry }: BlueprintPhoneProps) {
+export default function BlueprintPhone({ blueprint, contentPackage, assetInventory, brandDesign, sourceRegistry, variant = 'studio' }: BlueprintPhoneProps) {
   const { source } = useDataSource()
   const { projectId } = useRunContext()
   const [screen, setScreen] = useState<PhoneScreen>({ kind: 'home' })
-  const [showOrigins, setShowOrigins] = useState(true)
+  const [showOrigins, setShowOrigins] = useState(variant === 'studio')
   const [rationaleFor, setRationaleFor] = useState<ResolvedSection | null>(null)
 
   const app = useMemo(
@@ -59,8 +64,8 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
     [source, projectId],
   )
   const display = useMemo<PhoneDisplay>(
-    () => ({ showOrigins, imageSrc, navigate: setScreen, locale: app.identity.language || 'fr' }),
-    [showOrigins, imageSrc, app.identity.language],
+    () => ({ showOrigins, imageSrc, navigate: setScreen, locale: app.identity.language || 'fr', audience: variant === 'bare' ? 'client' : 'studio' }),
+    [showOrigins, imageSrc, app.identity.language, variant],
   )
 
   const homeId = app.home.homeSection?.section.section_id ?? null
@@ -79,6 +84,24 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
       <p className="px-4 py-6 text-sm">
         rubrique manquante : <span className="font-mono">{screen.sectionId}</span>
       </p>
+    )
+  }
+
+  const screenContent = (
+    <PhoneThemeScope theme={theme} loadedFonts={{ heading: headingFont, body: bodyFont }}>
+      <Navigation app={app} screen={screen} items={app.navigation.items} onSelect={select} onHome={() => setScreen({ kind: 'home' })}>
+        <div key={screen.kind === 'section' ? screen.sectionId : screen.kind}>{content}</div>
+      </Navigation>
+    </PhoneThemeScope>
+  )
+
+  if (variant === 'bare') {
+    return (
+      <PhoneDisplayContext value={display}>
+        <div role="region" aria-label={`Preview of your app “${app.identity.name}”`} className="flex h-full w-full flex-col overflow-hidden">
+          {screenContent}
+        </div>
+      </PhoneDisplayContext>
     )
   }
 
@@ -109,13 +132,7 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
           </Button>
         </div>
 
-        <PhoneFrame label={`Aperçu conçu de l’app « ${app.identity.name} »`}>
-          <PhoneThemeScope theme={theme} loadedFonts={{ heading: headingFont, body: bodyFont }}>
-            <Navigation app={app} screen={screen} items={app.navigation.items} onSelect={select} onHome={() => setScreen({ kind: 'home' })}>
-              <div key={screen.kind === 'section' ? screen.sectionId : screen.kind}>{content}</div>
-            </Navigation>
-          </PhoneThemeScope>
-        </PhoneFrame>
+        <PhoneFrame label={`Aperçu conçu de l’app « ${app.identity.name} »`}>{screenContent}</PhoneFrame>
 
         <FontNote heading={theme.fonts.heading} body={theme.fonts.body} headingLoaded={headingFont !== null} bodyLoaded={bodyFont !== null} />
         <ContrastIndicator checks={theme.contrast} />

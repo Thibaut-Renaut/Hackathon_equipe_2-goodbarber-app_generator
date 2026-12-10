@@ -1,11 +1,15 @@
 import { DatabaseIcon, SparkleIcon } from '@phosphor-icons/react'
 import type { ResolvedSection } from '../../../features/blueprint/resolve'
+import { usePhoneDisplay } from '../phoneContext'
 import { PhoneImage } from '../PhoneImage'
 import { UrlText } from './items'
 import { SECTION_LAYOUTS } from './registry'
 
 /** Mention visible des rubriques qui contiennent du contenu généré. */
 export function GeneratedNotice() {
+  const { audience } = usePhoneDisplay()
+  // client (P10D) : pas de marque d'origine dans le téléphone
+  if (audience === 'client') return null
   return (
     <p
       data-testid="generated-notice"

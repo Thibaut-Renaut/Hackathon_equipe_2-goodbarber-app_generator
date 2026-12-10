@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { CostTimeCard } from '../components/studio/CostTimeCard'
 import { DecisionsFeed } from '../components/studio/DecisionsFeed'
 import { RunTimeline } from '../components/studio/RunTimeline'
@@ -9,10 +9,14 @@ import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { WorkflowEvent } from '../types/generated'
 import { renderApp } from './render'
+import { setViewportWidth } from './setup'
 
 const fullRun = deriveRunState(DEMO_RUN_SCENARIO)
 
 describe('Studio en mode Exemples : rejeu du scénario', () => {
+  // frise et carte temps/coût complètes : écran large hors projection (≥ 1600 px : version compacte, P10D)
+  beforeEach(() => setViewportWidth(1440))
+
   it('instantané : frise, fil, sources et coût final', async () => {
     renderApp('/studio?replay=instant')
     expect(await screen.findByText('run terminé')).toBeInTheDocument()

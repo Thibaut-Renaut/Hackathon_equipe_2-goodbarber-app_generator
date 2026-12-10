@@ -32,7 +32,7 @@ describe('sélecteur de source', () => {
       return new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404 })
     })
     vi.stubGlobal('fetch', fetchMock)
-    renderApp('/charte?project=prj_x', { source: 'api' })
+    renderApp('/studio/charte?project=prj_x', { source: 'api' })
     expect(await screen.findByText('Impossible de charger ces données')).toBeInTheDocument()
     expect(screen.getByText('code : not_found')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/projects/prj_x/artifacts/brand_design/latest', expect.anything())

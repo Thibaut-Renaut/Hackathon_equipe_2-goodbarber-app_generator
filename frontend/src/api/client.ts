@@ -54,10 +54,14 @@ async function errorFromResponse(response: Response): Promise<ApiError> {
 }
 
 /**
- * GET JSON typé sur l'API du backend (base `/api`, proxifiée par Vite).
+ * Requête JSON typée sur l'API du backend (base `/api`, proxifiée par Vite).
  * Délai d'expiration via AbortController ; toute erreur est convertie en ApiError.
  */
-export async function apiGet<T>(path: string, options: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<T> {
+async function apiRequest<T>(
+  method: 'GET' | 'POST',
+  path: string,
+  options: { body?: unknown; timeoutMs?: number; signal?: AbortSignal } = {},
+): Promise<T> {
   if (!path.startsWith('/api/')) throw new Error(`Chemin d'API invalide : ${path}`)
   const controller = new AbortController()
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
@@ -72,13 +76,20 @@ export async function apiGet<T>(path: string, options: { timeoutMs?: number; sig
   try {
     let response: Response
     try {
-      response = await fetch(path, { headers: { Accept: 'application/json' }, signal: controller.signal })
+      response = await fetch(path, {
+        method,
+        headers: method === 'POST' ? { Accept: 'application/json', 'Content-Type': 'application/json' } : { Accept: 'application/json' },
+        body: method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined,
+        signal: controller.signal,
+      })
     } catch (error) {
       if (timedOut) throw new ApiError('timeout', `Pas de réponse de l'API après ${timeoutMs / 1000} s`, { retryable: true })
       if (options.signal?.aborted) throw error // annulation voulue (TanStack Query) : ne pas la transformer
       throw new ApiError('provider_error', 'API injoignable — le backend est-il lancé ?', { retryable: true })
     }
     if (!response.ok) throw await errorFromResponse(response)
+    // 204 ou corps vide (POST sans réponse) : rien à lire
+    if (response.status === 204) return undefined as T
     try {
       return (await response.json()) as T
     } catch {
@@ -88,6 +99,16 @@ export async function apiGet<T>(path: string, options: { timeoutMs?: number; sig
     clearTimeout(timer)
     options.signal?.removeEventListener('abort', onOuterAbort)
   }
+}
+
+/** GET JSON typé. */
+export function apiGet<T>(path: string, options: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<T> {
+  return apiRequest<T>('GET', path, options)
+}
+
+/** POST JSON typé (corps sérialisé en JSON). Jamais retenté automatiquement : une écriture ne se rejoue pas à l'aveugle. */
+export function apiPost<T>(path: string, body: unknown, options: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<T> {
+  return apiRequest<T>('POST', path, { ...options, body })
 }
 
 /** Politique de retry bornée pour TanStack Query : 2 essais supplémentaires, erreurs retryables seulement. */
