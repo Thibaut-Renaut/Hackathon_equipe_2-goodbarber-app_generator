@@ -186,7 +186,8 @@ Les commandes d'écriture (`write-tests`, `mcp-write-tests`, `undo`) exigent `--
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
 | P06 | Extraction des faits & provenance | à faire — **focus collecte** |
 | P07 | Charte graphique et médias | ✅ fait (branche `p07-brand`) : styles calculés, couleurs/contrastes, inventaire médias + LogoRanker, agent `brand` (vision) avec contrôles et repli sans IA ; `scripts/smoke_brand.py` |
-| P08–P12 | DNA/stratégie/contenus, sync GoodBarber, Studio, validation, QA/replay | à faire |
+| P08 | Business DNA, stratégie mobile, contenus, gap filler | ✅ fait (branche `p08-dna-strategy`, sur `p07-brand`) : agents `business_dna` / `mobile_strategy` / `content_architect`, sélection de contexte budgétée, gap filler borné, contrôles des faits non sourcés |
+| P09–P12 | sync GoodBarber, Studio, validation, QA/replay | à faire |
 
 ## Principes
 

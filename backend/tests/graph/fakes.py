@@ -311,7 +311,10 @@ def _example(name: str) -> dict[str, Any]:
 
 
 def _ids(prefix: str, text: str) -> list[str]:
-    return list(dict.fromkeys(re.findall(rf"\b{prefix}_[0-9A-Z]{{26}}\b", text)))
+    found = re.findall(rf"\b{prefix}_[0-9A-Z]{{26}}\b", text)
+    if prefix == "fact":  # P08 : les tables de faits montrent des alias courts (ex. ct12k) en début de ligne
+        found += re.findall(r"^([a-z]{2}\d+[a-z]) \|", text, flags=re.M)
+    return list(dict.fromkeys(found))
 
 
 def _rewrite(value: Any, pools: dict[str, list[str]], counters: dict[str, int]) -> Any:

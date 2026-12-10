@@ -67,16 +67,26 @@ class OpenDataService:
         self.max_lines = max_lines
 
     async def find(
-        self, entity_name: str, location_hint: str | None, ctx: ProviderCallContext
+        self,
+        entity_name: str,
+        location_hint: str | None,
+        ctx: ProviderCallContext,
+        *,
+        search_query: str | None = None,
+        exclude_datasets: frozenset[str] = frozenset(),
     ) -> OpenDataOutcome:
+        """`search_query` (gap filler, P08) : requête de recherche des jeux à la place du nom ; la
+        correspondance des lignes reste la même (nom normalisé de l'entité). `exclude_datasets` : jeux
+        déjà au registre, écartés avant toute lecture de lignes."""
         outcome = OpenDataOutcome()
         base = self.portal["base_url"]
         name = norm(entity_name)
         commune = norm((location_hint or "").split(",")[0])
         candidates: dict[str, dict[str, Any]] = {}
         try:
-            for dataset in await self.client.search_datasets(base, entity_name, 8, ctx):
-                candidates.setdefault(dataset["id"], dataset)
+            for dataset in await self.client.search_datasets(base, search_query or entity_name, 8, ctx):
+                if dataset["id"] not in exclude_datasets:
+                    candidates.setdefault(dataset["id"], dataset)
         except AppError as exc:
             outcome.errors.append(exc)
         for known in self.known:
