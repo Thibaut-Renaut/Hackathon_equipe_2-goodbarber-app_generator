@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     goodbarber_api_key: SecretStr | None = None
     goodbarber_app_id: str | None = None
     langsmith_api_key: SecretStr | None = None
+    langsmith_tracing: bool = False
+    langsmith_project: str | None = None
+    langsmith_endpoint: str | None = None
 
     log_level: str = "INFO"
 

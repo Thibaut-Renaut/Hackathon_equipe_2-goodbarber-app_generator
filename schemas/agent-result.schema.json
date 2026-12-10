@@ -2,17 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.local/schemas/agent-result.schema.json",
   "title": "Agent / node result envelope",
-  "description": "Enveloppe commune de sortie d'un nœud. data est validé contre le schéma correspondant à output_type (discrimination stricte).",
+  "description": "Enveloppe commune de sortie d'un nœud. data est validé contre le schéma correspondant à output_type (discrimination stricte). output_type = none : nœud sans artefact canonique (ex. crawl_plan, consolidation), data et artifact_ref sont alors null (v2.1.0, ADR-043).",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "project_id", "run_id", "node_id", "output_type", "artifact_ref", "status", "created_at", "data", "warnings", "errors", "metrics"],
   "properties": {
-    "schema_version": { "const": "2.0.0" },
+    "schema_version": { "const": "2.1.0" },
     "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
     "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
     "node_id": { "type": "string" },
     "output_type": {
-      "enum": ["project_intake", "source_registry", "crawl_report", "asset_inventory", "extraction_batch", "business_dna", "competitive_intelligence", "mobile_strategy", "brand_design", "content_package", "final_decision_package", "app_blueprint", "goodbarber_capabilities", "goodbarber_sync_plan", "validation_decision", "qa_report", "run_metrics"]
+      "enum": ["project_intake", "source_registry", "crawl_report", "asset_inventory", "extraction_batch", "business_dna", "competitive_intelligence", "mobile_strategy", "brand_design", "content_package", "final_decision_package", "app_blueprint", "goodbarber_capabilities", "goodbarber_sync_plan", "validation_decision", "qa_report", "run_metrics", "none"]
     },
     "artifact_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
     "status": { "enum": ["completed", "completed_with_warnings", "failed", "needs_human_input"] },
@@ -48,7 +48,8 @@
   },
   "allOf": [
     { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "errors": { "minItems": 1 } } } },
-    { "if": { "properties": { "status": { "enum": ["completed", "completed_with_warnings"] } } }, "then": { "properties": { "data": { "type": "object" } } } },
+    { "if": { "properties": { "status": { "enum": ["completed", "completed_with_warnings"] }, "output_type": { "not": { "const": "none" } } } }, "then": { "properties": { "data": { "type": "object" } } } },
+    { "if": { "properties": { "output_type": { "const": "none" } } }, "then": { "properties": { "data": { "type": "null" }, "artifact_ref": { "type": "null" } } } },
     { "if": { "properties": { "output_type": { "const": "project_intake" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "project-intake.schema.json" } } } },
     { "if": { "properties": { "output_type": { "const": "source_registry" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "source-registry.schema.json" } } } },
     { "if": { "properties": { "output_type": { "const": "crawl_report" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "crawl-report.schema.json" } } } },

@@ -94,15 +94,42 @@ cd backend; uv run playwright install chromium; uv run python scripts/smoke_prov
 
 Options : `--name "Mon Hôtel" --url https://www.mon-hotel.fr --location "Porticcio Corse" --open-data-query "hôtel Porticcio"`. Résultats bruts et captures dans `data/smoke/<date>/`.
 
-**GoodBarber (spike P01)** — clé API **My App** « Read and write » et identifiant de l'app dans `.env`, puis :
-
+**Agents IA (P03b)** — `OPENAI_API_KEY` dans `.env`, puis (après `smoke_providers.py`) :
 ```powershell
-cd backend; uv run python scripts/gb_spike.py read-tests      # lectures Builder API
-cd backend; uv run python scripts/gb_spike.py mcp-login       # une seule fois : autoriser le MCP (navigateur)
-cd backend; uv run python scripts/gb_spike.py mcp-read-tests  # rubriques, contenus, lien d'aperçu (1 h)
+cd backend; uv run python scripts/smoke_llm.py
 ```
+Qualifie les sources trouvées avec l'agent `source_qualifier` (≈ 0,001 $) et affiche tokens et coût. Traces LangSmith : `LANGSMITH_TRACING=true` + clé valide dans `.env`.
 
-Constats : `docs/GOODBARBER_FINDINGS.md`. Les commandes d'écriture exigent `--allow-write` (app de test uniquement).
+### Connecter GoodBarber (à faire une fois par machine)
+
+GoodBarber s'utilise par **deux accès**, qui ne s'authentifient pas de la même façon :
+
+| Accès | Sert à | Authentification |
+|---|---|---|
+| Builder API (REST) | rubriques, couleurs, polices, header, nom de l'app | la clé directement (`Authorization: Bearer`) |
+| Serveur MCP | contenus (articles, événements, lieux…), aperçu de l'app | **OAuth** : la clé est refusée telle quelle, il faut l'autoriser une fois dans le navigateur |
+
+1. **Créer la clé** — back office de l'app → page **API** (« Public API / MCP server ») → nouvelle clé avec le module **My App**, droit **Read and write**. La clé n'est affichée qu'une fois.
+2. **Remplir `.env`** — `GOODBARBER_API_KEY=<la clé>` et `GOODBARBER_APP_ID=<identifiant numérique de l'app>` (affiché avec l'URL de base dans le panneau API).
+3. **Vérifier la Builder API** (lecture seule) :
+   ```powershell
+   cd backend; uv run python scripts/gb_spike.py read-tests
+   ```
+4. **Autoriser le MCP** (une seule fois) :
+   ```powershell
+   cd backend; uv run python scripts/gb_spike.py mcp-login
+   ```
+   Le script affiche un lien et ouvre le navigateur sur la page GoodBarber « Connecter GoodBarber AI Builder (hackathon) (non vérifié) » (*non vérifié* est normal : c'est notre client). Dans le bloc du bas, coller la clé dans **Jeton d'API** puis cliquer **Utiliser un jeton d'API** (ou « Se connecter avec mon compte »). La page affiche « GoodBarber connecté » et le script écrit `MCP connecté`.
+   - Le retour se fait sur `http://127.0.0.1:8765/callback` : le port 8765 doit être libre et la page doit être validée sur **la même machine**, dans les 10 minutes.
+   - Si le script attend toujours après validation : l'arrêter (Ctrl+C), relancer `mcp-login` et ouvrir **le lien affiché**.
+5. **Vérifier le MCP** (lecture seule) :
+   ```powershell
+   cd backend; uv run python scripts/gb_spike.py mcp-read-tests
+   ```
+
+**Où sont les jetons ?** `data/secrets/goodbarber_oauth.json` (dossier `data/` ignoré par git ; ne jamais le partager ni le commiter). Le jeton d'accès dure 1 h et est **renouvelé automatiquement** (refresh token) : pas besoin de refaire `mcp-login`, sauf si le fichier est supprimé, si la clé GoodBarber est révoquée/régénérée, ou en cas d'erreur `auth_error` persistante. Chaque coéquipier fait `mcp-login` sur sa propre machine.
+
+Les commandes d'écriture (`write-tests`, `mcp-write-tests`, `undo`) exigent `--allow-write` et ne s'utilisent que sur l'app de test. Détails et pièges : `docs/GOODBARBER_FINDINGS.md`.
 
 ## 5. Travailler sur le projet
 
@@ -152,14 +179,15 @@ Constats : `docs/GOODBARBER_FINDINGS.md`. Les commandes d'écriture exigent `--a
 | Mission | Sujet | État |
 |---|---|---|
 | P00 | Initialisation backend + frontend + contrats | ✅ fait |
-| P01 | Spike GoodBarber (capacités réelles) | ✅ fait (branche `p01-goodbarber`) : Builder API + MCP OAuth, aperçu, registre v1 |
-| P02 | Stockage, artefacts versionnés, événements, coûts | ✅ fait (branche `p02-storage`) |
-| P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data (P03a) ; client LLM (P03b) | P03a ✅ fait (branche `p03-providers`) · P03b à faire |
+| P01 | Spike GoodBarber (capacités réelles) | ✅ fait : Builder API + MCP OAuth, aperçu, registre v1 |
+| P02 | Stockage, artefacts versionnés, événements, coûts | ✅ fait |
+| P03 | Fournisseurs : collecte (P03a) ; client LLM (P03b) | ✅ fait (P03b sur `p03b-llm`) |
 | P04 | Tranche verticale URL → app GoodBarber | à faire |
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
 | P06 | Extraction des faits & provenance | à faire — **focus collecte** |
-| P07 | Charte graphique & médias | à faire — **focus collecte** |
-| P08–P12 | DNA/stratégie/contenus, sync GoodBarber, Studio, validation, QA/replay | à faire |
+| P07 | Charte graphique et médias | ✅ fait (branche `p07-brand`) : styles calculés, couleurs/contrastes, inventaire médias + LogoRanker, agent `brand` (vision) avec contrôles et repli sans IA ; `scripts/smoke_brand.py` |
+| P08 | Business DNA, stratégie mobile, contenus, gap filler | ✅ fait (branche `p08-dna-strategy`, sur `p07-brand`) : agents `business_dna` / `mobile_strategy` / `content_architect`, sélection de contexte budgétée, gap filler borné, contrôles des faits non sourcés |
+| P09–P12 | sync GoodBarber, Studio, validation, QA/replay | à faire |
 
 ## Principes
 

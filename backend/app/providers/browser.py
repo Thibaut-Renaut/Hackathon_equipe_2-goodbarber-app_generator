@@ -27,7 +27,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import AppError, ErrorCode
 from app.core.policy import PolicyGuard
 from app.core.security import UrlSafety
-from app.providers.base import ProviderCallContext, RenderResult
+from app.providers.base import PageProbe, ProviderCallContext, RenderResult
 
 TOOL = "playwright_render"
 
@@ -144,13 +144,19 @@ class PlaywrightRenderer:
         viewport: str = "mobile",
         screenshot: bool = True,
         computed_styles: list[str] | None = None,
+        probes: dict[str, PageProbe] | None = None,
     ) -> RenderResult:
         if self._browser is None:
             raise RuntimeError("Utiliser PlaywrightRenderer dans un « async with »")
         if viewport not in self.cfg["viewports"]:
             raise ValueError(f"Viewport inconnu : {viewport}")
+        # Le fragment (#…) n'est jamais envoyé au serveur ; certains liens y portent un jeton
+        # (aperçu GoodBarber #t=<jeton>) : contrôle sans fragment, navigation avec ; seul l'URL
+        # normalisé est retourné.
+        fragment = urlsplit(url).fragment
         url = await self.safety.acheck(url)
         self.guard.authorize(ctx, TOOL, url)
+        navigate_to = f"{url}#{fragment}" if fragment else url
         ctx.cost.check_budget(ctx.run_id)
 
         started = time.perf_counter()
@@ -183,7 +189,9 @@ class PlaywrightRenderer:
             await context.route("**/*", filter_request)
             page = await context.new_page()
             try:
-                response = await page.goto(url, wait_until="load", timeout=self.cfg["navigation_timeout_ms"])
+                response = await page.goto(
+                    navigate_to, wait_until="load", timeout=self.cfg["navigation_timeout_ms"]
+                )
             except Exception as exc:  # timeout, DNS, TLS…
                 code = ErrorCode.timeout if "Timeout" in type(exc).__name__ else ErrorCode.provider_error
                 raise AppError(
@@ -230,6 +238,13 @@ class PlaywrightRenderer:
                 await page.screenshot(path=str(fold))
                 await page.screenshot(path=str(full), full_page=True)
                 paths = [str(fold), str(full)]
+            # sondes après mesure et captures : un survol forcé ne doit fausser ni l'un ni l'autre
+            probe_results: dict[str, Any] = {}
+            for probe_name, probe in (probes or {}).items():
+                try:
+                    probe_results[probe_name] = await probe(page)
+                except Exception as exc:  # une sonde en échec n'invalide pas le rendu
+                    probe_results[probe_name] = {"error": type(exc).__name__}
         finally:
             await context.close()
 
@@ -244,5 +259,6 @@ class PlaywrightRenderer:
             loaded_fonts=[dict(t) for t in {tuple(sorted(f.items())) for f in fonts}],
             blocked_requests=blocked,
             hidden_overlays=hidden_overlays,
+            probes=probe_results,
             duration_ms=int((time.perf_counter() - started) * 1000),
         )

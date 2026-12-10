@@ -18,6 +18,7 @@ import base64
 import hashlib
 import json
 import logging
+import re
 import secrets
 import time
 from pathlib import Path
@@ -34,6 +35,28 @@ log = logging.getLogger(__name__)
 PROVIDER = "goodbarber_mcp"
 SCOPE = "myapp:read myapp:write"
 PROTOCOL_VERSION = "2025-06-18"
+
+
+_JWT = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
+_SECRET_KEYS = {"token", "access_token", "refresh_token", "data_url", "link", "url"}
+REDACTED = "<redacted>"
+
+
+def redact_secrets(value: Any) -> Any:
+    """Copie d'une réponse MCP sans secret : jetons JWT et liens d'aperçu (qui portent le jeton) masqués.
+
+    À appliquer avant toute écriture sur disque, dans un événement ou une trace (CLAUDE.md : aucun secret)."""
+    if isinstance(value, dict):
+        return {
+            k: (REDACTED if k in _SECRET_KEYS and isinstance(v, str) and v else redact_secrets(v))
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [redact_secrets(v) for v in value]
+    if isinstance(value, str):
+        text = _JWT.sub(REDACTED, value)
+        return re.sub(r"https?://\S*(?:token|preview)\S*", REDACTED, text)
+    return value
 
 
 def pkce_pair() -> tuple[str, str]:

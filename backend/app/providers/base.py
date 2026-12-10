@@ -5,6 +5,7 @@ Les agents et services n'appellent jamais un SDK ou une API directement : ils pa
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -14,11 +15,20 @@ class CostRecorder(Protocol):
 
     def record_provider(self, run_id: str, node: str, provider_call: str, count: int = 1) -> None: ...
 
+    def record_llm(
+        self, run_id: str, node: str, model: str, input_tokens: int, output_tokens: int, duration_ms: int
+    ) -> None: ...
+
     def check_budget(self, run_id: str) -> None: ...
 
 
 class NullCostRecorder:
     def record_provider(self, run_id: str, node: str, provider_call: str, count: int = 1) -> None:
+        return None
+
+    def record_llm(
+        self, run_id: str, node: str, model: str, input_tokens: int, output_tokens: int, duration_ms: int
+    ) -> None:
         return None
 
     def check_budget(self, run_id: str) -> None:
@@ -72,6 +82,13 @@ class RenderResult:
     blocked_requests: list[str]
     duration_ms: int
     hidden_overlays: list[str] = field(default_factory=list)  # bandeaux de consentement masqués (sans clic)
+    # résultats des sondes (`probes` de render) : {nom: valeur renvoyée, ou {"error": type} en cas d'échec}
+    probes: dict[str, Any] = field(default_factory=dict)
+
+
+# Sonde exécutée sur la page déjà chargée et mesurée, avant fermeture (ex. états hover/focus, CSSOM).
+# Reçoit la page Playwright ; les requêtes restent filtrées par UrlSafety.
+PageProbe = Callable[[Any], Awaitable[Any]]
 
 
 class SearchProvider(Protocol):
@@ -97,4 +114,5 @@ class BrowserRenderer(Protocol):
         viewport: str = "mobile",
         screenshot: bool = True,
         computed_styles: list[str] | None = None,
+        probes: dict[str, PageProbe] | None = None,
     ) -> RenderResult: ...

@@ -1,7 +1,7 @@
 # Contrat des événements attendu par le Studio (P10B, complété en P10C)
 
 > Destinataires : équipe backend (P04 `runs.py`, EventBus de P02, nœuds P05–P12).
-> Statut : **provisoire** (ADR-043). Rien ici ne modifie `schemas/workflow-event.schema.json` : ce document précise uniquement ce que le schéma laisse libre (format SSE et clés de `data`).
+> Statut : **provisoire** (ADR-069). Rien ici ne modifie `schemas/workflow-event.schema.json` : ce document précise uniquement ce que le schéma laisse libre (format SSE et clés de `data`).
 > Côté Studio : `frontend/src/api/events.ts` (flux), `frontend/src/features/run/` (lecture des clés), `frontend/src/api/endpoints.ts` (chemins).
 
 ## 1. Flux SSE

@@ -3,7 +3,7 @@
 import type { AgentResult } from '../../types/generated'
 
 export default {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "project_id": "prj_demo",
   "run_id": "run_demo1",
   "node_id": "competitive_intelligence",

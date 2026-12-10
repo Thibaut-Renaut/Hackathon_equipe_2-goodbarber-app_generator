@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Priorisation déterministe des pages du site officiel (CrawlPlanner, P05). Ordre : accueil > offres/produits/services > contact/horaires/accès > à propos > actualités/événements > FAQ/tarifs > reste ; pénalités (mentions légales, cookies, pagination) ; doublons de langue écartés. max_pages_minimal : plafond par défaut, le profil de limites peut le réduire. outbound_platforms : domaines de réseaux sociaux, annuaires et avis repérés dans les liens sortants du site officiel (preuve d'officialité « lien depuis le site »).",
+  "max_pages_minimal": 5,
+  "home_score": 1.0,
+  "default_score": 0.3,
+  "excluded_extensions": [
+    ".xml",
+    ".pdf",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".gif",
+    ".webp",
+    ".svg",
+    ".ico",
+    ".zip",
+    ".mp3",
+    ".mp4",
+    ".css",
+    ".js",
+    ".json",
+    ".txt"
+  ],
+  "excluded_path_keywords": [
+    "wp-admin",
+    "wp-login",
+    "/feed",
+    "/tag/",
+    "/author/",
+    "/cart",
+    "/panier",
+    "/checkout",
+    "/login",
+    "/account",
+    "/mon-compte",
+    "?replytocom",
+    "/wp-json"
+  ],
+  "priority_keywords": [
+    {
+      "weight": 0.9,
+      "keywords": [
+        "services",
+        "offres",
+        "offre",
+        "produits",
+        "products",
+        "chambres",
+        "rooms",
+        "menu",
+        "carte",
+        "activites",
+        "prestations",
+        "destinations",
+        "traversees",
+        "lignes",
+        "voyage"
+      ]
+    },
+    {
+      "weight": 0.85,
+      "keywords": [
+        "contact",
+        "acces",
+        "horaires",
+        "hours",
+        "infos-pratiques",
+        "informations-pratiques",
+        "nous-trouver",
+        "departs"
+      ]
+    },
+    {
+      "weight": 0.8,
+      "keywords": [
+        "a-propos",
+        "apropos",
+        "about",
+        "qui-sommes",
+        "presentation",
+        "notre-histoire",
+        "histoire",
+        "equipe",
+        "compagnie"
+      ]
+    },
+    {
+      "weight": 0.7,
+      "keywords": [
+        "actualites",
+        "actualite",
+        "news",
+        "blog",
+        "evenements",
+        "evenement",
+        "events",
+        "agenda"
+      ]
+    },
+    {
+      "weight": 0.6,
+      "keywords": [
+        "faq",
+        "questions",
+        "tarifs",
+        "prix",
+        "pricing",
+        "aide"
+      ]
+    }
+  ],
+  "penalty_keywords": {
+    "score": 0.05,
+    "keywords": [
+      "mentions-legales",
+      "legal",
+      "cookies",
+      "cgv",
+      "cgu",
+      "conditions-generales",
+      "confidentialite",
+      "privacy",
+      "rgpd",
+      "plan-du-site",
+      "sitemap",
+      "/page/",
+      "?page=",
+      "&page="
+    ]
+  },
+  "language_prefixes": [
+    "fr",
+    "en",
+    "it",
+    "de",
+    "es",
+    "nl",
+    "pt",
+    "co"
+  ],
+  "outbound_platforms": {
+    "social_profile": [
+      "facebook.com",
+      "instagram.com",
+      "linkedin.com",
+      "x.com",
+      "twitter.com",
+      "youtube.com",
+      "tiktok.com",
+      "pinterest.com",
+      "threads.net"
+    ],
+    "review_platform": [
+      "tripadvisor.fr",
+      "tripadvisor.com",
+      "trustpilot.com",
+      "avis-verifies.com",
+      "google.com/maps",
+      "maps.google.com",
+      "yelp.fr",
+      "yelp.com"
+    ],
+    "directory": [
+      "pagesjaunes.fr",
+      "societe.com",
+      "annuaire-entreprises.data.gouv.fr",
+      "wikipedia.org",
+      "visit-corsica.com"
+    ],
+    "booking_platform": [
+      "booking.com",
+      "airbnb.fr",
+      "airbnb.com",
+      "expedia.fr",
+      "thefork.fr",
+      "lafourchette.com",
+      "directferries.fr",
+      "ferryhopper.com"
+    ]
+  }
+}

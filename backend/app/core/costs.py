@@ -9,7 +9,7 @@ Le budget (limits.json profiles.<profil>.run.max_cost_usd) porte sur la part con
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -45,6 +45,7 @@ class _Run:
     limits_profile: str
     started_at: str
     started_monotonic: float
+    started_epoch: float = field(default_factory=time.time)
     steps: dict[str, _Step] = field(default_factory=dict)
     breakdown: dict[str, float] = field(default_factory=dict)
     human_interventions: int = 0
@@ -66,6 +67,24 @@ class CostTracker:
         if limits_profile not in self.limits["profiles"]:
             raise AppError(ErrorCode.internal, f"Profil de limites inconnu : {limits_profile!r}", False)
         self._runs[run_id] = _Run(project_id, mode, limits_profile, _now(), time.monotonic())
+
+    def is_started(self, run_id: str) -> bool:
+        return run_id in self._runs
+
+    def export_state(self, run_id: str) -> dict[str, Any]:
+        """État sérialisable (JSON) d'un run, pour reprendre la mesure après une interruption (P04)."""
+        run = self._run(run_id)
+        data = asdict(run)
+        data.pop("started_monotonic")
+        return data
+
+    def import_state(self, run_id: str, state: dict[str, Any]) -> None:
+        """Restaure un run exporté : la durée totale reste mesurée depuis son démarrage réel."""
+        data = dict(state)
+        steps = {name: _Step(**step) for name, step in data.pop("steps", {}).items()}
+        started_epoch = float(data.get("started_epoch") or time.time())
+        data["started_monotonic"] = time.monotonic() - max(time.time() - started_epoch, 0.0)
+        self._runs[run_id] = _Run(**{**data, "steps": steps})
 
     def finish_run(self, run_id: str) -> None:
         self._run(run_id).finished_at = _now()

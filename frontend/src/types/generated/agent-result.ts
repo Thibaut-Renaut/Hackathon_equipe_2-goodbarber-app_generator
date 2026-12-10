@@ -5,10 +5,10 @@
 import type { ArtifactRef, ProjectId, RunId, Timestamp } from './common'
 
 /**
- * Enveloppe commune de sortie d'un nœud. data est validé contre le schéma correspondant à output_type (discrimination stricte).
+ * Enveloppe commune de sortie d'un nœud. data est validé contre le schéma correspondant à output_type (discrimination stricte). output_type = none : nœud sans artefact canonique (ex. crawl_plan, consolidation), data et artifact_ref sont alors null (v2.1.0, ADR-043).
  */
 export type AgentResult = {
-  schema_version: '2.0.0'
+  schema_version: '2.1.0'
   project_id: ProjectId
   run_id: RunId
   node_id: string
@@ -30,6 +30,7 @@ export type AgentResult = {
     | 'validation_decision'
     | 'qa_report'
     | 'run_metrics'
+    | 'none'
   artifact_ref: ArtifactRef | null
   status: 'completed' | 'completed_with_warnings' | 'failed' | 'needs_human_input'
   created_at: Timestamp

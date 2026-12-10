@@ -40,13 +40,25 @@ Fonctions retenues pour le blueprint (toutes présentes au catalogue réel) :
 ## 3. MCP — ce qui est prouvé
 
 - Endpoint par app : `https://mcp.goodbarber.dev/v2/<app_id>/mcp` (Streamable HTTP, serveur `Public_MCP` 2.0.0, protocole `2025-06-18`). La clé brute est refusée (401).
-- OAuth (métadonnées `/v2/<app_id>/.well-known/oauth-authorization-server`) : `/register` (enregistrement dynamique), `/authorize` (PKCE S256), `/token` (code + **refresh_token**), `/revoke` ; client public. La page d'autorisation (back office de l'app) propose « Se connecter avec mon compte » ou « Utiliser un jeton d'API » (clé **My App**). **Une seule fois** : `gb_spike.py mcp-login` ; jetons dans `data/secrets/goodbarber_oauth.json` (ignoré par git), renouvelés automatiquement.
+- OAuth (métadonnées `/v2/<app_id>/.well-known/oauth-authorization-server`) : `/register` (enregistrement dynamique), `/authorize` (PKCE S256), `/token` (code + **refresh_token**), `/revoke` ; client public. La page d'autorisation (back office de l'app) propose « Se connecter avec mon compte » ou « Utiliser un jeton d'API » (clé **My App**). **Une seule fois par machine** : `gb_spike.py mcp-login` (procédure pas à pas : README § « Connecter GoodBarber ») ; jetons dans `data/secrets/goodbarber_oauth.json` (ignoré par git), renouvelés automatiquement.
 - Catalogue réel (`tools/list`, 22 outils, copie : `docs/goodbarber_mcp_catalog_snapshot.json`) : `content_get`, `content_add`, `content_change`, `content_remove`, `myapp_get_app`, `myapp_get_preview`, `myapp_change`, `myapp_add`, `myapp_remove`, `myapp_undo`, `push_send`, `members_get`, `bookings_get/add/remove`, `stats_get`, `studio_*` (6 outils d'édition de pages en code).
 - `content_add` crée un **article, un événement, un lieu, une vidéo** ou ajoute 1 à 10 photos à une galerie (pas de son). Création : `title` + `category_ids` obligatoires (lus par `content_get type=section`) ; événement : `starts_at`/`ends_at` ; lieu : `address`, `latitude`, `longitude` (pas de géocodage) ; vidéo : `player_embed`. Blocs : `{"kind": "text" | "photo" | "quote" | "embed", …}` (≤ 10 par appel).
-- ⚠️ **Un contenu `published` est visible tout de suite dans l'app en ligne**, sans « Publier » du back office. Nos écritures de contenu partent donc en **`status: draft`** ; seul l'humain publie. Les changements de design (`myapp_change`, Builder API) restent en brouillon jusqu'à la publication.
+- ⚠️ **Un contenu `published` est visible tout de suite dans l'app en ligne**, sans « Publier » du back office. Nos écritures de contenu partent donc en **`status: draft`** ; seul l'humain publie. **Exception P04 (ADR-044)** : sur l'app de test, après approbation, les articles sont publiés. Les changements de design (`myapp_change`, Builder API) restent en brouillon jusqu'à la publication.
 - Prouvé le 2026-12-10 : article `98948902` et événement `98948903` créés **en brouillon** et relus (`status: draft`). Un premier essai avec `blocks[].type` a été refusé proprement (`unknown_argument`, rien écrit) : le champ est `kind` → valider les arguments contre l'`input_schema` réel avant tout appel.
 - Pas de clé d'idempotence côté MCP : le client ne renvoie jamais une écriture ; après un timeout, relire avant de réécrire.
-- `content_get type=section` n'a pas listé la rubrique masquée créée par la Builder API : à vérifier (`any_source`) avant de s'y fier pour une rubrique non publiée.
+- `content_get type=section` ne liste pas une rubrique masquée, même avec `any_source` (vérifié en P04, § 3 bis).
+
+## 3 bis. Constats P04 (tests réels sur testhackaton, 2026-12-10)
+
+Preuves : `data/goodbarber/tests/p04_*.json`, `write_p04_*.json`, `mcp_p04_content_add_published.json`.
+
+- **Rubrique masquée** (`content.add_section` avec `published: false`) : invisible pour `content_get` MCP, même avec `any_source` ⇒ aucune catégorie ⇒ `content_add` impossible. **Rubrique visible** (`published: true`) : listée avec une « Catégorie principale » ; `content_add` y fonctionne.
+- **Un article en brouillon n'apparaît pas dans l'aperçu** ; publié, il apparaît. D'où ADR-044 (app de test uniquement).
+- La forme de la réponse de `content_add` varie (`item`, ou `items`/`id`) : vérifier en relisant la catégorie, pas en lisant la réponse. Lors du premier essai, l'article avait été créé alors que l'id n'était pas lisible : ne jamais réessayer sans relire.
+- `colors.create_palette` avec `palette.apply: true` applique la palette (header vert #1F5E4B visible dans l'aperçu).
+- `preview_icon.update_name` (`app.name`) ne change que le nom **sous l'icône** ; le titre du header se règle par `general.update_design` (`title.text`, 30 caractères au plus) : vérifié dans l'aperçu.
+- Registre v2 (`data/goodbarber/capabilities_v2.json`) : 7 capacités autorisées en sync (`cap_content_add_section`, `cap_colors_create_palette`, `cap_general_update_design`, `cap_preview_icon_update_name`, `cap_mcp_content_get`, `cap_mcp_content_add`, `cap_mcp_myapp_get_preview`).
+- ⚠️ testhackaton est publié sur le web (testhackaton.goodbarber.app) : rubriques et articles visibles y sont **publics**. Éléments de test laissés : rubriques 79736357 et 79736584 (masquées), 79736585 (visible) avec l'article 98949598 ; nom et titre « Test P04 … » (remplacés au premier run réel).
 
 ## 4. Prévisualisation — prouvée
 

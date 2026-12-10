@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Les Jardins du Golfe — hôtel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:image" content="/img/og.jpg">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Hotel", "name": "Les Jardins du Golfe",
+ "logo": "/img/logo-jardins.png",
+ "image": {"@type": "ImageObject", "contentUrl": "/img/chambre.jpg", "license": "https://creativecommons.org/licenses/by/4.0/", "creditText": "Photo : J. Santoni"}}
+</script>
+<style>
+  body { margin: 0; background: #fdf8f2; color: #222222; font-family: Georgia, serif; }
+  header { background: #0b3d5c; color: #ffffff; padding: 16px; display: flex; align-items: center; gap: 24px; }
+  nav a { color: #ffffff; font-family: Arial, sans-serif; text-transform: uppercase; margin-right: 12px; }
+  h1 { color: #0b3d5c; font-family: Arial, sans-serif; font-size: 32px; font-weight: 700; }
+  h2 { color: #0c3e5d; font-family: Arial, sans-serif; }
+  p { color: #222222; line-height: 24px; }
+  .btn { display: inline-block; background: #e07a2d; color: #ffffff; border-radius: 24px; padding: 12px 20px;
+         font-family: Arial, sans-serif; transition: none; }
+  .btn:hover { background: #c4621a; }
+  .card { background: #ffffff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); padding: 16px;
+          margin: 12px; border: 1px solid #e5ddd3; }
+  footer { background: #1f2a30; color: #ffffff; padding: 24px; }
+  .hero { height: 200px; background-image: url('/img/hero.jpg'); background-size: cover; }
+  .hidden { display: none; color: #ff00ff; }
+  @media (max-width: 768px) { header { padding: 8px; } }
+  @media (min-width: 1024px) { .card { margin: 24px; } }
+</style></head>
+<body>
+  <header>
+    <a href="/"><img src="/img/logo-jardins.png" alt="Les Jardins du Golfe" width="240" height="80"></a>
+    <nav><a href="/chambres">Chambres</a><a href="/restaurant">Restaurant</a><a href="/contact">Contact</a></nav>
+  </header>
+  <section class="hero"></section>
+  <main>
+    <h1>Bienvenue aux Jardins du Golfe</h1>
+    <p>Hôtel familial face à la mer, à Porticcio.</p>
+    <a class="btn" href="/reservation">Réserver</a>
+    <div class="card">
+      <h2>Nos chambres</h2>
+      <img src="/img/chambre.jpg" alt="Chambre vue mer" srcset="/img/chambre-small.jpg 400w, /img/chambre.jpg 800w">
+      <img src="/img/icon-wifi.png" alt="Wifi">
+    </div>
+    <img data-src="/img/chambre-copie.jpg" alt="Chambre (copie)">
+    <img src="http://localhost:9/externe/photo-tiers.jpg" alt="Photo hébergée ailleurs">
+    <img src="http://10.0.0.1/tracker.gif" alt="">
+    <p class="hidden">invisible</p>
+  </main>
+  <footer>
+    <img src="/img/logo-jardins-white.png" alt="Les Jardins du Golfe">
+    <img src="/img/partenaire-logo.png" alt="Logo partenaire Corse Tourisme">
+  </footer>
+  <div id="CybotCookiebotDialog" style="position:fixed;bottom:0;left:0;right:0;height:300px;background:#ff00ff">
+    <button style="background:#ff00ff">Accept all</button></div>
+</body></html>
