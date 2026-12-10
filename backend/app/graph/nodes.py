@@ -1784,13 +1784,27 @@ class PipelineNodes:
                 blueprint_ref=refs.get("app_blueprint"),
                 plan=plan,
                 plan_ref=refs.get("goodbarber_sync_plan"),
-                known_facts={f["fact_id"] for f in facts},
-                known_contents={c["content_id"] for c in package["items"]},
-                known_assets={a["asset_id"] for a in inventory["assets"]},
+                brand=self._load(state, "brand_design") if "brand_design" in refs else None,
+                content_package=package if "content_package" in refs else None,
+                facts=facts,
+                assets=inventory["assets"],
+                sources=self._load(state, "source_registry")["sources"] if "source_registry" in refs else [],
                 coverage=coverage,
                 preview=preview,
+                cost_spent=self.d.cost.known_cost(state["run_id"]),
+                cost_limit=self._profile(state)["run"]["max_cost_usd"],
             )
             ref = self._save(state, "qa_report", report)
+            await self.d.events.publish(
+                state["run_id"],
+                "decision_explained",
+                "qa",
+                f"Application Readiness Score : {report['readiness_score']}",
+                data={
+                    "readiness_score": report["readiness_score"],
+                    **{f"score_{a['axis_id']}": a["score"] for a in report["axis_scores"]},
+                },
+            )
             return NodeOutput(
                 "qa_report",
                 ref,
