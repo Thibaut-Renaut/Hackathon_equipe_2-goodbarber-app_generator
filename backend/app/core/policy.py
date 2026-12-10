@@ -60,5 +60,8 @@ class PolicyGuard:
             raise self._deny(ctx, tool, f"max_calls atteint ({policy['max_calls']})")
         self._calls[key] += 1
 
+    def policy(self, node_id: str) -> dict[str, Any] | None:
+        return self._policies.get(node_id)
+
     def calls(self, run_id: str, node_id: str) -> int:
         return self._calls[(run_id, node_id)]

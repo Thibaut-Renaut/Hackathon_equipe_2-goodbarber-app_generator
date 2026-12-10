@@ -94,6 +94,12 @@ cd backend; uv run playwright install chromium; uv run python scripts/smoke_prov
 
 Options : `--name "Mon Hôtel" --url https://www.mon-hotel.fr --location "Porticcio Corse" --open-data-query "hôtel Porticcio"`. Résultats bruts et captures dans `data/smoke/<date>/`.
 
+**Agents IA (P03b)** — `OPENAI_API_KEY` dans `.env`, puis (après `smoke_providers.py`) :
+```powershell
+cd backend; uv run python scripts/smoke_llm.py
+```
+Qualifie les sources trouvées avec l'agent `source_qualifier` (≈ 0,001 $) et affiche tokens et coût. Traces LangSmith : `LANGSMITH_TRACING=true` + clé valide dans `.env`.
+
 ### Connecter GoodBarber (à faire une fois par machine)
 
 GoodBarber s'utilise par **deux accès**, qui ne s'authentifient pas de la même façon :
@@ -175,7 +181,7 @@ Les commandes d'écriture (`write-tests`, `mcp-write-tests`, `undo`) exigent `--
 | P00 | Initialisation backend + frontend + contrats | ✅ fait |
 | P01 | Spike GoodBarber (capacités réelles) | ✅ fait : Builder API + MCP OAuth, aperçu, registre v1 |
 | P02 | Stockage, artefacts versionnés, événements, coûts | ✅ fait |
-| P03 | Fournisseurs : collecte (P03a) ; client LLM (P03b) | P03a ✅ fait · P03b en cours |
+| P03 | Fournisseurs : collecte (P03a) ; client LLM (P03b) | ✅ fait (P03b sur `p03b-llm`) |
 | P04 | Tranche verticale URL → app GoodBarber | à faire |
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
 | P06 | Extraction des faits & provenance | à faire — **focus collecte** |

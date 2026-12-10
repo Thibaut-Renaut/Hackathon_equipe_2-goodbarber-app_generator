@@ -1,6 +1,6 @@
 # P03 — Fournisseurs externes et sécurité réseau
 
-> **État (2026-12-10)** — P03a fait sur la branche `p03-providers` : UrlSafety, PolicyGuard, client HTTP (retries/erreurs), Exa, Tavily, Firecrawl v2, SearchFusion, Data Fair, Playwright (styles calculés, polices, captures, masquage des bandeaux cookies), `scripts/smoke_providers.py` (10/10 étapes OK en réel). Reste : **P03b** = `LLMClient` (OpenAI, ADR-036) + `agents/base.py::run_agent` ; Crawl4AI (secours, optionnel) ; brancher le vrai `CostTracker` de P02 (interface `CostRecorder` déjà en place).
+> **État (2026-12-10)** — P03a fait (collecte : Exa, Tavily, Firecrawl v2, Data Fair, Playwright, policy, SSRF ; smoke réel 10/10). P03b fait (branche `p03b-llm`) : `providers/llm.py` (OpenAI, httpx, json_schema strict, vision, coût, policy), `agents/base.py::run_agent` (prompt depuis agent_prompts/, variables strictes, `untrusted()`, validation + 1 réparation), `core/tracing.py` (LangSmith optionnel), `scripts/smoke_llm.py` (source_qualifier réel OK). Reste optionnel : Crawl4AI.
 
 ## Mission
 Clients isolés pour chaque service externe, derrière des interfaces internes. Les agents et services n'appellent **jamais** un SDK directement.
