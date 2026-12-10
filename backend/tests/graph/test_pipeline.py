@@ -88,3 +88,19 @@ async def test_rejection_skips_sync(make_harness):
     assert done.status == "rejected"
     assert h.gb.writes == []
     assert not any(e["node"] == "goodbarber_sync" for e in h.events(done.run_id))
+
+
+async def test_new_section_category_visible_after_delay(make_harness, monkeypatch):
+    """Cas réel P04 : le MCP ne voit la catégorie d'une rubrique neuve qu'après quelques secondes."""
+    from app.services.sync_executor import SyncExecutor
+
+    monkeypatch.setattr(SyncExecutor, "category_poll_delay_s", 0)
+    h = await make_harness()
+    h.gb.category_lag = 3
+    status = await h.runner.start(h.create())
+    done = await h.runner.resume(status.run_id, {"decision": "approved"})
+    plan = h.deps.store.load(done.refs["goodbarber_sync_plan"], done.project_id)
+    assert plan["status"] == "verified", [
+        o["result"] for o in plan["operations"] if o["status"] != "verified"
+    ]
+    assert len(h.gb.articles) == 4

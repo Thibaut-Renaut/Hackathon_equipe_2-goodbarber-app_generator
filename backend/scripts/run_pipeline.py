@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.config import get_settings  # noqa: E402
-from app.core.errors import AppError  # noqa: E402
+from app.core.errors import AppError, ErrorCode  # noqa: E402
 from app.core.tracing import configure_tracing  # noqa: E402
 from app.graph.build import NODE_ORDER  # noqa: E402
 from app.graph.runner import PipelineRunner, RunStatus  # noqa: E402
@@ -74,6 +74,21 @@ def _summary(status: RunStatus, runner: PipelineRunner) -> None:
         print(f"\nRapport : {report}")
 
 
+async def _resync(runner: PipelineRunner, run_id: str) -> RunStatus:
+    """Le plan déjà approuvé est réexécuté (opérations vérifiées non rejouées), puis QA et rapport.
+    Aucune nouvelle approbation n'est créée : le plan doit porter celle d'origine."""
+    status = await runner.status(run_id)
+    plan = runner.deps.store.load(status.refs["goodbarber_sync_plan"], status.project_id)
+    if not plan.get("approval"):
+        raise AppError(ErrorCode.policy_denied, "Plan non approuvé : --resync refusé", False)
+    state = {"project_id": status.project_id, "run_id": run_id, "options": {}, "refs": dict(status.refs)}
+    for node in ("goodbarber_sync", "qa", "report"):
+        update = await getattr(runner.nodes, node)(state)
+        state["refs"].update(update.get("refs") or {})
+    status.refs = state["refs"]
+    return status
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -87,10 +102,15 @@ async def main() -> None:
     decision = parser.add_mutually_exclusive_group()
     decision.add_argument("--approve", action="store_true", help="approuver le plan de synchronisation")
     decision.add_argument("--reject", action="store_true", help="refuser le plan de synchronisation")
+    parser.add_argument(
+        "--resync",
+        metavar="RUN_ID",
+        help="rejouer la synchro d'un run approuvé (opérations non vérifiées seulement), puis QA",
+    )
     parser.add_argument("--no-preview", action="store_true", help="ne pas capturer l'aperçu GoodBarber")
     args = parser.parse_args()
-    if not args.url and not args.resume:
-        parser.error("--url ou --resume est obligatoire")
+    if not args.url and not args.resume and not args.resync:
+        parser.error("--url, --resume ou --resync est obligatoire")
     configure_tracing()
     verdict = (
         {"decision": "approved", "reviewer": "cli"}
@@ -99,7 +119,14 @@ async def main() -> None:
     )
     async with live_runner() as runner:
         try:
-            if args.resume:
+            if args.resync:
+                status = await _with_printer(
+                    runner,
+                    args.resync,
+                    _resync(runner, args.resync),
+                    (runner.deps.events.history(args.resync) or [{"seq": 0}])[-1]["seq"],
+                )
+            elif args.resume:
                 last = (runner.deps.events.history(args.resume) or [{"seq": 0}])[-1]["seq"]
                 status = await _with_printer(runner, args.resume, runner.resume(args.resume, verdict), last)
             else:

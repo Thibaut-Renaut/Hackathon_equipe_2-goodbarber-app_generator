@@ -194,6 +194,9 @@ class FakeGoodBarber:
             {"id": 101, "name": "Blog", "section_type": "GBModuleTypeArticle", "state": "published"},
         ]
         self.categories: dict[int, int] = {101: 5001}
+        # Délai réel du MCP : une rubrique neuve reste invisible pendant `category_lag` lectures
+        self.category_lag = 0
+        self._hidden: dict[int, int] = {}
         self.articles: list[dict[str, Any]] = []
         self.values: dict[str, dict[str, Any]] = {
             "colors.apply_palette": {
@@ -216,15 +219,21 @@ class FakeGoodBarber:
 
     async def article_sections(self, ctx: ProviderCallContext) -> list[dict[str, Any]]:
         self._read(ctx)
-        return [
-            {
-                "id": s["id"],
-                "title": s["name"],
-                "categories": [{"id": self.categories[s["id"]], "title": "Catégorie principale"}],
-            }
-            for s in self.sections
-            if s["section_type"] == "GBModuleTypeArticle" and s["state"] == "published"
-        ]
+        visible = []
+        for s in self.sections:
+            if s["section_type"] != "GBModuleTypeArticle" or s["state"] != "published":
+                continue
+            if self._hidden.get(s["id"], 0) > 0:
+                self._hidden[s["id"]] -= 1
+                continue
+            visible.append(
+                {
+                    "id": s["id"],
+                    "title": s["name"],
+                    "categories": [{"id": self.categories[s["id"]], "title": "Catégorie principale"}],
+                }
+            )
+        return visible
 
     async def list_articles(self, category_id: int, ctx: ProviderCallContext) -> list[dict[str, Any]]:
         self._read(ctx)
@@ -250,6 +259,8 @@ class FakeGoodBarber:
                 }
             )
             self.categories[new_id] = 9000 + new_id
+            if self.category_lag:
+                self._hidden[new_id] = self.category_lag
             return {
                 "status": "ok",
                 "journal_id": len(self.writes),

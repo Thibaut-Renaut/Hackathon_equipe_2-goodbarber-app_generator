@@ -13,6 +13,7 @@ Garanties (CLAUDE.md, limits.goodbarber) :
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -125,11 +126,20 @@ class SyncExecutor:
             return "state_matches"
         return None
 
+    # Une rubrique tout juste créée met quelques secondes à apparaître dans content_get (MCP) :
+    # relectures espacées (lecture seule, sans risque) avant de conclure à l'absence de catégorie.
+    category_poll_attempts = 6
+    category_poll_delay_s = 2.0
+
     async def _category_of(self, section_id: str, ctx: ProviderCallContext) -> int | None:
-        for section in await self.gateway.article_sections(ctx):
-            if str(section.get("id")) == str(section_id):
-                categories = section.get("categories") or []
-                return int(categories[0]["id"]) if categories else None
+        for attempt in range(self.category_poll_attempts):
+            for section in await self.gateway.article_sections(ctx):
+                if str(section.get("id")) == str(section_id):
+                    categories = section.get("categories") or []
+                    if categories:
+                        return int(categories[0]["id"])
+            if attempt + 1 < self.category_poll_attempts:
+                await asyncio.sleep(self.category_poll_delay_s)
         return None
 
     async def _write(
@@ -162,6 +172,7 @@ class SyncExecutor:
             "remote_id_map": dict(plan.get("remote_id_map") or {}),
         }
         categories: dict[str, int] = {}
+        remote_ids: dict[str, str] = {}  # op_id d'une rubrique → id distant
         failed: set[str] = set()
         out_dir = self.paths.structured / "sync"
         for op in sorted(plan["operations"], key=lambda o: o["order"]):
@@ -179,6 +190,7 @@ class SyncExecutor:
                 }
                 if previous.get("remote_id") and op["capability_ref"] == ADD_SECTION:
                     plan["remote_id_map"][op["target_element"]] = previous["remote_id"]
+                    remote_ids[op["op_id"]] = previous["remote_id"]
                 continue
             if any(dep in failed for dep in op.get("depends_on", [])):
                 op["status"] = "skipped"
@@ -190,6 +202,12 @@ class SyncExecutor:
                 failed.add(op["op_id"])
                 continue
             try:
+                for dep in op.get("depends_on", []):  # catégorie pas encore visible au tour précédent
+                    section_id = remote_ids.get(dep)
+                    if dep not in categories and section_id:
+                        category = await self._category_of(section_id, ctx)
+                        if category is not None:
+                            categories[dep] = category
                 args = resolve_markers(op["arguments"], categories)
                 remote_id = await self._find(op, args, ctx)
                 if previous and previous["status"] == "executing" and remote_id is None:
@@ -221,6 +239,7 @@ class SyncExecutor:
                 category_id = None
                 if op["capability_ref"] == ADD_SECTION and remote_id and re.match(r"^\d+$", remote_id):
                     plan["remote_id_map"][op["target_element"]] = remote_id
+                    remote_ids[op["op_id"]] = remote_id
                     category_id = await self._category_of(remote_id, ctx)
                     if category_id is not None:
                         categories[op["op_id"]] = category_id

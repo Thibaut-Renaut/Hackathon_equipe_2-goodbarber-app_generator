@@ -149,8 +149,13 @@ class PlaywrightRenderer:
             raise RuntimeError("Utiliser PlaywrightRenderer dans un « async with »")
         if viewport not in self.cfg["viewports"]:
             raise ValueError(f"Viewport inconnu : {viewport}")
+        # Le fragment (#…) n'est jamais envoyé au serveur ; certains liens y portent un jeton
+        # (aperçu GoodBarber #t=<jeton>) : contrôle sans fragment, navigation avec ; seul l'URL
+        # normalisé est retourné.
+        fragment = urlsplit(url).fragment
         url = await self.safety.acheck(url)
         self.guard.authorize(ctx, TOOL, url)
+        navigate_to = f"{url}#{fragment}" if fragment else url
         ctx.cost.check_budget(ctx.run_id)
 
         started = time.perf_counter()
@@ -183,7 +188,9 @@ class PlaywrightRenderer:
             await context.route("**/*", filter_request)
             page = await context.new_page()
             try:
-                response = await page.goto(url, wait_until="load", timeout=self.cfg["navigation_timeout_ms"])
+                response = await page.goto(
+                    navigate_to, wait_until="load", timeout=self.cfg["navigation_timeout_ms"]
+                )
             except Exception as exc:  # timeout, DNS, TLS…
                 code = ErrorCode.timeout if "Timeout" in type(exc).__name__ else ErrorCode.provider_error
                 raise AppError(
