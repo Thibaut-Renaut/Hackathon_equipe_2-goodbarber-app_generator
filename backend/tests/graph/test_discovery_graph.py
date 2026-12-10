@@ -15,7 +15,8 @@ class Searcher:
 
     async def search(self, query: str, *, max_results: int, ctx: Any, **_: Any) -> list[SearchHit]:
         ctx_tool = {"exa": "exa_search", "tavily": "tavily_search"}[self.provider]
-        assert ctx.node_id == "source_discovery", ctx_tool
+        # P08 : le gap filler fait aussi des requêtes ciblées (outils autorisés par sa policy)
+        assert ctx.node_id in ("source_discovery", "gap_filler"), ctx_tool
         return [
             SearchHit(
                 url=u,

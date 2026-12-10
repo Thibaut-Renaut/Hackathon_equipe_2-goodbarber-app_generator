@@ -1,0 +1,120 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Lacunes critiques comblées par le nœud gap_filler (services/gap_filler.py), dans l'ordre de priorité. Une lacune existe si moins de min_facts faits non rejetés des familles listées (ou aucun média du type listé). Candidats, dans l'ordre : page du site officiel non visitée dont l'URL contient un mot-clé ; requête ciblée ({name}, {location}) avec le premier fournisseur disponible de `providers` (Tavily = nom exact et local, Exa = sémantique), résultats limités aux domaines du Source Registry ; enfin, si open_data_query, recherche de jeux sur le portail open data puis lignes citant le nom (règle de correspondance P05, ADR-052). `question` : posée à l'utilisateur si la lacune reste ouverte. Quotas : limits.json (profil → gap_filler) et tool_policies.json (gap_filler.max_calls).",
+  "critical_gaps": {
+    "identity": {
+      "module": "identity",
+      "label": "identité (présentation de l'organisation)",
+      "families": [
+        "identity"
+      ],
+      "min_facts": 1,
+      "url_keywords": [
+        "a-propos",
+        "about",
+        "qui-sommes",
+        "presentation",
+        "histoire",
+        "notre-"
+      ],
+      "query": "{name} {location} présentation",
+      "providers": [
+        "exa",
+        "tavily"
+      ],
+      "open_data_query": null,
+      "question": "Pouvez-vous décrire votre organisation en une ou deux phrases (activité, lieu) ?"
+    },
+    "contact": {
+      "module": "locations_and_contact",
+      "label": "contact (téléphone, email, adresse)",
+      "families": [
+        "contact",
+        "locations"
+      ],
+      "min_facts": 1,
+      "url_keywords": [
+        "contact",
+        "coordonnees",
+        "nous-trouver",
+        "acces",
+        "plan"
+      ],
+      "query": "{name} {location} contact téléphone adresse",
+      "providers": [
+        "tavily",
+        "exa"
+      ],
+      "open_data_query": "{location}",
+      "question": "Quelles sont vos coordonnées publiques (téléphone, email, adresse) ?"
+    },
+    "offer": {
+      "module": "activity_and_offerings",
+      "label": "offre (produits, services, tarifs)",
+      "families": [
+        "offerings",
+        "pricing"
+      ],
+      "min_facts": 1,
+      "url_keywords": [
+        "offre",
+        "service",
+        "prestation",
+        "tarif",
+        "prix",
+        "menu",
+        "carte",
+        "chambre",
+        "produit",
+        "activite",
+        "boutique"
+      ],
+      "query": "{name} {location} services tarifs",
+      "providers": [
+        "exa",
+        "tavily"
+      ],
+      "open_data_query": null,
+      "question": "Quels sont vos principaux produits ou services, et leurs tarifs ?"
+    },
+    "opening_hours": {
+      "module": "operational_information",
+      "label": "horaires d'ouverture",
+      "families": [
+        "opening_hours"
+      ],
+      "min_facts": 1,
+      "url_keywords": [
+        "horaire",
+        "infos-pratiques",
+        "informations-pratiques",
+        "ouverture",
+        "contact"
+      ],
+      "query": "{name} {location} horaires d'ouverture",
+      "providers": [
+        "tavily",
+        "exa"
+      ],
+      "open_data_query": "horaires {location}",
+      "question": "Quels sont vos horaires d'ouverture (et leurs variations saisonnières) ?"
+    },
+    "logo": {
+      "module": "identity",
+      "label": "logo",
+      "asset_types": [
+        "logo",
+        "logo_variant"
+      ],
+      "url_keywords": [],
+      "query": null,
+      "providers": [],
+      "open_data_query": null,
+      "question": "Pouvez-vous fournir votre logo (fichier vectoriel ou PNG haute définition) ?"
+    }
+  },
+  "max_results_per_query": 5,
+  "calls_per_page": 2,
+  "unresolved_action": "ask_user",
+  "open_data_calls": 3
+}
