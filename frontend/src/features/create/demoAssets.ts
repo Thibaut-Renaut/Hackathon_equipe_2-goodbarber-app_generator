@@ -11,6 +11,11 @@ import type { DataSource } from '../../data/DataSourceContext'
 export const DEMO_ASSET_IMAGES: Readonly<Record<string, string>> = {
   asset_logo: '/gb-demo/logo.webp',
   asset_hero: '/gb-demo/hero.webp',
+  // scénario « photos » (data/demo-photos)
+  asset_beach: '/gb-demo/beach.webp',
+  asset_oldtown: '/gb-demo/oldtown.webp',
+  asset_harbour: '/gb-demo/harbour.webp',
+  asset_gulf: '/gb-demo/gulf.webp',
 }
 
 export function clientAssetSrc(source: DataSource, projectId: string | null, assetId: string): string | null {

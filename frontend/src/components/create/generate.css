@@ -805,21 +805,36 @@
   border-radius: 0;
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
-/* images posées (P10G) : mêmes mesures que le BlueprintPhone (en-tête 4/3 pleine largeur ; contenus 16/9) */
+/* images posées (P10G) : position mesurée sur le BlueprintPhone ; sous le header et la barre d'onglets, coupées par l'écran */
+.gb-create.gb-gen .gb-asm-placed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .gb-create.gb-gen .gb-asm-img {
+  position: absolute;
   display: block;
   object-fit: cover;
 }
-.gb-create.gb-gen .gb-asm-media {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0 1rem;
+.gb-create.gb-gen .gb-asm-header,
+.gb-create.gb-gen .gb-asm-tabs {
+  position: relative;
+  z-index: 1;
 }
-.gb-create.gb-gen .gb-asm-media-img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--bp-radius, 6px);
+/* images en vol : calque au niveau de la page (hors de .gb-create : rendu dans body), au-dessus de tout */
+.gb-flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.gb-flight-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  object-fit: cover;
+  box-shadow: 0 18px 40px -16px rgba(28, 42, 57, 0.5);
 }
 .gb-create.gb-gen .gb-asm-home {
   display: flex;

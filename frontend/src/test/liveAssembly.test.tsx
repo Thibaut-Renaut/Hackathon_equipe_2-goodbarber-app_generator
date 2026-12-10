@@ -34,7 +34,11 @@ import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { AppBlueprint, AssetInventory, BrandDesign, WorkflowEvent } from '../types/generated'
 import { fillAndCreate, fillForm } from './generateForm'
+import { stubPhoneLayout, PHONE_LAYOUT } from './phoneLayout'
 import { renderApp } from './render'
+import { IMAGE_FLIGHT, placeInScreen } from '../features/create/imageFlights'
+import { EXAMPLE_SCENARIO, exampleFixtures } from '../data/exampleScenario'
+import { DEMO_ASSET_IMAGES } from '../features/create/demoAssets'
 
 /** Media queries : mouvement normal, souris (inclinaison possible). */
 function stubMedia({ reduce = false, fine = true } = {}) {
@@ -50,15 +54,18 @@ function stubMedia({ reduce = false, fine = true } = {}) {
   }))
 }
 
-const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING }, wait: { ...LONG_WAIT } }
+const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING }, wait: { ...LONG_WAIT }, flight: { ...IMAGE_FLIGHT } }
 function fastPacing() {
   Object.assign(SCENE_PACING, { minBeatMs: 0, liveMinBeatMs: 0 })
   Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0, imagesHoldMs: 0 })
+  // vol court mais réel : l'état « en vol » est rendu avant l'arrivée
+  IMAGE_FLIGHT.ms = 30
 }
 function restorePacing() {
   Object.assign(SCENE_PACING, PACING_DEFAULTS.scene)
   Object.assign(ASSEMBLY_PACING, PACING_DEFAULTS.assembly)
   Object.assign(LONG_WAIT, PACING_DEFAULTS.wait)
+  Object.assign(IMAGE_FLIGHT, PACING_DEFAULTS.flight)
 }
 
 const brand = fixtures.brandDesign as BrandDesign
@@ -229,7 +236,7 @@ describe('attente longue (faux minuteurs)', () => {
 
 /** Note, à chaque changement du DOM, l'état de la scène (sources, pastilles, phrase, rubriques, relais). */
 function recordScene() {
-  const seen = { chips: new Set<string>(), maxChips: 0, swatches: new Set<string>(), bigHeadlines: new Set<string>(), sectionCounts: [] as number[], fonts: new Set<string>(), thumbs: new Set<string>() }
+  const seen = { chips: new Set<string>(), maxChips: 0, swatches: new Set<string>(), bigHeadlines: new Set<string>(), sectionCounts: [] as number[], fonts: new Set<string>(), thumbs: new Set<string>(), flying: new Set<string>(), fates: new Map<string, string>() }
   const note = () => {
     const chips = [...document.querySelectorAll('[data-testid="source-chip"]')]
     seen.maxChips = Math.max(seen.maxChips, chips.length)
@@ -237,7 +244,11 @@ function recordScene() {
     for (const swatch of document.querySelectorAll('[data-testid="swatch"]')) seen.swatches.add(swatch.getAttribute('data-color') ?? '')
     for (const node of document.querySelectorAll('[data-testid="big-headline"]')) seen.bigHeadlines.add(node.textContent ?? '')
     for (const node of document.querySelectorAll('[data-testid="font-name"]')) seen.fonts.add(node.textContent ?? '')
-    for (const node of document.querySelectorAll('[data-testid="image-thumb"]')) seen.thumbs.add(node.getAttribute('data-asset') ?? '')
+    for (const node of document.querySelectorAll('[data-testid="image-thumb"]')) {
+      seen.thumbs.add(node.getAttribute('data-asset') ?? '')
+      seen.fates.set(node.getAttribute('data-asset') ?? '', node.getAttribute('data-fate') ?? '')
+    }
+    for (const node of document.querySelectorAll('[data-testid="flying-image"]')) seen.flying.add(node.getAttribute('data-asset') ?? '')
     const count = document.querySelectorAll('[data-testid="assembly-sections"] li').length
     if (seen.sectionCounts.at(-1) !== count) seen.sectionCounts.push(count)
   }
@@ -294,12 +305,9 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     // mode Exemples (P10G) : logo et image d'en-tête de démonstration de la fixture
     expect(screen.getByTestId('assembly-logo')).toHaveAttribute('src', '/gb-demo/logo.webp')
     expect([...recorder.seen.thumbs]).toEqual(['asset_hero'])
-    const hero = screen.getByTestId('assembly-image')
-    expect(hero).toHaveAttribute('data-slot', 'hero')
-    expect(hero).toHaveAttribute('src', '/gb-demo/hero.webp')
-    expect(hero).toHaveAttribute('alt', "Vue sur le golfe d'Ajaccio")
-    expect(hero).toHaveClass('gb-asm-hero')
-    // le BlueprintPhone du relais montre la même image au même endroit (en-tête de l'accueil)
+    // jsdom ne mesure rien : pas de place exacte, donc pas de vol ; l'image apparaît avec le BlueprintPhone au relais
+    expect(recorder.seen.fates.get('asset_hero')).toBe('skipped')
+    expect(screen.queryByTestId('assembly-image')).not.toBeInTheDocument()
     expect(within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })).toHaveAttribute('src', '/gb-demo/hero.webp')
     // résumé textuel pour les lecteurs d'écran (les éléments animés sont décoratifs)
     expect(screen.getByTestId('assembly-summary')).toHaveTextContent('2 sources found. Colors and font applied')
@@ -449,11 +457,127 @@ describe('génération en mode API', () => {
     const stream = await startApiRun(Object.keys(ARTIFACTS))
     act(() => stream.push(until('review_required')))
     await screen.findByRole('region', { name: 'Your app is ready for review' })
-    const hero = screen.getByTestId('assembly-image')
-    expect(hero).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_hero')
-    expect(hero).toHaveAttribute('data-slot', 'hero')
     const real = within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })
     expect(real).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_hero')
+  })
+})
+
+describe('scénario « photos » (mode Exemples par défaut)', () => {
+  let restoreLayout: () => void
+  beforeEach(() => {
+    EXAMPLE_SCENARIO.current = 'photos'
+    stubMedia()
+    fastPacing()
+    restoreLayout = stubPhoneLayout()
+  })
+  afterEach(() => {
+    restoreLayout()
+    restorePacing()
+  })
+
+  it('vignettes de 5 photos ; celles qui ont une place visible volent puis se posent à la position exacte du BlueprintPhone ; les autres apparaissent au relais', async () => {
+    renderApp('/generate?replay=instant')
+    await screen.findByRole('heading', { level: 1 })
+    const create = await fillForm({ name: 'Hôtel Les Jardins du Golfe' })
+    const recorder = recordScene()
+    fireEvent.click(create)
+    await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    recorder.stop()
+
+    // vignettes : en-tête, 3 images des contenus d'accueil, 1 image de rubrique (Chambres)
+    expect([...recorder.seen.thumbs]).toEqual(['asset_hero', 'asset_beach', 'asset_oldtown', 'asset_harbour', 'asset_gulf'])
+    // vol (au niveau de la page) pour les images visibles dans l'écran, aucun pour les autres
+    expect([...recorder.seen.flying]).toEqual(['asset_hero', 'asset_beach'])
+    expect(Object.fromEntries(recorder.seen.fates)).toMatchObject({ asset_hero: 'placed', asset_beach: 'placed', asset_oldtown: 'skipped', asset_harbour: 'skipped', asset_gulf: 'skipped' })
+    expect(screen.queryByTestId('flight-layer')).not.toBeInTheDocument()
+
+    // posées dans l'écran assemblé, exactement là où le BlueprintPhone les affiche (relatif à l'écran)
+    const placed = within(screen.getByTestId('assembly-screen')).getAllByTestId('assembly-image')
+    expect(placed.map((image) => image.getAttribute('data-asset'))).toEqual(['asset_hero', 'asset_beach'])
+    const { screen: box, targets } = PHONE_LAYOUT
+    for (const image of placed) {
+      const target = targets[image.getAttribute('data-asset')!]
+      expect(image.style.left).toBe(`${target.left - box.left}px`)
+      expect(image.style.top).toBe(`${target.top - box.top}px`)
+      expect(image.style.width).toBe(`${target.width}px`)
+      expect(image.style.height).toBe(`${target.height}px`)
+    }
+    expect(placed[0]).toHaveAttribute('src', '/gb-demo/hero.webp')
+    // le BlueprintPhone montre les mêmes images (mêmes adresses)
+    const real = screen.getByTestId('real-phone')
+    for (const asset of ['asset_hero', 'asset_beach', 'asset_oldtown', 'asset_harbour']) {
+      expect(real.querySelector(`img[data-asset="${asset}"]`)).toHaveAttribute('src', DEMO_ASSET_IMAGES[asset])
+    }
+    expect(screen.getByTestId('scene-phone')).toHaveAttribute('data-handoff', 'done')
+  })
+
+  it('la carte de validation reçoit le focus sans faire défiler la page', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    renderApp('/generate?replay=instant')
+    await screen.findByRole('heading', { level: 1 })
+    await fillAndCreate()
+    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    await waitFor(() => expect(card).toHaveFocus())
+    const call = focus.mock.contexts.findIndex((element) => element === card)
+    expect(focus.mock.calls[call]).toEqual([{ preventScroll: true }])
+    focus.mockRestore()
+  })
+})
+
+describe('scénario « photos » : données', () => {
+  const photos = exampleFixtures
+  it('valeurs par défaut et scénario d’origine inchangé', async () => {
+    EXAMPLE_SCENARIO.current = 'original'
+    expect(photos().appBlueprint).toBe(fixtures.appBlueprint)
+    EXAMPLE_SCENARIO.current = 'photos'
+    expect(photos().appBlueprint).not.toBe(fixtures.appBlueprint)
+    expect(photos().brandDesign).toBe(fixtures.brandDesign)
+  })
+
+  it('références cohérentes : chaque contenu et chaque image existent ; chaque photo a son image de démonstration (WebP < 100 Ko)', async () => {
+    EXAMPLE_SCENARIO.current = 'photos'
+    const { appBlueprint, contentPackage, assetInventory } = photos()
+    const contents = new Set(contentPackage.items.map((item) => item.content_id))
+    const assets = new Map(assetInventory.assets.map((asset) => [asset.asset_id, asset]))
+    for (const section of appBlueprint.sections) {
+      for (const ref of section.content_refs) expect(contents.has(ref), ref).toBe(true)
+      for (const ref of section.asset_refs ?? []) expect(assets.has(ref), ref).toBe(true)
+    }
+    for (const item of contentPackage.items) for (const ref of item.asset_refs ?? []) expect(assets.has(ref), ref).toBe(true)
+    const { statSync } = await import('node:fs')
+    const photosOnly = assetInventory.assets.filter((asset) => asset.asset_type === 'photo')
+    expect(photosOnly.length).toBeGreaterThanOrEqual(4)
+    expect(photosOnly.length).toBeLessThanOrEqual(6)
+    for (const asset of [...photosOnly, assets.get('asset_logo')!]) {
+      const src = DEMO_ASSET_IMAGES[asset.asset_id]
+      expect(src, asset.asset_id).toMatch(/^\/gb-demo\/.+\.webp$/)
+      expect(statSync(`public${src}`).size, src).toBeLessThan(100_000)
+      expect(asset.reuse_status).not.toMatch(/unknown|restricted|not_reusable/)
+    }
+  })
+
+  it('emplacements : en-tête, images des contenus d’accueil, puis une image par autre rubrique', () => {
+    EXAMPLE_SCENARIO.current = 'photos'
+    const { appBlueprint, contentPackage, assetInventory } = photos()
+    const app = resolveBlueprint({ blueprint: appBlueprint, contentPackage, assetInventory, sourceRegistry: null })
+    expect(assemblyImageSlots(app).map((slot) => [slot.slot, slot.assetId])).toEqual([
+      ['hero', 'asset_hero'],
+      ['content', 'asset_beach'],
+      ['content', 'asset_oldtown'],
+      ['content', 'asset_harbour'],
+      ['section', 'asset_gulf'],
+    ])
+  })
+})
+
+describe('placeInScreen', () => {
+  const screenBox = { left: 100, top: 50, width: 300, height: 600 }
+  it('position relative à l’écran ; image en partie visible gardée ; hors écran ou sans taille : null ; mise à l’échelle', () => {
+    expect(placeInScreen({ left: 100, top: 98, width: 300, height: 225 }, screenBox)).toEqual({ left: 0, top: 48, width: 300, height: 225 })
+    expect(placeInScreen({ left: 116, top: 600, width: 268, height: 151 }, screenBox)).toEqual({ left: 16, top: 550, width: 268, height: 151 })
+    expect(placeInScreen({ left: 116, top: 650, width: 268, height: 151 }, screenBox)).toBeNull()
+    expect(placeInScreen({ left: 0, top: 0, width: 0, height: 0 }, screenBox)).toBeNull()
+    expect(placeInScreen({ left: 160, top: 110, width: 150, height: 120 }, { ...screenBox, width: 150 }, 0.5)).toEqual({ left: 120, top: 120, width: 300, height: 240 })
   })
 })
 

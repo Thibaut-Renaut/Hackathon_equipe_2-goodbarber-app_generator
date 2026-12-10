@@ -1,3 +1,4 @@
+import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
@@ -35,6 +36,8 @@ beforeEach(() => {
     removeListener: () => {},
     dispatchEvent: () => false,
   }))
+  // mode Exemples : les tests existants portent sur les exemples d'origine (le scénario « photos » a ses propres tests)
+  EXAMPLE_SCENARIO.current = 'original'
   // jsdom ne charge pas les images : un préchargement (new Image) réussit au tour suivant, sauf adresse contenant « broken »
   vi.stubGlobal('Image', TestImage)
   // Le backend n'est pas lancé pendant les tests : /api/health répond « injoignable ».

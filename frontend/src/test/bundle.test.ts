@@ -42,6 +42,7 @@ describe('découpage du bundle', () => {
       'components/create/AssemblyPhone.tsx',
       'components/create/CylinderBackground.tsx',
       'components/create/GenerationScene.tsx',
+      'components/create/ImageFlights.tsx',
       'components/create/OneStepForm.tsx',
       'components/create/StepInput.tsx',
       'pages/Generate.tsx',

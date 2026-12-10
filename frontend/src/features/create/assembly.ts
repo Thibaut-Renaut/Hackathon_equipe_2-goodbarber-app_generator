@@ -189,8 +189,8 @@ export const MAX_ASSEMBLY_IMAGES = 6
 export interface AssemblyImageSlot {
   /** Clé stable (aussi l'identifiant de l'élément partagé vignette → emplacement). */
   key: string
-  /** `hero` : image d'en-tête de l'accueil ; `content` : première image d'un contenu de l'accueil. */
-  slot: 'hero' | 'content'
+  /** `hero` : image d'en-tête de l'accueil ; `content` : première image d'un contenu de l'accueil ; `section` : première image d'une autre rubrique. */
+  slot: 'hero' | 'content' | 'section'
   assetId: string
   /** Texte alternatif de l'inventaire. */
   alt: string | null
@@ -202,8 +202,8 @@ export interface AssemblyImage extends AssemblyImageSlot {
 }
 
 /**
- * Emplacements d'images de l'accueil du BlueprintPhone, dans son ordre d'affichage : l'image d'en-tête, puis la
- * première image de chaque contenu de la rubrique d'accueil (l'image d'en-tête exclue, comme ContentBlock).
+ * Images de l'app, dans l'ordre du BlueprintPhone : l'image d'en-tête, la première image de chaque contenu de la
+ * rubrique d'accueil (l'image d'en-tête exclue, comme ContentBlock), puis la première image de chaque autre rubrique.
  * Seulement les assets `available` (présents, téléchargés, réutilisables) ; une même image n'est montrée qu'une fois.
  */
 export function assemblyImageSlots(app: ResolvedApp | null): AssemblyImageSlot[] {
@@ -220,6 +220,11 @@ export function assemblyImageSlots(app: ResolvedApp | null): AssemblyImageSlot[]
   for (const content of app.home.homeSection?.contents ?? []) {
     if (content.status !== 'found') continue
     add(content.images.find((image) => image.ref !== heroRef), 'content')
+  }
+  for (const resolved of app.sections) {
+    if (resolved === app.home.homeSection) continue
+    const found = resolved.contents.flatMap((content) => (content.status === 'found' ? content.images : []))
+    add([...found, ...resolved.images].find((image) => image.status === 'available' && !seen.has(image.ref)), 'section')
   }
   return slots
 }
@@ -310,6 +315,11 @@ export interface RevealGates {
   phoneReady: boolean
   /** Toutes les images ont fini de charger (ou d'échouer) : par défaut, vrai. */
   imagesSettled?: boolean
+  /**
+   * Images arrivées (posées dans le téléphone, ou écartées faute de place visible), dans l'ordre ; absent : toutes.
+   * Tant que la dernière image montrée n'est pas arrivée (en vol), la suivante et le relais attendent.
+   */
+  imagesLanded?: number
 }
 
 /** Prochaine étape possible d'un canal (null : rien à montrer pour l'instant). */
@@ -333,7 +343,7 @@ export function nextRevealStep(reveal: Reveal, data: AssemblyData, gates: Reveal
   if (reveal.headline === 'hidden' && data.headline) return { channel, kind: 'headline-big' }
   if (reveal.sections < data.sections.length) return { channel, kind: 'section' }
   // images : après les rubriques, une fois leur chargement terminé ; vignettes, puis chacune rejoint sa place
-  if (data.sections.length > 0 && gates.imagesSettled === false) return null
+  if (data.sections.length > 0 && (gates.imagesSettled === false || reveal.imagesPlaced > (gates.imagesLanded ?? reveal.imagesPlaced))) return null
   if (data.images.length > 0 && !reveal.imagesShown) return { channel, kind: 'images-shown' }
   if (reveal.imagesShown && reveal.imagesPlaced < data.images.length) return { channel, kind: 'image', hold: reveal.imagesPlaced === 0 }
   // relais : rubriques et images posées, phrase posée (ou absente), BlueprintPhone prêt

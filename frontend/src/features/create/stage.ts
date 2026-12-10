@@ -17,6 +17,4 @@ export const LONG_WAIT = { afterMs: 60_000 }
 export const LAYOUT_IDS = {
   swatch: (role: string) => `gb-swatch-${role}`,
   headline: 'gb-headline',
-  /** Vignette d'image → son emplacement dans le téléphone (P10G). */
-  image: (key: string) => `gb-image-${key}`,
 }

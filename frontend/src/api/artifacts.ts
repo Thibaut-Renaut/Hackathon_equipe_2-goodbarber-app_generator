@@ -1,4 +1,5 @@
 import { fixtures } from '../fixtures'
+import { exampleFixtures } from '../data/exampleScenario'
 import type {
   AppBlueprint,
   BrandDesign,
@@ -46,7 +47,9 @@ export const FIXTURE_ARTIFACTS: { [K in ArtifactKind]: ArtifactTypes[K] } = {
   source_registry: fixtures.sourceRegistry,
   business_dna: fixtures.businessDna,
   brand_design: fixtures.brandDesign,
-  app_blueprint: fixtures.appBlueprint,
+  get app_blueprint() {
+    return exampleFixtures().appBlueprint
+  },
   goodbarber_sync_plan: fixtures.goodbarberSyncPlan,
   qa_report: fixtures.qaReport,
   run_metrics: fixtures.runMetrics,

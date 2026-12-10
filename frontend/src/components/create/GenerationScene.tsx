@@ -11,6 +11,8 @@ import { CLIENT_STEPS, type ClientProgress } from '../../features/create/clientS
 import { clientAssetSrc } from '../../features/create/demoAssets'
 import { beatStepIndex, SCENE_PACING, sceneCopy, targetBeat } from '../../features/create/scene'
 import { LAYOUT_IDS } from '../../features/create/stage'
+import { FlightLayer } from './ImageFlights'
+import { useImageFates, type ImageFate } from '../../features/create/imageFlights'
 import { useAssemblyReveal } from '../../features/create/useAssemblyReveal'
 import { useImageLoads } from '../../features/create/useImageLoads'
 import { useLongWait } from '../../features/create/useLongWait'
@@ -143,13 +145,21 @@ export function GenerationScene(props: GenerationSceneProps) {
   const chunk = useBlueprintPhoneChunk(Boolean(blueprint))
   const loading = [content, brand, inventory, registry].some((resource) => resource.isLoading)
   const phoneReady = Boolean(blueprint && blueprintRef) && chunk === 'ready' && !loading
-  const gates = { stepIndex, phoneReady, imagesSettled }
+  // images (P10G) : chacune vole de sa vignette vers la place exacte qu'elle a dans le BlueprintPhone
+  const sceneRef = useRef<HTMLElement>(null)
+  const fatesState = useState<Record<string, ImageFate>>({})
+  const fates = fatesState[0]
+  const landed = data.images.findIndex((image) => fates[image.key]?.kind !== 'placed' && fates[image.key]?.kind !== 'skipped')
+  const imagesLanded = landed === -1 ? data.images.length : landed
+  const gates = { stepIndex, phoneReady, imagesSettled, imagesLanded }
   const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs)
+  useImageFates(sceneRef, data.images, reveal.imagesPlaced, reduce, fatesState)
   // la carte de validation (à côté du téléphone) attend la fin de l'assemblage
   // (relais fait, ou plus rien à montrer ni à charger : données absentes, code du BlueprintPhone indisponible)
   const assembling =
     !reveal.handoff &&
-    (nextRevealStep(reveal, data, gates, 'phone') !== null ||
+    (reveal.imagesPlaced > imagesLanded ||
+      nextRevealStep(reveal, data, gates, 'phone') !== null ||
       nextRevealStep(reveal, data, gates, 'dock') !== null ||
       (data.sections.length > 0 && Boolean(blueprint) && (loading || chunk === 'loading')))
 
@@ -167,7 +177,8 @@ export function GenerationScene(props: GenerationSceneProps) {
   const spring: Transition = reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 110, damping: 20, mass: 1 }
 
   return (
-    <section className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label="Creating your app" data-beat={beat}>
+    <section ref={sceneRef} className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label="Creating your app" data-beat={beat}>
+      <FlightLayer images={data.images} fates={fates} />
       <AuroraBackground tone={toneOf(shownStep)} paused={failed} fluted={fluted} />
       <LayoutGroup>
         <div className="gb-scene-stage">
@@ -277,6 +288,7 @@ export function GenerationScene(props: GenerationSceneProps) {
               latestArtifacts={latestArtifacts}
               highlighted={ready}
               imageSrc={srcOf}
+              imageFates={fates}
             />
           </div>
 
@@ -332,26 +344,29 @@ export function GenerationScene(props: GenerationSceneProps) {
               )}
             </AnimatePresence>
 
-            {/* images (P10G) : vignettes à côté du téléphone, puis chacune rejoint sa place (élément partagé) */}
+            {/* images (P10G) : vignettes à côté du téléphone ; une vignette qui s'envole laisse sa place vide (rien ne bouge) ;
+                celles sans place visible dans le téléphone restent jusqu'au relais, puis s'effacent */}
             <AnimatePresence>
-              {reveal.imagesShown && !reveal.handoff && reveal.imagesPlaced < data.images.length && (
-                <m.ul key="images" className="gb-scene-images" data-testid="image-thumbs" exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-                  <AnimatePresence initial={false}>
-                    {data.images.slice(reveal.imagesPlaced).map((image, index) => (
-                      <m.li key={image.key} className="gb-scene-image" exit={reduce ? { opacity: 0, transition: { duration: 0.2 } } : undefined}>
+              {reveal.imagesShown && !reveal.handoff && (
+                <m.ul key="images" className="gb-scene-images" data-testid="image-thumbs" exit={{ opacity: 0, transition: { duration: 0.4 } }}>
+                  {data.images.map((image, index) => {
+                    const gone = fates[image.key] && fates[image.key].kind !== 'skipped'
+                    return (
+                      <li key={image.key} className="gb-scene-image" style={gone ? { visibility: 'hidden' } : undefined}>
                         <m.img
-                          layoutId={reduce ? undefined : LAYOUT_IDS.image(image.key)}
                           src={image.src}
                           alt=""
                           data-testid="image-thumb"
+                          data-image-thumb={image.key}
                           data-asset={image.assetId}
+                          data-fate={fates[image.key]?.kind ?? 'waiting'}
                           initial={{ opacity: 0, scale: reduce ? 1 : 0.85 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ ...spring, delay: reduce ? 0 : index * 0.06 }}
                         />
-                      </m.li>
-                    ))}
-                  </AnimatePresence>
+                      </li>
+                    )
+                  })}
                 </m.ul>
               )}
             </AnimatePresence>
@@ -401,7 +416,8 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    ref.current?.focus()
+    // sans défilement (sur mobile, la carte est sous le téléphone) : l'annonce aria-live suffit aux lecteurs d'écran
+    ref.current?.focus({ preventScroll: true })
   }, [])
 
   const approve = async () => {

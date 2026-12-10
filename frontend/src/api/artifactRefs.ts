@@ -1,4 +1,5 @@
 import { fixtures } from '../fixtures'
+import { exampleFixtures } from '../data/exampleScenario'
 
 export interface ParsedArtifactRef {
   ref: string
@@ -7,20 +8,26 @@ export interface ParsedArtifactRef {
   version: number
 }
 
-/** Fixture de chaque type d'artefact référençable (mode « Exemples »). */
+/** Fixture de chaque type d'artefact référençable (mode « Exemples ») ; inventaire, contenus et blueprint : ceux du scénario courant (P10G). */
 export const FIXTURE_BY_REF_KIND: Record<string, unknown> = {
   project_intake: fixtures.projectIntake,
   source_registry: fixtures.sourceRegistry,
   crawl_report: fixtures.crawlReport,
-  asset_inventory: fixtures.assetInventory,
+  get asset_inventory() {
+    return exampleFixtures().assetInventory
+  },
   extraction_batch: fixtures.extractionBatch,
   business_dna: fixtures.businessDna,
   competitive_intelligence: fixtures.competitiveIntelligence,
   mobile_strategy: fixtures.mobileStrategy,
   brand_design: fixtures.brandDesign,
-  content_package: fixtures.contentPackage,
+  get content_package() {
+    return exampleFixtures().contentPackage
+  },
   final_decision_package: fixtures.finalDecisionPackage,
-  app_blueprint: fixtures.appBlueprint,
+  get app_blueprint() {
+    return exampleFixtures().appBlueprint
+  },
   goodbarber_capabilities: fixtures.goodbarberCapabilities,
   goodbarber_sync_plan: fixtures.goodbarberSyncPlan,
   qa_report: fixtures.qaReport,

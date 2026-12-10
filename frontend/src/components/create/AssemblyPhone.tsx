@@ -1,6 +1,7 @@
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import type { AssemblyData, AssemblyImage, Reveal } from '../../features/create/assembly'
+import type { Box, ImageFate } from '../../features/create/imageFlights'
 import type { InventoryAsset } from '../../features/blueprint/resolve'
 import { LAYOUT_IDS } from '../../features/create/stage'
 import { themeCssVars, type LoadedFonts } from '../../features/blueprint/theme'
@@ -29,6 +30,8 @@ export interface AssemblyPhoneProps {
   highlighted: boolean
   /** Adresse des images pour le BlueprintPhone du relais (les mêmes que l'assemblage : relais invisible). */
   imageSrc: (asset: InventoryAsset) => string | null
+  /** Images posées (P10G) : à la position exacte qu'elles ont dans le BlueprintPhone. */
+  imageFates: Record<string, ImageFate>
 }
 
 /**
@@ -37,7 +40,7 @@ export interface AssemblyPhoneProps {
  * dans le même cadre, avec le même thème, le même header et la même police (aucun saut de taille ni de position).
  */
 export function AssemblyPhone(props: AssemblyPhoneProps) {
-  const { data, reveal, logoSrc, loadedFonts, blueprint, blueprintRef, latestArtifacts, highlighted, imageSrc } = props
+  const { data, reveal, logoSrc, loadedFonts, blueprint, blueprintRef, latestArtifacts, highlighted, imageSrc, imageFates } = props
   const reduce = useReducedMotion() ?? false
   const theme = reveal.palette === 'applied' ? data.theme : null
   const fontApplied = reveal.font === 'applied'
@@ -58,9 +61,10 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
   const pattern = blueprint?.navigation.pattern ?? 'tab_bar'
   const tabs = pattern === 'tab_bar' || pattern === 'tab_bar_with_more' || pattern === 'unknown'
   const placed = data.sections.slice(0, reveal.sections)
-  const placedImages = data.images.slice(0, reveal.imagesPlaced)
-  const hero = placedImages.find((image) => image.slot === 'hero') ?? null
-  const contentImages = placedImages.filter((image) => image.slot === 'content')
+  const placedImages = data.images.flatMap((image) => {
+    const fate = imageFates[image.key]
+    return fate?.kind === 'placed' ? [{ image, fate }] : []
+  })
 
   return (
     <m.div
@@ -100,7 +104,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               </header>
 
               <div className="gb-asm-main">
-                {hero ? <AssemblyImageView image={hero} className="gb-asm-hero" reduce={reduce} /> : <div className="gb-asm-skel gb-asm-hero" />}
+                <div className="gb-asm-skel gb-asm-hero" />
                 <div className="gb-asm-home">
                   {reveal.headline === 'docked' && data.headline ? (
                     <m.h2 layoutId={LAYOUT_IDS.headline} className="gb-asm-headline" data-testid="assembly-headline" transition={{ type: 'spring', bounce: 0.15, duration: 0.8 }}>
@@ -118,13 +122,6 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                     <span className="gb-asm-skel gb-asm-cta" />
                   )}
                 </div>
-                {contentImages.length > 0 && (
-                  <div className="gb-asm-media">
-                    {contentImages.map((image) => (
-                      <AssemblyImageView key={image.key} image={image} className="gb-asm-media-img" reduce={reduce} />
-                    ))}
-                  </div>
-                )}
                 {!tabs && placed.length > 0 ? (
                   <ul className="gb-asm-cards" aria-label="Your sections" data-testid="assembly-sections">
                     {placed.map((section) => (
@@ -138,6 +135,15 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                   </div>
                 )}
               </div>
+
+              {/* images posées : mêmes position, taille et arrondi que dans le BlueprintPhone (relais invisible) */}
+              {placedImages.length > 0 && (
+                <div className="gb-asm-placed" data-testid="placed-images">
+                  {placedImages.map(({ image, fate }) => (
+                    <AssemblyImageView key={image.key} image={image} place={fate.place} radius={fate.radius} reduce={reduce} />
+                  ))}
+                </div>
+              )}
 
               {tabs && (
                 <ul className="gb-asm-tabs" aria-label="Your sections" data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
@@ -202,21 +208,20 @@ function AssemblyLogo({ src, alt }: { src: string; alt: string | null }) {
   )
 }
 
-/** Image posée dans le téléphone : arrive de sa vignette (élément partagé) ; mouvement réduit : simple fondu. */
-function AssemblyImageView({ image, className, reduce }: { image: AssemblyImage; className: string; reduce: boolean }) {
+/** Image posée dans l'écran assemblé, là où le BlueprintPhone l'affiche ; arrive de son vol (aucun fondu), ou en fondu (mouvement réduit). */
+function AssemblyImageView({ image, place, radius, reduce }: { image: AssemblyImage; place: Box; radius: string; reduce: boolean }) {
   return (
     <m.img
-      layoutId={reduce ? undefined : LAYOUT_IDS.image(image.key)}
       src={image.src}
       alt={image.alt ?? ''}
-      className={`${className} gb-asm-img`}
+      className="gb-asm-img"
+      style={{ left: place.left, top: place.top, width: place.width, height: place.height, borderRadius: radius }}
       data-testid="assembly-image"
       data-slot={image.slot}
       data-asset={image.assetId}
-      data-placed="true"
       initial={reduce ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={reduce ? { duration: 0.3 } : { type: 'spring', bounce: 0.15, duration: 0.7 }}
+      transition={{ duration: 0.3 }}
     />
   )
 }
