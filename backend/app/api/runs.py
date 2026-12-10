@@ -7,6 +7,7 @@ GET  /api/runs/{run_id}/events                       SSE ; reprise via l'en-têt
 GET  /api/runs/{run_id}/events/history               événements déjà publiés (?after=seq)
 POST /api/runs/{run_id}/approve                      décision humaine sur l'interruption en cours
 GET  /api/projects/{project_id}/artifacts/{kind}/latest   dernière version d'un artefact
+GET  /api/platforms                                  plateformes excluables (menu « ne pas chercher sur »)
 Aucune écriture GoodBarber sans passage par /approve (interrupt LangGraph). Erreurs : codes de agent-result.
 """
 
@@ -20,8 +21,9 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode
 from app.graph.build import NODE_ORDER
 from app.graph.runner import PipelineRunner
@@ -39,7 +41,7 @@ _STATUS = {
 
 
 class ProjectIn(BaseModel):
-    url: str = Field(min_length=8, max_length=2000)
+    url: str | None = Field(default=None, min_length=8, max_length=2000)  # facultatif : recherche par nom
     name: str | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
     location_hint: str | None = Field(default=None, max_length=200)
@@ -48,6 +50,12 @@ class ProjectIn(BaseModel):
     profile: Literal["demo", "full"] = "demo"
     autonomy: Literal["review_before_sync", "review_each_stage", "auto"] = "review_before_sync"
 
+    @model_validator(mode="after")
+    def _url_or_name(self) -> ProjectIn:
+        if not self.url and not (self.name or "").strip():
+            raise ValueError("url ou name requis (sans site, la recherche se fait par le nom)")
+        return self
+
 
 class RunIn(BaseModel):
     project_id: str
@@ -55,6 +63,9 @@ class RunIn(BaseModel):
     review_blueprint: bool = False
     capture_preview: bool = True
     until: str | None = Field(default=None, description="arrêter après ce nœud (ex. brand_extraction)")
+    excluded_platforms: list[str] = Field(
+        default_factory=list, max_length=50, description="domaines exclus de la recherche (ex. youtube.com)"
+    )
 
 
 class DecisionIn(BaseModel):
@@ -116,12 +127,18 @@ def build_router() -> APIRouter:
                     "review_blueprint": body.review_blueprint,
                     "capture_preview": body.capture_preview,
                     "until": body.until,
+                    "excluded_platforms": [d.strip().lower() for d in body.excluded_platforms if d.strip()],
                 },
             )
         except AppError as exc:
             raise _http(exc) from exc
         spawn(r.drive(run_id, state, until))
         return {"run_id": run_id}
+
+    @router.get("/platforms")
+    def platforms() -> dict[str, list[str]]:
+        """Plateformes connues par type (config/crawl.json) : le front en fait des cases à décocher."""
+        return get_settings().config["crawl"].get("outbound_platforms", {})
 
     @router.get("/runs/{run_id}")
     async def get_run(run_id: str, request: Request) -> dict[str, Any]:

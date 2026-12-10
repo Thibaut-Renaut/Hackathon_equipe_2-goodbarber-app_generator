@@ -29,19 +29,26 @@
   .tag { display:inline-block; font-size: 11px; padding: 1px 6px; border-radius: 99px; background:#eef1f6; color: var(--muted); }
   .row { display:flex; gap: 8px; align-items:center; flex-wrap: wrap; }
   .hidden { display:none; }
+  details.platforms { grid-column: 1 / -1; font-size: 14px; }
+  details.platforms summary { cursor: pointer; color: var(--accent); }
+  .ptype { margin: 8px 0 2px; font-weight: 600; font-size: 13px; }
+  .pgrid { display:flex; flex-wrap: wrap; gap: 4px 14px; }
+  .pgrid label { display:flex; gap: 5px; align-items:center; }
   a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <h1>Sources et charte graphique</h1>
-  <p class="sub">Donne le site de l'organisation : le pipeline lit le site, relève les informations prouvées et mesure la charte. Aucune écriture GoodBarber.</p>
+  <p class="sub">Donne le site ou seulement le nom de l'organisation : le pipeline cherche ses sources (Exa, Tavily, open data), lit le site, relève les informations prouvées et mesure la charte. Aucune écriture GoodBarber.</p>
 
   <form id="f">
-    <input id="url" type="url" required placeholder="https://www.exemple.fr/">
-    <input id="name" placeholder="Nom de l'organisation (facultatif)">
+    <input id="url" type="url" placeholder="https://www.exemple.fr/ (facultatif si le nom est donné)">
+    <input id="name" placeholder="Nom de l'organisation">
     <button id="go" type="submit">Analyser</button>
     <textarea id="desc" placeholder="Ce que tu veux dire de l'organisation (facultatif) : activité, ville, public…"></textarea>
+    <input id="loc" placeholder="Ville / région (facultatif)">
+    <details class="platforms" id="platforms"><summary>Plateformes à utiliser (décocher pour ne pas chercher dessus)</summary><div id="plist"></div></details>
   </form>
 
   <div class="card" id="progress" hidden>
@@ -80,14 +87,24 @@ async function api(path, body) {
   return data;
 }
 
+const TYPES = {social_profile: "Réseaux sociaux", review_platform: "Avis", directory: "Annuaires", booking_platform: "Réservation"};
+api("/api/platforms").then((groups) => {
+  $("plist").innerHTML = Object.entries(groups).map(([type, domains]) =>
+    `<div class="ptype">${esc(TYPES[type] || type)}</div><div class="pgrid">${domains.map((d) =>
+      `<label><input type="checkbox" checked value="${esc(d)}">${esc(d)}</label>`).join("")}</div>`).join("");
+}).catch(() => { $("plist").textContent = "liste indisponible"; });
+const excluded = () => [...document.querySelectorAll("#plist input:not(:checked)")].map((i) => i.value);
+
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!$("url").value.trim() && !$("name").value.trim()) { alert("Donne au moins le site ou le nom."); return; }
   $("go").disabled = true; $("results").classList.add("hidden"); $("progress").hidden = false; $("log").textContent = "";
   try {
-    const project = await api("/api/projects", {url: $("url").value.trim(), name: $("name").value.trim() || null,
-                                                description: $("desc").value.trim() || null});
+    const project = await api("/api/projects", {url: $("url").value.trim() || null, name: $("name").value.trim() || null,
+                                                description: $("desc").value.trim() || null,
+                                                location_hint: $("loc").value.trim() || null});
     const run = await api("/api/runs", {project_id: project.project_id, until: "brand_extraction",
-                                        gap_filler: false, capture_preview: false});
+                                        gap_filler: false, capture_preview: false, excluded_platforms: excluded()});
     $("runid").textContent = run.run_id; $("status").textContent = "en cours";
     const es = new EventSource(`/api/runs/${run.run_id}/events`);
     es.onmessage = () => {};

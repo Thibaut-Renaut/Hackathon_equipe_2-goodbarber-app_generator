@@ -29,3 +29,13 @@ Coût LLM de la qualification : environ 0,002 $.
 - Deux jeux « Noms de domaine .corsica » remontent par la recherche texte. Ils sont écartés par le plafond de sources, pas par une règle.
 - Les réseaux sociaux ne sont pas collectés en priorité (plafond de 5 pages tierces). Quand ils le sont, seules les métadonnées Open Graph sont gardées.
 - Pas de Crawl4AI : c'est une dépendance à valider. Pas de secours Playwright pour les tiers.
+
+## Sans site web, avec plateformes exclues
+
+```powershell
+uv run python scripts/run_pipeline.py --name "Corsica Ferries" --location "Bastia, Corse" --profile demo --until crawl --exclude youtube.com,x.com,twitter.com
+```
+
+- Le site corsica-ferries.fr est retrouvé par la recherche et désigné `likely_official`. La règle est que son domaine contient le nom de l'entité.
+- Aucun résultat YouTube ni X.
+- Résultat : 28 sources découvertes, 12 qualifiées, 7 collectées ; découverte en 22 s, crawl en 88 s.

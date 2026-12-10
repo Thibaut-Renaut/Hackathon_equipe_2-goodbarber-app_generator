@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from app.contracts.schema_registry import validate
 from app.core.errors import AppError, ErrorCode
 from app.providers.base import ProviderCallContext, SearchHit
 from app.services.discovery import (
@@ -158,7 +159,7 @@ def test_officiality_requires_proof():
     registry, _ = _registry(
         [
             _verdict("c1", officiality="confirmed_official"),  # lien depuis le site : likely au mieux
-            _verdict("c2", officiality="likely_official"),  # aucune preuve : unknown
+            _verdict("c2", officiality="likely_official", source_type="open_data"),  # aucune preuve
             _verdict("c3", decision="reject", relevance=0.1, relevance_reason="homonyme"),
         ]
     )
@@ -167,6 +168,7 @@ def test_officiality_requires_proof():
     assert by_url["https://www.facebook.com/hotelgolfe"]["officiality"] == "likely_official"
     assert by_url["https://www.facebook.com/hotelgolfe"]["officiality_evidence"]
     assert by_url["https://instagram.com/hotelgolfe"]["officiality"] == "unknown"
+    assert by_url["https://instagram.com/hotelgolfe"]["source_type"] == "other"  # open_data sans API
 
 
 def test_homonym_rejected_and_kept_with_reason():
@@ -221,3 +223,72 @@ def test_max_sources_cap_rejects_least_relevant(cap):
     )
     assert sum(s["status"] == "qualified" for s in registry["sources"]) == cap
     assert warnings and registry["sources"][0]["status"] == "qualified"
+
+
+async def test_no_url_search_by_name_and_official_site_promoted_by_rule():
+    intake = {**INTAKE, "urls": []}
+    exa = FakeSearch(
+        "exa",
+        [
+            hit("https://www.hotel-du-golfe.fr/", "exa"),
+            hit("https://golfe-immo.fr/", "exa"),
+            hit("https://www.hotel-du-golfe.fr/actualites", "exa"),
+        ],
+    )
+    svc = service(exa=exa, tavily=FakeSearch("tavily"))
+    outcome = await svc.search(intake, "", ctx())
+    assert exa.calls == 2  # pas de requête « similaire à » sans URL
+    cands = svc.candidates("", outcome.merged, [], max_candidates=10)
+    verdicts = [
+        _verdict(c.candidate_id, source_type="official_website", officiality="confirmed_official")
+        for c in cands
+    ]
+    registry, warnings = build_registry(
+        "prj_t",
+        intake,
+        candidates=cands,
+        qualification={"entity": {}, "candidates": verdicts, "next_suggested_queries": []},
+        open_data_sources=[],
+        queries_run=outcome.queries_run,
+        min_relevance=0.4,
+        max_sources=12,
+    )
+    by_domain = {s["domain"]: s for s in registry["sources"]}
+    official = next(
+        s for s in registry["sources"] if s["url"] == "https://www.hotel-du-golfe.fr/"
+    )  # domaine = nom de l'entité : promu, mais jamais « confirmé »
+    assert official["source_type"] == "official_website" and official["officiality"] == "likely_official"
+    assert by_domain["golfe-immo.fr"]["source_type"] != "official_website"
+    page = next(s for s in registry["sources"] if s["url"].endswith("/actualites"))
+    assert page["status"] == "rejected" and "couverte par le crawl" in page["relevance_reason"]
+    assert not warnings
+    assert validate("source-registry", registry) == []
+
+
+def test_no_url_and_no_matching_domain_warns_without_official():
+    registry, warnings = build_registry(
+        "prj_t",
+        {**INTAKE, "urls": []},
+        candidates=[],
+        qualification=None,
+        open_data_sources=[],
+        queries_run=0,
+        min_relevance=0.4,
+        max_sources=12,
+    )
+    assert registry["sources"] == [] and "Aucun site officiel" in warnings[0]
+
+
+async def test_excluded_platforms_are_filtered_everywhere():
+    exa = FakeSearch(
+        "exa", [hit("https://www.youtube.com/watch?v=1", "exa"), hit("https://annuaire.fr/g", "exa")]
+    )
+    svc = SourceDiscovery(
+        searchers={"exa": exa}, limits=LIMITS, platforms=PLATFORMS, excluded=["youtube.com", "facebook.com"]
+    )
+    outcome = await svc.search(INTAKE, OFFICIAL, ctx())
+    assert [m.url for m in outcome.merged] == ["https://annuaire.fr/g"]
+    assert outcome.log[0]["excluded"] == 1
+    assert svc.outbound(OFFICIAL, ["https://m.facebook.com/golfe", "https://instagram.com/golfe"]) == [
+        ("https://instagram.com/golfe", "social_profile")
+    ]

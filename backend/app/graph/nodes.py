@@ -359,10 +359,11 @@ class PipelineNodes:
                 searchers=self.d.searchers,
                 limits=limits,
                 platforms=get_settings().config["crawl"].get("outbound_platforms", {}),
+                excluded=(state.get("options") or {}).get("excluded_platforms") or [],
             )
-            search = (
+            search = (  # sans URL fournie, la recherche par nom suffit à trouver des sources
                 await discovery.search(intake, official_url, ctx)
-                if self.d.searchers and official_url
+                if self.d.searchers and (official_url or intake.get("entity_name"))
                 else SearchOutcome([], 0, {})
             )
             errors += search.errors
@@ -478,7 +479,20 @@ class PipelineNodes:
     async def crawl_plan(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             registry = self._load(state, "source_registry")
-            source = next(s for s in registry["sources"] if s["source_type"] == "official_website")
+            source = next(
+                (
+                    s
+                    for s in registry["sources"]
+                    if s["source_type"] == "official_website" and s["status"] != "rejected"
+                ),
+                None,
+            )
+            if source is None:  # ni URL fournie ni site officiel identifié : sources tierces seulement
+                atomic_write_json(
+                    self._plan_path(state),
+                    {"source_id": None, "discovered_urls": 0, "pages": [], "skipped": []},
+                )
+                return NodeOutput(warnings=["Aucun site officiel : pas de plan de crawl du site"])
             ctx = self._ctx(state, "crawl_plan")
             warnings: list[str] = []
             errors: list[AppError] = []
@@ -515,8 +529,10 @@ class PipelineNodes:
         async def body() -> NodeOutput:
             registry = self._load(state, "source_registry")
             plan = json.loads(self._plan_path(state).read_text(encoding="utf-8"))
-            source = next(s for s in registry["sources"] if s["source_id"] == plan["source_id"])
             paths = self._paths(state["project_id"])
+            if plan["source_id"] is None:
+                return await self._crawl_without_official(state, registry, paths)
+            source = next(s for s in registry["sources"] if s["source_id"] == plan["source_id"])
             outcome = await crawl_pages(
                 state["project_id"],
                 source,
@@ -569,6 +585,30 @@ class PipelineNodes:
             )
 
         return await self._node(state, "crawl", body)
+
+    async def _crawl_without_official(
+        self, state: PipelineState, registry: dict[str, Any], paths: ProjectPaths
+    ) -> NodeOutput:
+        third = await self._crawl_third_parties(state, registry, paths)
+        extra = self._extra_docs_path(state)
+        if not (extra.exists() and json.loads(extra.read_text(encoding="utf-8"))):
+            raise AppError(ErrorCode.not_found, "Aucun document collecté (ni site officiel, ni tiers)", False)
+        report = self._source_report(state, {"source_id": None}, [], "firecrawl")
+        report["source_id"] = registry["sources"][0]["source_id"] if registry["sources"] else None
+        report["overall_status"] = "completed_with_warnings"
+        updated = with_crawl_statuses(registry, third["statuses"])
+        registry_ref = self._save(state, "source_registry", updated)
+        for item in updated["sources"]:
+            if item["source_id"] in third["statuses"]:
+                self.d.sources.upsert(state["project_id"], item)
+        report_ref = self._save(state, "crawl_report", report)
+        return NodeOutput(
+            "crawl_report",
+            report_ref,
+            report,
+            refs={"source_registry": registry_ref},
+            warnings=["Aucun site officiel : seules les sources tierces sont collectées", *third["warnings"]],
+        )
 
     async def _crawl_third_parties(
         self, state: PipelineState, registry: dict[str, Any], paths: ProjectPaths
@@ -929,7 +969,7 @@ class PipelineNodes:
     async def brand_extraction(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             paths = self._paths(state["project_id"])
-            documents = self._documents(state)
+            documents = self._documents(state, official_only=True)  # charte : site officiel seul
             inventory = self._load(state, "asset_inventory")
             renderer_dir = paths.shots
             async with self.d.renderer_factory(renderer_dir) as renderer:

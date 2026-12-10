@@ -85,3 +85,26 @@ async def test_api_until_brand_then_export_and_demo_page(make_harness):
         assert data["facts"] and all(f["evidence"] for f in data["facts"])
         assert data["documents"] and data["documents"][0]["markdown"]
         assert h.gb.writes == [] and "SECRET-PREVIEW-TOKEN" not in json.dumps(data)
+
+
+async def test_api_project_without_url_and_platform_menu(make_harness):
+    h = await make_harness()
+    app = create_app()
+    app.state.runner = h.runner
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        assert (await client.post("/api/projects", json={})).status_code == 422  # ni URL ni nom
+        created = await client.post("/api/projects", json={"name": "Hôtel Les Jardins du Golfe"})
+        assert created.status_code == 201
+        platforms = (await client.get("/api/platforms")).json()
+        assert "youtube.com" in platforms["social_profile"]
+        started = await client.post(
+            "/api/runs",
+            json={
+                "project_id": created.json()["project_id"],
+                "until": "source_discovery",
+                "excluded_platforms": ["YouTube.com", " x.com "],
+            },
+        )
+        run = await _wait(client, started.json()["run_id"], {"stopped", "failed", "completed"})
+        assert run["status"] == "stopped", run

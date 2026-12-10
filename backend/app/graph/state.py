@@ -22,6 +22,7 @@ class RunOptions(TypedDict, total=False):
     review_blueprint: bool  # pause sur le blueprint avant le sync plan
     until: str | None  # arrêt après ce nœud (CLI --until)
     capture_preview: bool  # capture de l'aperçu GoodBarber en QA
+    excluded_platforms: list[str]  # domaines exclus de la découverte (ex. youtube.com, x.com)
 
 
 class PipelineState(TypedDict, total=False):

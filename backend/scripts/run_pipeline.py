@@ -108,9 +108,14 @@ async def main() -> None:
         help="rejouer la synchro d'un run approuvé (opérations non vérifiées seulement), puis QA",
     )
     parser.add_argument("--no-preview", action="store_true", help="ne pas capturer l'aperçu GoodBarber")
+    parser.add_argument(
+        "--exclude",
+        default="",
+        help="domaines exclus de la recherche, séparés par des virgules (youtube.com,x.com)",
+    )
     args = parser.parse_args()
-    if not args.url and not args.resume and not args.resync:
-        parser.error("--url, --resume ou --resync est obligatoire")
+    if not (args.url or args.name) and not args.resume and not args.resync:
+        parser.error("--url ou --name (recherche par nom), --resume ou --resync est obligatoire")
     configure_tracing()
     verdict = (
         {"decision": "approved", "reviewer": "cli"}
@@ -135,7 +140,14 @@ async def main() -> None:
                 )
                 print(f"Projet {project_id} ({intake_ref})")
                 run_id, state, until = await runner.prepare(
-                    project_id, options={"until": args.until, "capture_preview": not args.no_preview}
+                    project_id,
+                    options={
+                        "until": args.until,
+                        "capture_preview": not args.no_preview,
+                        "excluded_platforms": [
+                            d.strip().lower() for d in args.exclude.split(",") if d.strip()
+                        ],
+                    },
                 )
                 status = await _with_printer(runner, run_id, runner.drive(run_id, state, until))
             while (

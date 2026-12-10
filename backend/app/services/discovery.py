@@ -20,7 +20,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from app.contracts.schema_registry import schema_version
-from app.core.errors import AppError, ErrorCode
+from app.core.errors import AppError
 from app.core.ids import new_id
 from app.providers.base import ProviderCallContext, SearchHit
 from app.services.intake import now_iso
@@ -37,6 +37,20 @@ WANTED_TYPES = {
 
 def registry_domain(url: str) -> str:
     return (urlsplit(url).hostname or "").lower().removeprefix("www.")
+
+
+def is_excluded(url: str, excluded: list[str] | tuple[str, ...]) -> bool:
+    host = registry_domain(url)
+    return any(host == d or host.endswith("." + d) for d in excluded)
+
+
+def name_key(text: str) -> str:
+    """« Corsica Ferries » → « corsicaferries » : comparaison nom ↔ domaine sans accents ni séparateurs."""
+    import re
+    import unicodedata
+
+    value = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", value)
 
 
 @dataclass
@@ -101,36 +115,42 @@ class SourceDiscovery:
         limits: dict[str, Any],
         platforms: dict[str, list[str]],
         max_results: int = 5,
+        excluded: list[str] | None = None,
     ) -> None:
         self.searchers = searchers
         self.limits = limits
         self.platforms = platforms
         self.max_results = max_results
+        self.excluded = [d.lower().removeprefix("www.") for d in (excluded or [])]
 
     async def _run(self, query: Query, official_url: str, ctx: ProviderCallContext) -> list[SearchHit]:
         provider = self.searchers[query.provider]
+        exclude = self.excluded or None  # exclusion côté fournisseur : le quota sert aux autres résultats
         if query.provider == "exa":
             if query.kind == "related":
                 return await provider.search_related(
                     official_url, query.text, max_results=self.max_results, ctx=ctx
                 )
             return await provider.search(
-                query.text, max_results=self.max_results, ctx=ctx, category=query.category
+                query.text,
+                max_results=self.max_results,
+                ctx=ctx,
+                category=query.category,
+                exclude_domains=exclude,
             )
         if query.provider == "tavily":
             topic = "news" if query.kind == "news" else "general"
-            return await provider.search(query.text, max_results=self.max_results, ctx=ctx, topic=topic)
+            return await provider.search(
+                query.text, max_results=self.max_results, ctx=ctx, topic=topic, exclude_domains=exclude
+            )
         return await provider.search(query.text, max_results=self.max_results, ctx=ctx)
 
     async def search(
         self, intake: dict[str, Any], official_url: str, ctx: ProviderCallContext
     ) -> SearchOutcome:
         quotas = dict(self.limits["max_queries_per_provider"])
-        queries = [
-            q
-            for q in build_queries(intake, quotas, self.limits.get("exa_related_search", True))
-            if q.provider in self.searchers
-        ]
+        related = bool(official_url) and self.limits.get("exa_related_search", True)  # « similaire à » : URL
+        queries = [q for q in build_queries(intake, quotas, related) if q.provider in self.searchers]
         results = await asyncio.gather(
             *(self._run(q, official_url, ctx) for q in queries), return_exceptions=True
         )
@@ -146,8 +166,16 @@ class SourceDiscovery:
                 continue
             if isinstance(result, BaseException):
                 raise result
-            hits.extend(result)
-            log.append({"provider": query.provider, "query": query.text, "hits": len(result)})
+            kept = [h for h in result if not is_excluded(h.url, self.excluded)]
+            hits.extend(kept)
+            log.append(
+                {
+                    "provider": query.provider,
+                    "query": query.text,
+                    "hits": len(kept),
+                    "excluded": len(result) - len(kept),
+                }
+            )
         queries_run = len(queries)
         totals = {p: sum(q.provider == p for q in queries) for p in {q.provider for q in queries}}
         wiped = [p for p, n in totals.items() if failed_by_provider.get(p) == n]
@@ -159,6 +187,7 @@ class SourceDiscovery:
                 queries_run += 1
                 try:
                     found = await fallback.search(text, max_results=self.max_results, ctx=ctx)
+                    found = [h for h in found if not is_excluded(h.url, self.excluded)]
                     hits.extend(found)
                     log.append({"provider": "firecrawl_search", "query": text, "hits": len(found)})
                 except AppError as exc:
@@ -186,6 +215,8 @@ class SourceDiscovery:
         found: list[tuple[str, str]] = []
         for link in links:
             if not link.startswith(("http://", "https://")) or registry_domain(link) == official:
+                continue
+            if is_excluded(link, self.excluded):
                 continue
             kind = self.platform_type(link)
             key = normalize_url(link)
@@ -216,8 +247,10 @@ class SourceDiscovery:
             result.append(cand)
             index[normalize_url(url)] = cand
         for item in merged:
-            if registry_domain(item.url) == official:
+            if official and registry_domain(item.url) == official:
                 continue  # pages du site officiel : couvertes par le crawl
+            if is_excluded(item.url, self.excluded):
+                continue
             existing = index.get(item.url)
             if existing is not None:  # trouvé aussi par la recherche : on garde la preuve du lien
                 existing.providers = list(item.providers)
@@ -292,6 +325,26 @@ def _official_source(intake: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _official_from_search(
+    intake: dict[str, Any], candidates: list[Candidate], verdicts: dict[str, dict[str, Any]]
+) -> str | None:
+    """Sans URL fournie : candidat désigné `official_website` par la qualification ET dont le domaine
+    contient le nom de l'entité (règle déterministe : le LLM seul ne suffit pas). Le plus pertinent gagne."""
+    key = name_key(intake.get("entity_name") or "")
+    if len(key) < 3:
+        return None
+    best: tuple[float, str] | None = None
+    for cand in candidates:
+        verdict = verdicts.get(cand.candidate_id)
+        if not verdict or verdict["source_type"] != "official_website" or verdict["decision"] != "keep":
+            continue
+        if cand.platform_type or key not in name_key(cand.domain.rsplit(".", 1)[0]):
+            continue
+        if best is None or verdict["relevance"] > best[0]:
+            best = (verdict["relevance"], cand.candidate_id)
+    return best[1] if best else None
+
+
 def build_registry(
     project_id: str,
     intake: dict[str, Any],
@@ -305,14 +358,21 @@ def build_registry(
 ) -> tuple[dict[str, Any], list[str]]:
     """Registre des sources + avertissements. Les règles d'officialité sont appliquées ici, pas par le LLM."""
     urls = intake.get("urls") or []
-    if not urls:
-        raise AppError(ErrorCode.not_found, "Une URL de site officiel est nécessaire", False)
-    official = _official_source(intake)
-    official_domain = official["domain"]
-    user_domains = {registry_domain(u) for u in urls}
     warnings: list[str] = []
     verdicts = {c["candidate_id"]: c for c in (qualification or {}).get("candidates", [])}
-    sources = [official]
+    sources: list[dict[str, Any]] = []
+    official_domain = ""
+    promoted: str | None = None
+    if urls:
+        sources.append(_official_source(intake))
+        official_domain = sources[0]["domain"]
+    else:
+        promoted = _official_from_search(intake, candidates, verdicts)
+        if promoted is None:
+            warnings.append("Aucun site officiel fourni ni identifié : collecte des seules sources tierces")
+        else:
+            official_domain = next(c.domain for c in candidates if c.candidate_id == promoted)
+    user_domains = {registry_domain(u) for u in urls}
     for cand in candidates:
         verdict = verdicts.get(cand.candidate_id)
         source = {
@@ -347,8 +407,17 @@ def build_registry(
                 source["notes"].append("« probablement officiel » refusé : aucun lien du site officiel")
             keep = verdict["decision"] == "keep" and verdict["relevance"] >= min_relevance
             source_type = verdict["source_type"]
-            if source_type == "official_website" and cand.domain != official_domain:
+            if (
+                source_type == "official_website"
+                and cand.candidate_id != promoted
+                and (promoted or cand.domain != official_domain)
+            ):
                 source_type = cand.platform_type or "other"
+            if (
+                source_type == "open_data"
+            ):  # réservé aux jeux lus par l'API du portail (objet open_data requis)
+                source_type = "public_registry" if cand.domain.endswith(".gouv.fr") else "other"
+                source["notes"].append("page web d'open data : jeu non lu par l'API du portail")
             if keep or verdict["decision"] == "reject":
                 reason = verdict["relevance_reason"][:500]
             else:
@@ -367,6 +436,17 @@ def build_registry(
                     "crawl_priority": verdict["crawl_priority"] if keep else None,
                 }
             )
+            if cand.candidate_id == promoted:  # site officiel trouvé par la recherche (pas d'URL fournie)
+                source.update(
+                    {
+                        "source_type": "official_website",
+                        "officiality": "likely_official",
+                        "officiality_evidence": "aucune URL fournie : domaine correspondant au nom de "
+                        f"l'entité ({cand.domain}), désigné site officiel par la qualification",
+                        "status": "qualified",
+                        "crawl_priority": 1,
+                    }
+                )
         elif cand.evidence:  # lien depuis le site officiel, sans verdict : preuve suffisante pour le garder
             source.update(
                 {
@@ -378,11 +458,21 @@ def build_registry(
                     "crawl_priority": 5,
                 }
             )
+        if promoted and cand.candidate_id != promoted and cand.domain == official_domain:
+            source.update(  # autre page du site officiel trouvé par la recherche : couverte par son crawl
+                {
+                    "source_type": "official_website",
+                    "status": "rejected",
+                    "crawl_priority": None,
+                    "relevance_reason": "page du site officiel : couverte par le crawl du site",
+                }
+            )
         sources.append(source)
     sources.extend(open_data_sources)
     kept = [s for s in sources if s["status"] in KEPT_STATUSES]
     if len(kept) > max_sources:  # au-delà du plafond du profil : les moins pertinentes sont mises de côté
-        for source in sorted(kept[1:], key=lambda s: s["relevance"])[: len(kept) - max_sources]:
+        others = [s for s in kept if s["source_type"] != "official_website"]
+        for source in sorted(others, key=lambda s: s["relevance"])[: len(kept) - max_sources]:
             source["status"] = "rejected"
             source["notes"].append(f"au-delà du plafond de {max_sources} sources du profil")
         warnings.append(f"plafond de {max_sources} sources atteint")
@@ -399,7 +489,10 @@ def build_registry(
         "project_id": project_id,
         "entity_resolution": {
             "status": entity.get("status") or "probable",
-            "primary_name": entity.get("primary_name") or intake.get("entity_name") or official_domain,
+            "primary_name": entity.get("primary_name")
+            or intake.get("entity_name")
+            or official_domain
+            or "inconnu",
             "aliases": entity.get("aliases") or [],
             "homonyms": homonyms,
         },
