@@ -8,7 +8,9 @@ import { NAV_ITEMS } from './navigation'
 
 export function AppShell() {
   const { source, setSource } = useDataSource()
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
+  // /_ui (revue visuelle) n'affiche aucune donnée métier : pas de bandeau « Données d'exemple ».
+  const showSampleBanner = source === 'fixtures' && pathname !== '/_ui'
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -48,7 +50,7 @@ export function AppShell() {
           </ul>
         </nav>
       </header>
-      {source === 'fixtures' && <SampleDataBanner onUseApi={() => setSource('api')} />}
+      {showSampleBanner && <SampleDataBanner onUseApi={() => setSource('api')} />}
       <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-8 projector:px-10">
         <Outlet />
       </main>

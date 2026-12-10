@@ -50,6 +50,19 @@ describe('OriginBadge', () => {
     expect(new Set(icons).size).toBe(icons.length)
   })
 
+  it('libellés et infobulles validés par l’équipe', () => {
+    expect(Object.fromEntries(ORIGIN_VALUES.map((o) => [o, ORIGIN_META[o].label]))).toEqual({
+      observed: 'Observé',
+      inferred: 'Inféré',
+      user_provided: 'Fourni',
+      generated_proposal: 'Généré',
+      existing: 'Existant',
+      adapted: 'Adapté',
+    })
+    expect(ORIGIN_META.user_provided.description).toBe('Information fournie par vous.')
+    expect(ORIGIN_META.generated_proposal.description).toContain('proposition à valider')
+  })
+
   it('le tooltip s’ouvre au focus clavier', () => {
     render(<OriginBadge origin="generated_proposal" />)
     const tooltip = screen.getByRole('tooltip', { hidden: true })

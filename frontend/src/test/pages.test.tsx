@@ -38,6 +38,8 @@ describe('pages sur fixtures', () => {
     }
     expect(screen.getByRole('tablist', { name: 'Exemple d’onglets' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('timeout')
+    // page de revue visuelle sans donnée métier : pas de bandeau, même en mode Exemples
+    expect(screen.queryByRole('note', { name: "Données d'exemple" })).not.toBeInTheDocument()
   })
 
   it('une route inconnue affiche « Page introuvable »', () => {

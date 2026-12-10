@@ -44,14 +44,14 @@ export const ORIGIN_META: Record<OriginValue, OriginMeta> = {
     className: 'text-origin-inferred bg-origin-inferred-soft border-origin-inferred/35',
   },
   user_provided: {
-    label: 'Saisi',
-    description: 'Fourni par l’utilisateur.',
+    label: 'Fourni',
+    description: 'Information fournie par vous.',
     icon: UserCircleIcon,
     className: 'text-origin-user bg-origin-user-soft border-origin-user/35',
   },
   generated_proposal: {
     label: 'Généré',
-    description: 'Contenu nouveau proposé : à valider avant publication.',
+    description: 'Contenu nouveau : proposition à valider avant publication.',
     icon: SparkleIcon,
     className: 'text-origin-generated bg-origin-generated-soft border-origin-generated/50 border-dashed',
   },
