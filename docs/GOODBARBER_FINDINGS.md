@@ -2,14 +2,14 @@
 
 > Seule source sur les capacités GoodBarber (CLAUDE.md). Établi le 2026-12-10 à partir de la documentation officielle et d'**appels réels** sur l'app de test. Preuves brutes : `data/goodbarber/` (non versionné) ; catalogue versionné : `docs/goodbarber_catalog_snapshot.json` ; registre : `data/goodbarber/capabilities_v1.json` (valide contre `goodbarber-capabilities.schema.json`).
 >
-> **État** : lectures vérifiées ✅ · écritures Builder API **en attente d'accord** (`gb_spike.py write-tests --allow-write`) · MCP contenu **en attente de décision** (OAuth, voir §3).
+> **État** : Builder API lecture + écriture ✅ · MCP connecté (OAuth) ✅, lecture + écriture de contenu en brouillon ✅ · aperçu ✅ (lien 1 h, capture Playwright). Registre : 26 capacités, 5 testées en réel et autorisées en sync.
 
 ## 1. Trois accès, trois rôles
 
 | Accès | Sert à | Auth | Vérifié |
 |---|---|---|---|
-| **Builder API** (`myappapi`) | **Structure et design** : rubriques, palette de couleurs, polices, header, nom de l'app, widgets d'accueil, navigation | `Authorization: Bearer <clé>` (module **myapp**, « Read and write ») | ✅ 17 lectures réelles OK |
-| **Serveur MCP** (`mcp.goodbarber.dev/v2/<app_id>/mcp`) | **Contenus** : articles, lieux (cartes)… (`content_add`, `content_get`, `content_change`) ; boutique, membres, push, stats | **OAuth 2.1** (code + PKCE + refresh), la clé brute est refusée (401) | 🟡 découverte OAuth seulement |
+| **Builder API** (`myappapi`) | **Structure et design** : rubriques, palette de couleurs, polices, header, nom de l'app, widgets d'accueil, navigation | `Authorization: Bearer <clé>` (module **myapp**, « Read and write ») | ✅ 17 lectures + 2 écritures relues |
+| **Serveur MCP** (`mcp.goodbarber.dev/v2/<app_id>/mcp`) | **Contenus** (articles, événements, lieux, photos, vidéos), **aperçu**, et aussi pages/design en brouillon (`myapp_*`) | **OAuth 2.1** (code + PKCE + refresh), la clé brute est refusée (401) | ✅ 22 outils listés, 5 lectures + 2 écritures relues |
 | Public API (`publicapi/v1`) | Utilisateurs, push, statistiques, abonnements | jeton propre | 📄 doc lue : **ne crée aucun contenu** |
 
 Conséquence : la **charte et la structure** de l'app générée passent par la Builder API (sans humain) ; le **remplissage des contenus** passe par le MCP (une autorisation humaine unique) ou, à défaut, par des sources de rubriques (flux RSS) ou à la main.
@@ -37,17 +37,20 @@ Fonctions retenues pour le blueprint (toutes présentes au catalogue réel) :
 | Accueil | `home.add_widget`, `home.reorder_widgets` | widget alimenté par une rubrique |
 | Contenu de démo | `content.delete_demo_content` | suppression → interdit en sync auto |
 
-## 3. MCP — ce qui est établi et ce qui manque
+## 3. MCP — ce qui est prouvé
 
-- Endpoint par app : `https://mcp.goodbarber.dev/v2/<app_id>/mcp` (Streamable HTTP). `initialize` sans jeton **ou avec la clé brute** → `401`, `WWW-Authenticate: Bearer … scope="myapp:read myapp:write"`.
-- Métadonnées OAuth (lues) : `authorization_endpoint` `/authorize`, `token_endpoint` `/token`, **`registration_endpoint` `/register`** (enregistrement dynamique), `grant_types` `authorization_code` + **`refresh_token`**, PKCE `S256`, client public (`none`).
-- Donc : **une** autorisation humaine dans le navigateur (coller la clé sur la page GoodBarber), puis le backend renouvelle seul le jeton. Pas de mode serveur-à-serveur documenté.
-- Outils cités par la doc (non encore listés par nous) : `content_get`, `content_add` (`type: article | map`, `status: published | draft | stock`, blocs texte/photo/citation/embed ; lieux : `latitude`/`longitude` obligatoires, pas de géocodage), `content_change`, `myapp_get_app`. Événements, photos, vidéos : **non confirmés**. Le MCP « ne touche pas au design ».
-- **À faire après décision** : implémenter le client OAuth + MCP, lister `tools/list` (preuve brute), compléter le registre (`source: "mcp"`).
+- Endpoint par app : `https://mcp.goodbarber.dev/v2/<app_id>/mcp` (Streamable HTTP, serveur `Public_MCP` 2.0.0, protocole `2025-06-18`). La clé brute est refusée (401).
+- OAuth (métadonnées `/v2/<app_id>/.well-known/oauth-authorization-server`) : `/register` (enregistrement dynamique), `/authorize` (PKCE S256), `/token` (code + **refresh_token**), `/revoke` ; client public. La page d'autorisation (back office de l'app) propose « Se connecter avec mon compte » ou « Utiliser un jeton d'API » (clé **My App**). **Une seule fois** : `gb_spike.py mcp-login` ; jetons dans `data/secrets/goodbarber_oauth.json` (ignoré par git), renouvelés automatiquement.
+- Catalogue réel (`tools/list`, 22 outils, copie : `docs/goodbarber_mcp_catalog_snapshot.json`) : `content_get`, `content_add`, `content_change`, `content_remove`, `myapp_get_app`, `myapp_get_preview`, `myapp_change`, `myapp_add`, `myapp_remove`, `myapp_undo`, `push_send`, `members_get`, `bookings_get/add/remove`, `stats_get`, `studio_*` (6 outils d'édition de pages en code).
+- `content_add` crée un **article, un événement, un lieu, une vidéo** ou ajoute 1 à 10 photos à une galerie (pas de son). Création : `title` + `category_ids` obligatoires (lus par `content_get type=section`) ; événement : `starts_at`/`ends_at` ; lieu : `address`, `latitude`, `longitude` (pas de géocodage) ; vidéo : `player_embed`. Blocs : `{"kind": "text" | "photo" | "quote" | "embed", …}` (≤ 10 par appel).
+- ⚠️ **Un contenu `published` est visible tout de suite dans l'app en ligne**, sans « Publier » du back office. Nos écritures de contenu partent donc en **`status: draft`** ; seul l'humain publie. Les changements de design (`myapp_change`, Builder API) restent en brouillon jusqu'à la publication.
+- Prouvé le 2026-12-10 : article `98948902` et événement `98948903` créés **en brouillon** et relus (`status: draft`). Un premier essai avec `blocks[].type` a été refusé proprement (`unknown_argument`, rien écrit) : le champ est `kind` → valider les arguments contre l'`input_schema` réel avant tout appel.
+- Pas de clé d'idempotence côté MCP : le client ne renvoie jamais une écriture ; après un timeout, relire avant de réécrire.
+- `content_get type=section` n'a pas listé la rubrique masquée créée par la Builder API : à vérifier (`any_source`) avant de s'y fier pour une rubrique non publiée.
 
-## 4. Prévisualisation
+## 4. Prévisualisation — prouvée
 
-Non trouvée dans la doc lue (ni URL, ni iframe, ni QR). La Builder API mentionne un « preview token » (codes d'erreur `preview_token_invalid`, `unknown_target`) sans endpoint documenté dans les pages lues. **Inconnu** : à chercher dans l'OpenAPI complète ou à demander aux organisateurs. En attendant : aperçu du Studio + captures du back office.
+`myapp_get_preview` (`device: phone | tablet`, `page` optionnel) renvoie un lien `https://mcp.goodbarber.dev/v2/mcp/preview/#t=<jeton>` **valable 1 h**, qui affiche le **brouillon** de l'app (titre « Draft preview »). Capture Playwright OK (`data/goodbarber/tests/preview_phone.png`). La page envoie `X-Frame-Options: DENY` et `frame-ancestors 'none'` : **pas d'iframe dans le Studio** → ouvrir dans un onglet + afficher la capture. Le lien contient un jeton : ne pas le journaliser.
 
 ## 5. Actions manuelles (durées estimées)
 
@@ -55,8 +58,9 @@ Non trouvée dans la doc lue (ni URL, ni iframe, ni QR). La Builder API mentionn
 |---|---|---|
 | Créer l'app de départ dans le back office | ADR-010 ; l'API ne crée pas d'app Classic | 10 min |
 | Créer une clé API module myapp « Read and write » | montrée une seule fois | 2 min |
-| Autoriser le MCP une fois (OAuth) | le MCP refuse la clé brute | 2 min |
-| Publier l'app / relancer les builds | jamais automatique (CLAUDE.md) | 5 min |
+| Autoriser le MCP une fois (OAuth) : `gb_spike.py mcp-login` | le MCP refuse la clé brute | 2 min |
+| Publier l'app / relancer les builds, publier les contenus en brouillon | jamais automatique (CLAUDE.md) | 5 min |
+| Supprimer les éléments de test du spike : rubrique 79736357, palette « [spike] palette », article 98948902, événement 98948903 | aucune suppression automatique | 3 min |
 
 ## 6. Pièges
 

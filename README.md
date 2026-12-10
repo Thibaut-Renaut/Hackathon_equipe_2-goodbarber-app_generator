@@ -94,6 +94,16 @@ cd backend; uv run playwright install chromium; uv run python scripts/smoke_prov
 
 Options : `--name "Mon Hôtel" --url https://www.mon-hotel.fr --location "Porticcio Corse" --open-data-query "hôtel Porticcio"`. Résultats bruts et captures dans `data/smoke/<date>/`.
 
+**GoodBarber (spike P01)** — clé API **My App** « Read and write » et identifiant de l'app dans `.env`, puis :
+
+```powershell
+cd backend; uv run python scripts/gb_spike.py read-tests      # lectures Builder API
+cd backend; uv run python scripts/gb_spike.py mcp-login       # une seule fois : autoriser le MCP (navigateur)
+cd backend; uv run python scripts/gb_spike.py mcp-read-tests  # rubriques, contenus, lien d'aperçu (1 h)
+```
+
+Constats : `docs/GOODBARBER_FINDINGS.md`. Les commandes d'écriture exigent `--allow-write` (app de test uniquement).
+
 ## 5. Travailler sur le projet
 
 ### Avec Claude Code
@@ -142,7 +152,7 @@ Options : `--name "Mon Hôtel" --url https://www.mon-hotel.fr --location "Portic
 | Mission | Sujet | État |
 |---|---|---|
 | P00 | Initialisation backend + frontend + contrats | ✅ fait |
-| P01 | Spike GoodBarber (capacités réelles) | à faire — prioritaire, en parallèle |
+| P01 | Spike GoodBarber (capacités réelles) | ✅ fait (branche `p01-goodbarber`) : Builder API + MCP OAuth, aperçu, registre v1 |
 | P02 | Stockage & artefacts | à faire |
 | P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data (P03a) ; client LLM (P03b) | P03a ✅ fait (branche `p03-providers`) · P03b à faire |
 | P04 | Tranche verticale URL → app GoodBarber | à faire |

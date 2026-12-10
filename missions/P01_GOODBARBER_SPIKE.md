@@ -1,6 +1,6 @@
 # P01 — Spike GoodBarber (H0–H4, priorité absolue)
 
-> **État (2026-12-10)** — branche `p01-goodbarber` : client Builder API + `scripts/gb_spike.py` ; catalogue, 17 lectures réelles et registre v1 valides. Restent : écritures de test (accord humain), client OAuth/MCP pour les contenus (décision ADR-037), prévisualisation.
+> **État (2026-12-10)** — ✅ fait (branche `p01-goodbarber`) : Builder API + MCP (OAuth) prouvés en lecture et en écriture, aperçu capturé, registre v1 valide (26 capacités, 5 testées). Reste : nettoyage manuel des éléments de test (voir findings §5).
 
 ## Mission
 Découvrir **ce que GoodBarber permet réellement** avec les accès fournis, le prouver par des appels réels, et produire le Capability Registry v1. C'est une mission d'exploration : **on ne devine rien**.

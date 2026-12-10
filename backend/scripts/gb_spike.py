@@ -5,6 +5,10 @@
     uv run python scripts/gb_spike.py capabilities     # data/goodbarber/capabilities_v1.json (validé)
     uv run python scripts/gb_spike.py write-tests --allow-write  # écritures de test annulables
     uv run python scripts/gb_spike.py undo --step 123 --allow-write
+    uv run python scripts/gb_spike.py mcp-login        # autorisation OAuth unique du MCP (navigateur)
+    uv run python scripts/gb_spike.py mcp-catalog      # tools/list du MCP (preuve brute + copie versionnée)
+    uv run python scripts/gb_spike.py mcp-read-tests   # lectures MCP : rubriques de contenu, aperçu
+    uv run python scripts/gb_spike.py mcp-write-tests --allow-write   # article + événement en BROUILLON
 
 Sorties dans data/goodbarber/ (ignoré par git). Aucune clé écrite : seulement les réponses de l'API.
 Écritures : uniquement avec --allow-write, jamais de suppression ni de publication.
@@ -29,12 +33,15 @@ from app.contracts.schema_registry import validate  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.errors import AppError  # noqa: E402
 from app.providers.goodbarber import GoodBarberBuilderClient, app_target, section_target  # noqa: E402
+from app.providers.goodbarber.mcp import GoodBarberMcpAuth, GoodBarberMcpClient, pkce_pair  # noqa: E402
 
 SETTINGS = get_settings()
 OUT = SETTINGS.data_dir / "goodbarber"
 TESTS = OUT / "tests"
 REPO = Path(__file__).resolve().parents[2]
 SNAPSHOT = REPO / "docs" / "goodbarber_catalog_snapshot.json"
+MCP_SNAPSHOT = REPO / "docs" / "goodbarber_mcp_catalog_snapshot.json"
+CALLBACK_PORT = 8765
 
 # Fonctions retenues pour le registre : celles dont le blueprint a besoin (structure, design, identité).
 # Liste établie à partir du catalogue réel (GET /functions) ; aucune n'est inventée : le script échoue si
@@ -250,6 +257,65 @@ async def cmd_undo(gb: GoodBarberBuilderClient, step: int) -> None:
     print(json.dumps(resp, ensure_ascii=False)[:500])
 
 
+# Outils MCP retenus (noms copiés de tools/list) : (type d'opération, objet). Les autres outils du catalogue
+# (réservations, membres, statistiques, studio de pages) ne servent pas à générer l'app.
+MCP_SELECTED = {
+    "content_get": ("read", "content item / content section"),
+    "content_add": ("create", "article, event, map place, photo, video, page blocks"),
+    "content_change": ("update", "content item"),
+    "content_remove": ("delete", "content item"),
+    "myapp_get_app": ("read", "app (pages, menu, design)"),
+    "myapp_get_preview": ("read", "draft preview link (1 h)"),
+    "myapp_change": ("update", "app design / page settings (draft)"),
+    "myapp_add": ("create", "page, home block, menu item, category"),
+    "myapp_remove": ("delete", "page, home block, menu item"),
+    "myapp_undo": ("other", "change journal"),
+    "push_send": ("publish", "push notification"),
+}
+
+
+def mcp_capabilities() -> list[dict[str, Any]]:
+    raw = OUT / "mcp_catalog_raw.json"
+    if not raw.exists():
+        return []
+    tools = {t["name"]: t for t in json.loads(raw.read_text(encoding="utf-8"))["tools"]}
+    evidence: dict[str, Path] = {}
+    for f in sorted(TESTS.glob("mcp_*.json")):
+        entry = json.loads(f.read_text(encoding="utf-8"))
+        if entry.get("ok") and entry.get("tool"):
+            evidence.setdefault(entry["tool"], f)
+    caps = []
+    for name, (op, target) in MCP_SELECTED.items():
+        if name not in tools:
+            raise SystemExit(f"{name} absent du catalogue MCP réel : refus de l'inscrire au registre")
+        tool, proof = tools[name], evidence.get(name)
+        tested = proof is not None
+        caps.append(
+            {
+                "capability_id": f"cap_mcp_{name}",
+                "tool_name": name,
+                "source": "mcp",
+                "description": (tool.get("description") or name).split(". ")[0][:300],
+                "input_schema": tool.get("inputSchema", {"type": "object"}),
+                "operation_type": op,
+                "target_object": target,
+                "side_effects": ["contenu publié visible immédiatement (status draft pour ne rien montrer)"]
+                if name == "content_add"
+                else [],
+                "required_permissions": ["OAuth MCP, scopes myapp:read myapp:write"],
+                "idempotency_strategy": "read_before_write" if op != "read" else "none_known",
+                "constraints": ["pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"]
+                if op != "read"
+                else [],
+                "verification_status": "tested_live" if tested else "schema_inspected",
+                "test_evidence_path": f"data/goodbarber/tests/{proof.name}" if tested else None,
+                "last_tested_at": json.loads(proof.read_text(encoding="utf-8"))["at"] if tested else None,
+                "allowed_in_sync": tested and op not in ("delete", "publish"),
+            }
+        )
+    return caps
+
+
 def cmd_capabilities() -> None:
     catalog = json.loads((OUT / "catalog_raw.json").read_text(encoding="utf-8"))
     openapi = json.loads((OUT / "builder_openapi.json").read_text(encoding="utf-8"))
@@ -260,6 +326,11 @@ def cmd_capabilities() -> None:
     if summary.exists():
         for r in json.loads(summary.read_text(encoding="utf-8"))["results"]:
             written[r["function"]] = r
+    evidence = {}
+    for f in sorted(TESTS.glob("write_*.json")):
+        fn = json.loads(f.read_text(encoding="utf-8")).get("function")
+        if fn:
+            evidence[fn] = f"data/goodbarber/tests/{f.name}"
     caps = []
     for fn, (op, target) in SELECTED.items():
         if fn not in known:
@@ -279,11 +350,12 @@ def cmd_capabilities() -> None:
                 "idempotency_strategy": "read_before_write",
                 "constraints": ["POST avec Idempotency-Key", "60 écritures/min/app (doc, rate_limited)"],
                 "verification_status": "tested_live" if tested else "schema_inspected",
-                "test_evidence_path": f"data/goodbarber/tests/write_{fn}.json" if tested else None,
+                "test_evidence_path": evidence.get(fn) if tested else None,
                 "last_tested_at": written[fn]["at"] if tested else None,
                 "allowed_in_sync": tested and op not in ("delete", "publish"),
             }
         )
+    caps.extend(mcp_capabilities())
     by_gb = {c["tool_name"]: c["capability_id"] for c in caps}
     registry = {
         "schema_version": "2.0.0",
@@ -383,16 +455,224 @@ def cmd_capabilities() -> None:
     )
 
 
+async def cmd_mcp_login() -> None:
+    """Ouvre la page d'autorisation GoodBarber ; l'humain y colle sa clé ; le code revient en local."""
+    import secrets
+    import threading
+    import webbrowser
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import parse_qs, urlsplit
+
+    auth = GoodBarberMcpAuth()
+    redirect_uri = f"http://127.0.0.1:{CALLBACK_PORT}/callback"
+    client_id = await auth.register(redirect_uri)
+    verifier, challenge = pkce_pair()
+    state = secrets.token_urlsafe(24)
+    received: dict[str, str] = {}
+    done = threading.Event()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802 (API de http.server)
+            query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+            if urlsplit(self.path).path != "/callback":
+                self.send_response(404)
+                self.end_headers()
+                return
+            received.update(query)
+            ok = query.get("state") == state and "code" in query
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            msg = "GoodBarber connecté : vous pouvez fermer cet onglet." if ok else "Échec de l'autorisation."
+            self.wfile.write(f"<p>{msg}</p>".encode())
+            done.set()
+
+        def log_message(self, *args):  # pas de journal de l'URL (elle contient le code)
+            return
+
+    server = HTTPServer(("127.0.0.1", CALLBACK_PORT), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = await auth.authorization_url(client_id, redirect_uri, challenge, state)
+    print(
+        "Ouvrez cette page, collez la clé API GoodBarber (back office > Public API / MCP server) et validez :"
+    )
+    print(url)
+    webbrowser.open(url)
+    try:
+        if not await asyncio.to_thread(done.wait, 600):
+            raise SystemExit("Pas de retour d'autorisation en 10 minutes.")
+    finally:
+        server.shutdown()
+    if received.get("state") != state or "code" not in received:
+        raise SystemExit(f"Autorisation refusée : {received.get('error', 'état invalide')}")
+    await auth.exchange(received["code"], verifier)
+    print(f"MCP connecté. Jetons enregistrés dans {auth.store_path} (ignoré par git).")
+    await auth.client.aclose()
+
+
+async def cmd_mcp_catalog() -> None:
+    auth = GoodBarberMcpAuth()
+    mcp = GoodBarberMcpClient(auth)
+    try:
+        init = await mcp.initialize()
+        tools = await mcp.list_tools()
+    finally:
+        await auth.client.aclose()
+    dump(OUT / "mcp_catalog_raw.json", {"observed_at": now(), "initialize": init, "tools": tools})
+    MCP_SNAPSHOT.write_text(
+        json.dumps(
+            {
+                "observed_at": now(),
+                "source": "MCP tools/list (endpoint par app, identifiant retiré)",
+                "server": init.get("serverInfo"),
+                "protocol": init.get("protocolVersion"),
+                "tools": tools,
+            },
+            ensure_ascii=False,
+            indent=1,
+        ).replace(str(SETTINGS.goodbarber_app_id), "{app_id}"),
+        encoding="utf-8",
+    )
+    print(f"Serveur {init.get('serverInfo')} protocole {init.get('protocolVersion')} : {len(tools)} outils")
+    for tool in tools:
+        first_line = (tool.get("description") or "").strip().splitlines()[:1]
+        print(f"  - {tool['name']}: {first_line[0][:100] if first_line else ''}")
+
+
+async def cmd_mcp_read_tests() -> None:
+    auth = GoodBarberMcpAuth()
+    mcp = GoodBarberMcpClient(auth)
+    calls = [
+        ("content_sections_article", "content_get", {"type": "section", "section_type": "article"}),
+        ("content_sections_event", "content_get", {"type": "section", "section_type": "event"}),
+        ("content_sections_map", "content_get", {"type": "section", "section_type": "map"}),
+        ("content_articles", "content_get", {"type": "article", "per_page": 5}),
+        ("preview_phone", "myapp_get_preview", {"device": "phone"}),
+    ]
+    try:
+        await mcp.initialize()
+        for name, tool, args in calls:
+            try:
+                result, ok = await mcp.call_tool(tool, args), True
+            except AppError as exc:
+                result, ok = exc.to_dict(), False
+            dump(
+                TESTS / f"mcp_{name}.json",
+                {"at": now(), "tool": tool, "arguments": args, "ok": ok, "result": result},
+            )
+            text = (
+                " ".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
+                if ok
+                else ""
+            )
+            print(f"  {'✔' if ok else '✘'} {tool} {args} -> {(text or str(result))[:160]!r}")
+    finally:
+        await auth.client.aclose()
+
+
+def _mcp_json(result: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(result.get("structuredContent"), dict):
+        return result["structuredContent"]
+    text = " ".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
+    try:
+        return json.loads(text)
+    except ValueError:
+        return {"text": text}
+
+
+async def cmd_mcp_write_tests() -> None:
+    """Crée un article et un événement en BROUILLON (jamais publiés), puis les relit."""
+    auth = GoodBarberMcpAuth()
+    mcp = GoodBarberMcpClient(auth)
+    tag = datetime.now(UTC).strftime("%H%M%S")
+    try:
+        await mcp.initialize()
+        for kind, section_type in (("article", "article"), ("event", "event")):
+            sections = _mcp_json(
+                await mcp.call_tool("content_get", {"type": "section", "section_type": section_type})
+            )
+            section = sections["sections"][0]
+            args: dict[str, Any] = {
+                "type": kind,
+                "title": f"[spike] {'Article' if kind == 'article' else 'Événement'} test {tag}",
+                "category_ids": [section["categories"][0]["id"]],
+                "status": "draft",
+                "summary": "Contenu de test du spike P01 (brouillon, à supprimer).",
+                "blocks": [{"kind": "text", "text": "Créé automatiquement par le spike P01, en brouillon."}],
+            }
+            if kind == "event":
+                args.update(
+                    {"starts_at": "2027-01-15T18:00:00+01:00", "ends_at": "2027-01-15T20:00:00+01:00"}
+                )
+            try:
+                created, ok = await mcp.call_tool("content_add", args), True
+            except AppError as exc:
+                created, ok = exc.to_dict(), False
+            readback = None
+            data = _mcp_json(created) if ok else {}
+            content_id = (data.get("item") or data).get("id")
+            if ok and content_id:
+                readback = _mcp_json(
+                    await mcp.call_tool("content_get", {"type": kind, "content_id": content_id})
+                )
+            dump(
+                TESTS / f"mcp_write_{kind}.json",
+                {
+                    "at": now(),
+                    "tool": "content_add",
+                    "arguments": args,
+                    "ok": ok,
+                    "result": created,
+                    "readback": readback,
+                },
+            )
+            status = (readback or {}).get("status") or json.dumps(readback, ensure_ascii=False)[:200]
+            print(
+                f"  {'✔' if ok else '✘'} content_add {kind} -> id={content_id} ; relecture : {status}"
+                if ok
+                else f"  ✘ content_add {kind} -> {created}"
+            )
+    finally:
+        await auth.client.aclose()
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("command", choices=["catalog", "read-tests", "capabilities", "write-tests", "undo"])
+    parser.add_argument(
+        "command",
+        choices=[
+            "catalog",
+            "read-tests",
+            "capabilities",
+            "write-tests",
+            "undo",
+            "mcp-login",
+            "mcp-catalog",
+            "mcp-read-tests",
+            "mcp-write-tests",
+        ],
+    )
     parser.add_argument("--allow-write", action="store_true")
     parser.add_argument("--step", type=int)
     args = parser.parse_args()
     if args.command == "capabilities":
         cmd_capabilities()
+        return
+    if args.command == "mcp-login":
+        await cmd_mcp_login()
+        return
+    if args.command == "mcp-catalog":
+        await cmd_mcp_catalog()
+        return
+    if args.command == "mcp-read-tests":
+        await cmd_mcp_read_tests()
+        return
+    if args.command == "mcp-write-tests":
+        if not args.allow_write:
+            raise SystemExit("Écriture refusée : relancer avec --allow-write (app de test uniquement).")
+        await cmd_mcp_write_tests()
         return
     if args.command in ("write-tests", "undo") and not args.allow_write:
         raise SystemExit("Écriture refusée : relancer avec --allow-write (app de test uniquement).")
