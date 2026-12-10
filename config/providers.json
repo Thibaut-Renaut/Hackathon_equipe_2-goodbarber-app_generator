@@ -140,5 +140,12 @@
     "mcp_url": "https://mcp.goodbarber.dev/v2/{app_id}/mcp",
     "timeout_seconds": 30,
     "max_retries": 2
+  },
+  "openai": {
+    "base_url": "https://api.openai.com/v1",
+    "timeout_seconds": 180,
+    "max_retries": 2,
+    "strict_schema": true,
+    "_doc": "Chat Completions + response_format json_schema ; la sortie est de toute façon revalidée (jsonschema) et réparée une fois."
   }
 }

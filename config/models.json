@@ -1,16 +1,70 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Fournisseur et modèle par rôle. Remplacer TO_FILL par des identifiants de modèles réellement disponibles pour l'équipe (vérifier sur la console du fournisseur). Aucun nom de modèle ne doit être codé en dur.",
-  "default_provider": "TO_FILL (openai | anthropic)",
+  "_doc": "Fournisseur et modèle par rôle. Choix du 2026-12-10 d'après https://developers.openai.com/api/docs/models (gpt-6-luna : « cost-sensitive, high-volume » ; gpt-6.2-sol : « balance intelligence and cost » ; gpt-6.1-terra : « visual reasoning »). Modèles à raisonnement : temperature non documentée, donc non envoyée (null) ; l'effort se règle par reasoning_effort (gpt-6.2-sol refuse « none »).",
+  "default_provider": "openai",
   "roles": {
-    "source_qualifier": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 },
-    "fact_extractor": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 },
-    "business_dna": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.2 },
-    "brand": { "provider": "default", "model": "TO_FILL_VISION_MODEL", "temperature": 0.2 },
-    "mobile_strategy": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.3 },
-    "content_architect": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.3 },
-    "app_architect": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.2 },
-    "sync_mapper": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0 },
-    "qa_reviewer": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 }
+    "source_qualifier": {
+      "provider": "default",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "low",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "fact_extractor": {
+      "provider": "default",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "low",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "business_dna": {
+      "provider": "default",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "brand": {
+      "provider": "default",
+      "model": "gpt-6.1-terra",
+      "reasoning_effort": "low",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "mobile_strategy": {
+      "provider": "default",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "content_architect": {
+      "provider": "default",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "app_architect": {
+      "provider": "default",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "sync_mapper": {
+      "provider": "default",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "low",
+      "temperature": null,
+      "max_output_tokens": 16000
+    },
+    "qa_reviewer": {
+      "provider": "default",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "low",
+      "temperature": null,
+      "max_output_tokens": 16000
+    }
   }
 }

@@ -15,11 +15,20 @@ class CostRecorder(Protocol):
 
     def record_provider(self, run_id: str, node: str, provider_call: str, count: int = 1) -> None: ...
 
+    def record_llm(
+        self, run_id: str, node: str, model: str, input_tokens: int, output_tokens: int, duration_ms: int
+    ) -> None: ...
+
     def check_budget(self, run_id: str) -> None: ...
 
 
 class NullCostRecorder:
     def record_provider(self, run_id: str, node: str, provider_call: str, count: int = 1) -> None:
+        return None
+
+    def record_llm(
+        self, run_id: str, node: str, model: str, input_tokens: int, output_tokens: int, duration_ms: int
+    ) -> None:
         return None
 
     def check_budget(self, run_id: str) -> None:

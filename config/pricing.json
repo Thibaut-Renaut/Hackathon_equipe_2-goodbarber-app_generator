@@ -1,22 +1,25 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Prix saisis par l'équipe depuis les pages tarifaires officielles, avec date et source. null = coût non calculé (affiché comme tel, jamais estimé au hasard).",
-  "version": "TO_FILL_DATE",
+  "_doc": "Prix saisis par l'équipe depuis les pages tarifaires officielles, avec date et source. null = coût non calculé (affiché comme tel, jamais estimé au hasard). Prix LLM : tarif Standard, contexte ≤ 272K (au-delà : ×2 entrée, ×1,5 sortie).",
+  "version": "2026-12-10",
   "llm_per_million_tokens_usd": {
-    "TO_FILL_FAST_MODEL": {
-      "input": null,
-      "output": null,
-      "source_url": null
+    "gpt-6-luna": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "output": 0.5,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
     },
-    "TO_FILL_STRONG_MODEL": {
-      "input": null,
-      "output": null,
-      "source_url": null
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "output": 10.0,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
     },
-    "TO_FILL_VISION_MODEL": {
-      "input": null,
-      "output": null,
-      "source_url": null
+    "gpt-6.1-terra": {
+      "input": 1.0,
+      "cached_input": 0.05,
+      "output": 5.0,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
     }
   },
   "providers_per_call_usd": {
