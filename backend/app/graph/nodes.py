@@ -105,10 +105,29 @@ class NodeOutput:
     skipped: bool = False
 
 
+class _ReusingCrawler:
+    """Le crawl réutilise la lecture de l'accueil faite par la découverte (même run, même processus) :
+    un appel Firecrawl de moins par run. Tout le reste est délégué au vrai fournisseur."""
+
+    def __init__(self, crawler: Any, cache: dict[str, Any]) -> None:
+        self._crawler, self._cache = crawler, cache
+
+    async def scrape(self, url: str, *, ctx: Any) -> Any:
+        cached = self._cache.pop(url, None)
+        return cached if cached is not None else await self._crawler.scrape(url, ctx=ctx)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._crawler, name)
+
+
 class PipelineNodes:
     def __init__(self, deps: PipelineDeps) -> None:
         self.d = deps
         self.limits_cfg = get_settings().config["limits"]
+        self._home_reads: dict[str, dict[str, Any]] = {}  # run_id → {url: ScrapeResult}
+
+    def _crawler(self, state: PipelineState) -> Any:
+        return _ReusingCrawler(self.d.crawler, self._home_reads.setdefault(state["run_id"], {}))
 
     # -- outillage commun ---------------------------------------------------------------------------------
 
@@ -371,7 +390,9 @@ class PipelineNodes:
             links: list[str] = []
             if official_url:
                 try:  # liens sortants de l'accueil : preuves d'officialité des réseaux / annuaires
-                    links = (await self.d.crawler.scrape(official_url, ctx=ctx)).links
+                    home = await self.d.crawler.scrape(official_url, ctx=ctx)
+                    links = home.links
+                    self._home_reads.setdefault(state["run_id"], {})[official_url] = home
                 except AppError as exc:
                     errors.append(exc)
                     warnings.append(f"Liens de l'accueil indisponibles ({exc.code.value})")
@@ -538,7 +559,7 @@ class PipelineNodes:
                 state["project_id"],
                 source,
                 [PlannedPage(**p) for p in plan["pages"]],
-                crawler=self.d.crawler,
+                crawler=self._crawler(state),
                 ctx=self._ctx(state, "crawl"),
                 paths=paths,
                 discovered_urls=plan["discovered_urls"],
@@ -634,7 +655,7 @@ class PipelineNodes:
                     state["project_id"],
                     source,
                     [PlannedPage(source["url"], source["relevance"], "source tierce qualifiée")],
-                    crawler=self.d.crawler,
+                    crawler=self._crawler(state),
                     ctx=ctx,
                     paths=paths,
                     discovered_urls=1,
