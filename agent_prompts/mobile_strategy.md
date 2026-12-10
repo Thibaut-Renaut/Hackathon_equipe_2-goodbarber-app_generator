@@ -1,6 +1,6 @@
 ---
 role: mobile_strategy
-version: 1.0.0
+version: 1.1.0
 output_schema: schemas/llm/llm-mobile-strategy.schema.json
 ---
 # SYSTEM
@@ -23,7 +23,7 @@ Tu es stratège produit mobile. À partir du Business DNA (sourcé) d'une organi
 # USER
 Organisation : {{entity_name}} — {{organization_type}} — {{location_hint}}
 
-Business DNA (résumé des modules, avec fact_ids) :
+Business DNA (modules observés et inférés avec fact_ids, complétude, lacunes ; `facts` = faits disponibles au format fact_id | famille | prédicat | valeur | source) :
 {{dna_summary}}
 
 Audiences (audience_id | nom | origine | justification) :

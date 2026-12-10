@@ -1,5 +1,7 @@
 # P08 — Business DNA, stratégie mobile, architecture de contenu (+ gap filler)
 
+> **État (2026-12-10)** — Fait sur la branche `p08-dna-strategy` (créée depuis `p07-brand`) : agents `business_dna`, `mobile_strategy`, `content_architect` (`backend/app/agents/`), `services/context_builder.py` (budget par policy, `config/context.json`), `services/gap_filler.py` (`config/gap_filler.json`), contrôles ajoutés dans `services/converters.py`, `config/dna_expectations.json` complété, prompts `business_dna` / `mobile_strategy` 1.1.0 ; ADR-063 à 067 (alias courts des faits, compléments d'audit : fournisseur par lacune et repli open data, lacunes de rubriques vides, dates reprises des faits, questions à l'utilisateur). Tests `tests/intelligence/` (39, LLM et fournisseurs simulés). Essai réel Corsica Ferries jusqu'à `content_architecture` réussi (avant ADR-059). Reste : champs de schéma absents (conditions des offres, horaires des lieux, indicateur de succès des fonctionnalités, justification de l'archétype) ; affichage des preuves dans le Studio (P10).
+
 > Reprend les prompts v1 P07 (Business DNA modulaire) et P08 (stratégie, marque, contenus) ; la partie marque est dans P07.
 
 ## Mission

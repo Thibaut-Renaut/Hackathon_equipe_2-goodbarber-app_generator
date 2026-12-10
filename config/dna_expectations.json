@@ -19,5 +19,32 @@
     "tourism": { "activity_and_offerings": ["main_activity", "offerings", "pricing", "booking"] },
     "association": { "activity_and_offerings": ["mission", "activities", "membership"], "history_and_events": ["events"] },
     "public_body": { "activity_and_offerings": ["services", "procedures"] }
-  }
+  },
+  "_doc_gaps": "Lacune ajoutée par le service pour chaque champ attendu absent (si l'agent n'en a signalé aucune sur ce module) ; action par champ, sinon default_gap_action.",
+  "default_gap_action": "targeted_search",
+  "gap_actions": {
+    "logo": "ask_user",
+    "one_line_summary": "accept_gap",
+    "organization_type": "ask_user",
+    "primary_audience": "ask_user",
+    "value_proposition": "ask_user",
+    "differentiators": "ask_user",
+    "tone": "accept_gap",
+    "content_types": "crawl_more_pages",
+    "events_or_news": "crawl_more_pages",
+    "events": "crawl_more_pages",
+    "membership": "crawl_more_pages",
+    "procedures": "open_data_lookup"
+  },
+  "_doc_questions": "Question posée à l'utilisateur pour un champ attendu absent dont l'action est ask_user (après celles des lacunes critiques du gap filler, avant celles de l'agent ; plafond max_questions_for_user).",
+  "gap_questions": {
+    "logo": "Pouvez-vous fournir votre logo (fichier vectoriel ou PNG haute définition) ?",
+    "organization_type": "Quel est le type de votre structure (entreprise, association, collectivité, office de tourisme…) ?",
+    "primary_audience": "Quel est le public principal que l'application doit servir ?",
+    "value_proposition": "En une phrase, qu'est-ce qui vous distingue pour vos clients ou usagers ?",
+    "differentiators": "Quels sont vos points forts par rapport aux structures comparables ?"
+  },
+  "max_questions_for_user": 5,
+  "_doc_competitors": "Champs autorisés dans competitors_and_market : le nom doit commencer par un de ces préfixes (concurrents directs, indirects, inspirations, marché).",
+  "competitor_field_prefixes": ["direct_competitor", "indirect_competitor", "inspiration", "market"]
 }

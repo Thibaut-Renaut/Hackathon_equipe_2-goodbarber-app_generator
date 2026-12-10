@@ -25,6 +25,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.agents.base import load_prompt, run_agent, untrusted
 from app.agents.brand import BrandAgent, BrandInputs
+from app.agents.business_dna import BusinessDnaAgent, DnaInputs
+from app.agents.content_architect import ContentArchitectAgent, ContentInputs
+from app.agents.mobile_strategy import MobileStrategyAgent, StrategyInputs
 from app.contracts.schema_registry import schema_version, validate
 from app.core.config import get_settings
 from app.core.costs import CostTracker
@@ -43,7 +46,7 @@ from app.services.assets import AssetInventoryService, AssetPage
 from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
 from app.services.capability_registry import CapabilityRegistry
-from app.services.chunker import chunk_markdown, interleave
+from app.services.chunker import chunk_markdown, first_chunk, interleave
 from app.services.consolidation import Consolidator
 from app.services.crawl import CrawlOutcome, crawl_pages, read_text
 from app.services.crawl_plan import CrawlPlanner, PlannedPage
@@ -55,7 +58,9 @@ from app.services.discovery import (
     check_qualification,
     with_crawl_statuses,
 )
+from app.services.discovery import coverage as discovery_coverage
 from app.services.fact_builder import FactBuilder
+from app.services.gap_filler import GapFiller
 from app.services.intake import check_intake, now_iso
 from app.services.mechanical import extract as mechanical_extract
 from app.services.opendata import OpenDataService, records_document
@@ -999,13 +1004,185 @@ class PipelineNodes:
 
         return await self._node(state, "consolidation", body)
 
+    def _gap_trace_path(self, state: PipelineState) -> Path:
+        return self._run_dir(state["run_id"]) / "gap_filler.json"
+
     async def gap_filler(self, state: PipelineState) -> dict:
+        """P08 : une passe bornée sur les lacunes critiques (services/gap_filler.py) ; trace dans
+        data/runs/<run_id>/gap_filler.json, lue par business_dna (lacunes restantes explicites)."""
+
         async def body() -> NodeOutput:
-            if not (state.get("options") or {}).get("gap_filler", True):
+            limits = self._profile(state)["gap_filler"]
+            if not (state.get("options") or {}).get("gap_filler", True) or not limits.get("enabled", True):
                 return NodeOutput(warnings=["désactivé"], skipped=True)
-            return NodeOutput(warnings=["P04 : aucune recherche complémentaire (P08)"])
+            project_id = state["project_id"]
+            paths = self._paths(project_id)
+            intake = self._load(state, "project_intake")
+            registry = self._load(state, "source_registry")
+            inventory = self._load(state, "asset_inventory")
+            entity = intake.get("entity_name") or registry["entity_resolution"]["primary_name"]
+            documents = self._documents(state)
+            plan_path = self._plan_path(state)
+            plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.exists() else {}
+            cfg = get_settings().config["gap_filler"]
+            ctx = self._ctx(state, "gap_filler")
+            prompt = load_prompt("fact_extractor")
+            builder = FactBuilder(project_id, entity, prompt_version=f"fact_extractor@{prompt.version}")
+            max_chars = self._profile(state)["extraction"]["max_chunk_chars"]
+            errors: list[AppError] = []
+
+            async def extract(document: dict[str, Any], text: str) -> tuple[list[dict[str, Any]], int]:
+                chunk = first_chunk(document["document_id"], text, max_chars)
+                if not chunk:
+                    return [], 0
+                variables = {
+                    "chunk_content": untrusted(document["url"], chunk["text"]),
+                    "chunk_count": 1,
+                    "chunk_index": 1,
+                    "document_title": untrusted(document["url"], document.get("title") or "(sans titre)"),
+                    "document_url": document.get("final_url") or document["url"],
+                    "entity_name": entity,
+                    "heading_path": " > ".join(chunk["heading_path"]) or "(début du document)",
+                    "location_hint": intake.get("location_hint") or "non précisé",
+                }
+                try:
+                    agent = await run_agent("fact_extractor", variables, llm=self.d.llm, ctx=ctx)
+                except AppError as exc:
+                    errors.append(exc)
+                    await self._warn(state, "gap_filler", exc)
+                    return [], 0
+                facts = [
+                    builder.from_llm(item, document=document, chunk=chunk) for item in agent.data["facts"]
+                ]
+                kept = [f for f in facts if f is not None]
+                return kept, len(facts) - len(kept)
+
+            filler = GapFiller(
+                cfg=cfg,
+                limits=limits,
+                max_calls=(self.d.guard.policy("gap_filler") or {}).get("max_calls") or 0,
+                searchers=self.d.searchers,
+                crawler=self.d.crawler,
+                paths=paths,
+                open_data=(
+                    OpenDataService(
+                        self.d.open_data,
+                        {**get_settings().config["open_data"], "known_datasets": []},
+                        max_datasets=1,
+                    )
+                    if self.d.open_data is not None
+                    else None
+                ),
+            )
+            result = await filler.run(
+                project_id=project_id,
+                entity_name=entity,
+                location=intake.get("location_hint"),
+                registry=registry,
+                facts=self._facts(state),
+                assets=inventory["assets"],
+                crawled_urls=[u for d in documents for u in (d["url"], d.get("final_url")) if u],
+                skipped_urls=plan.get("skipped") or [],
+                extract=extract,
+                ctx=ctx,
+            )
+            self.d.facts.add_many(result.facts)
+            for document in result.documents:
+                count = sum(f["evidence"][0]["document_id"] == document["document_id"] for f in result.facts)
+                self.d.documents.upsert(
+                    project_id,
+                    {
+                        **document,
+                        "processing": {
+                            **document["processing"],
+                            "mechanical_extraction": "skipped",
+                            "semantic_extraction": "done",
+                            "chunks_created": 1,
+                            "chunks_processed": 1,
+                            "facts_extracted": count,
+                            "skip_reason": "page ajoutée par le gap filler : extraction sémantique seule",
+                        },
+                    },
+                )
+                await self.d.events.publish(
+                    state["run_id"],
+                    "facts_extracted",
+                    "gap_filler",
+                    f"{count} fait(s) sur {document['url']}",
+                    data={"document_id": document["document_id"], "facts": count},
+                )
+            self._add_extra_documents(state, [d["document_id"] for d in result.documents])
+            for report in result.reports:
+                self._save(state, "crawl_report", report)
+            for source, row in result.open_data_rows:
+                self._save(state, "crawl_report", self._source_report(state, source, [row], "open_data_api"))
+            refs: dict[str, str] = {}
+            if result.new_sources:
+                # Jeux open data trouvés pour une lacune : nouvelle version du registre (sources ajoutées).
+                updated = {**registry, "sources": registry["sources"] + result.new_sources}
+                previous = registry["coverage"]
+                updated["coverage"] = discovery_coverage(
+                    updated,
+                    queries_run=previous["queries_run"],
+                    missing=[t for t in previous.get("source_types_missing", []) if t != "open_data"],
+                    suggested=previous.get("next_suggested_queries", []),
+                )
+                refs["source_registry"] = self._save(state, "source_registry", updated)
+                for source in result.new_sources:
+                    self.d.sources.upsert(project_id, source)
+                    await self.d.events.publish(
+                        state["run_id"],
+                        "source_discovered",
+                        "gap_filler",
+                        f"Source open_data : {source['domain']} (jeu trouvé pour une lacune)",
+                        data={"source_id": source["source_id"], "url": source["url"]},
+                    )
+            action = cfg["unresolved_action"]
+            atomic_write_json(
+                self._gap_trace_path(state),
+                {
+                    **result.trace,
+                    "unresolved_dna_gaps": [g.as_dna_gap(action) for g in result.remaining],
+                    "unresolved_questions": [g.question for g in result.remaining if g.question],
+                },
+            )
+            for exc in result.errors:
+                await self._warn(state, "gap_filler", exc)
+            if not result.initial:
+                return NodeOutput(refs=refs, warnings=["aucune lacune critique"])
+            warnings = [
+                "lacunes critiques : " + ", ".join(g.label for g in result.initial),
+                f"{len(result.facts)} fait(s) ajouté(s) sur {len(result.documents)} page(s)",
+            ]
+            if result.resolved:
+                warnings.append("comblées : " + ", ".join(g.label for g in result.resolved))
+            if result.remaining:
+                warnings.append("restées explicites : " + ", ".join(g.label for g in result.remaining))
+            return NodeOutput(refs=refs, warnings=warnings, errors=result.errors + errors)
 
         return await self._node(state, "gap_filler", body)
+
+    def _gap_trace(self, state: PipelineState) -> dict[str, Any]:
+        path = self._gap_trace_path(state)
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    def _unresolved_gaps(self, state: PipelineState) -> list[dict[str, Any]]:
+        return self._gap_trace(state).get("unresolved_dna_gaps") or []
+
+    async def _log_selection(self, state: PipelineState, node_id: str, selection: cb.Selection) -> None:
+        """Règle et compteurs de la sélection de contexte : fichier du run + événement."""
+        atomic_write_json(
+            self._run_dir(state["run_id"]) / "context" / f"{node_id}.json",
+            {
+                "rule": selection.rule,
+                "counts": selection.counts,
+                "fact_ids": [f["fact_id"] for f in selection.facts],
+                "aliases": {a: f for f, a in selection.aliases.items()},  # alias montré au modèle -> fact_id
+            },
+        )
+        await self.d.events.publish(
+            state["run_id"], "decision_explained", node_id, selection.summary(), data=selection.counts
+        )
 
     # -- 3. compréhension ------------------------------------------------------------------------------------
 
@@ -1014,39 +1191,23 @@ class PipelineNodes:
 
     async def business_dna(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
-            intake = self._load(state, "project_intake")
-            registry = self._load(state, "source_registry")
-            facts = self._facts(state)
-            selected = cb.select_facts(facts)
-            known = converters.Known(facts={f["fact_id"] for f in selected})
-            columns = ("fact_id", "family", "predicate", "value", "source")
-            variables = {
-                "entity_name": intake.get("entity_name") or registry["entity_resolution"]["primary_name"],
-                "fact_count": len(selected),
-                "facts_table": untrusted(
-                    "faits extraits du site officiel", cb.facts_table(selected, columns)
+            agent = BusinessDnaAgent(self.d.llm, policy=self.d.guard.policy("business_dna"))
+            outcome = await agent.run(
+                DnaInputs(
+                    project_id=state["project_id"],
+                    intake=self._load(state, "project_intake"),
+                    registry=self._load(state, "source_registry"),
+                    facts=self._facts(state),
+                    document_count=len(self._documents(state)),
+                    unresolved_gaps=self._unresolved_gaps(state),
+                    unresolved_questions=self._gap_trace(state).get("unresolved_questions") or [],
                 ),
-                "known_contradictions": "(aucune détectée en P04)",
-                "location_hint": intake.get("location_hint") or "non précisé",
-                "organization_type_hint": intake.get("organization_type_hint") or "unknown",
-            }
-            agent = await run_agent(
-                "business_dna",
-                variables,
-                llm=self.d.llm,
-                ctx=self._ctx(state, "business_dna"),
-                semantic_check=lambda d: converters.check_business_dna(d, known),
-            )
-            dna, warnings = converters.to_business_dna(
-                agent.data,
-                project_id=state["project_id"],
+                self._ctx(state, "business_dna"),
                 version=self._next_version(state["project_id"], "business_dna"),
-                known=known,
-                registry=registry,
-                documents=len(self._documents(state)),
             )
-            ref = self._save(state, "business_dna", dna)
-            return NodeOutput("business_dna", ref, dna, warnings=warnings + agent.violations[:10])
+            await self._log_selection(state, "business_dna", outcome.selection)
+            ref = self._save(state, "business_dna", outcome.artifact)
+            return NodeOutput("business_dna", ref, outcome.artifact, warnings=outcome.warnings)
 
         return await self._node(state, "business_dna", body)
 
@@ -1211,121 +1372,51 @@ class PipelineNodes:
 
     async def mobile_strategy(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
-            intake = self._load(state, "project_intake")
-            dna = self._load(state, "business_dna")
-            registry = CapabilityRegistry(self._load(state, "goodbarber_capabilities"))
-            facts = cb.select_facts(self._facts(state))
-            known = converters.Known(
-                facts={f["fact_id"] for f in facts}, audiences={a["audience_id"] for a in dna["audiences"]}
-            )
-            audiences = (
-                "\n".join(
-                    f"{a['audience_id']} | {a['label']} | besoins : {', '.join(a['needs'])} | {a['origin']}"
-                    for a in dna["audiences"]
-                )
-                or "(aucun public identifié)"
-            )
-            summary = {
-                "entity": dna["entity"],
-                "modules": {
-                    name: {
-                        "status": m["status"],
-                        "observed": [(o["field"], o["value"], o["fact_refs"]) for o in m["observed"]],
-                    }
-                    for name, m in dna["modules"].items()
-                },
-                "gaps": dna["gaps"],
-            }
-            variables = {
-                "audiences": untrusted("publics du Business DNA", audiences),
-                "dna_summary": untrusted("Business DNA", summary),
-                "entity_name": dna["entity"]["primary_name"],
-                "location_hint": intake.get("location_hint") or "non précisé",
-                "open_data_sources": "(aucune source open data en P04)",
-                "organization_type": dna["entity"]["organization_type"],
-                "section_types_with_support": registry.support_table(),
-            }
-            agent = await run_agent(
-                "mobile_strategy",
-                variables,
-                llm=self.d.llm,
-                ctx=self._ctx(state, "mobile_strategy"),
-                semantic_check=lambda d: converters.check_mobile_strategy(d, known),
-            )
-            strategy, warnings = converters.to_mobile_strategy(
-                agent.data,
-                project_id=state["project_id"],
+            agent = MobileStrategyAgent(self.d.llm, policy=self.d.guard.policy("mobile_strategy"))
+            outcome = await agent.run(
+                StrategyInputs(
+                    project_id=state["project_id"],
+                    intake=self._load(state, "project_intake"),
+                    dna=self._load(state, "business_dna"),
+                    dna_ref=state["refs"]["business_dna"],
+                    registry=self._load(state, "source_registry"),
+                    capabilities=CapabilityRegistry(self._load(state, "goodbarber_capabilities")),
+                    facts=self._facts(state),
+                ),
+                self._ctx(state, "mobile_strategy"),
                 version=self._next_version(state["project_id"], "mobile_strategy"),
-                dna_ref=state["refs"]["business_dna"],
-                known=known,
             )
-            ref = self._save(state, "mobile_strategy", strategy)
-            return NodeOutput("mobile_strategy", ref, strategy, warnings=warnings + agent.violations[:10])
+            await self._log_selection(state, "mobile_strategy", outcome.selection)
+            ref = self._save(state, "mobile_strategy", outcome.artifact)
+            return NodeOutput("mobile_strategy", ref, outcome.artifact, warnings=outcome.warnings)
 
         return await self._node(state, "mobile_strategy", body)
 
     async def content_architecture(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             paths = self._paths(state["project_id"])
-            intake = self._load(state, "project_intake")
-            dna = self._load(state, "business_dna")
-            strategy = self._load(state, "mobile_strategy")
-            inventory = self._load(state, "asset_inventory")
-            registry = CapabilityRegistry(self._load(state, "goodbarber_capabilities"))
-            facts = cb.select_facts(self._facts(state))
             documents = self._documents(state)
-            known = converters.Known(
-                facts={f["fact_id"] for f in facts},
-                documents={d["document_id"] for d in documents},
-                assets={a["asset_id"] for a in inventory["assets"]},
-            )
-            candidates = list(
-                dict.fromkeys(
-                    t for f in strategy["feature_recommendations"] for t in f["section_type_candidates"]
-                )
-            )
-            targets = [t for t in candidates if registry.content_automatable(t)] + [
-                t for t in candidates if not registry.content_automatable(t)
-            ]
-            tone = [
-                o["value"] for o in dna["modules"].get("brand_personality_and_voice", {}).get("observed", [])
-            ]
-            texts = {d["document_id"]: read_text(paths, d["storage"]["markdown_path"]) for d in documents}
-            variables = {
-                "assets": untrusted("médias du site", cb.assets_table(inventory["assets"])),
-                "document_excerpts": untrusted(
-                    "pages du site officiel", cb.document_excerpts(documents, texts)
+            agent = ContentArchitectAgent(self.d.llm, policy=self.d.guard.policy("content_architecture"))
+            outcome = await agent.run(
+                ContentInputs(
+                    project_id=state["project_id"],
+                    intake=self._load(state, "project_intake"),
+                    dna=self._load(state, "business_dna"),
+                    strategy=self._load(state, "mobile_strategy"),
+                    inventory=self._load(state, "asset_inventory"),
+                    capabilities=CapabilityRegistry(self._load(state, "goodbarber_capabilities")),
+                    facts=self._facts(state),
+                    documents=documents,
+                    texts={
+                        d["document_id"]: read_text(paths, d["storage"]["markdown_path"]) for d in documents
+                    },
                 ),
-                "entity_name": dna["entity"]["primary_name"],
-                "facts_table": untrusted(
-                    "faits extraits",
-                    cb.facts_table(facts, ("fact_id", "family", "predicate", "value", "document")),
-                ),
-                "language": intake.get("language")
-                or next((d["language"] for d in documents if d.get("language")), None)
-                or "fr",
-                "target_sections": ", ".join(targets) or "news",
-                "tone_of_voice": untrusted("ton observé", "; ".join(tone)) if tone else "non déterminé",
-            }
-            agent = await run_agent(
-                "content_architect",
-                variables,
-                llm=self.d.llm,
-                ctx=self._ctx(state, "content_architecture"),
-                semantic_check=lambda d: converters.check_content_items(d, known),
-            )
-            fact_text = json.dumps([f["value"] for f in facts], ensure_ascii=False)
-            package, warnings = converters.to_content_package(
-                agent.data,
-                project_id=state["project_id"],
+                self._ctx(state, "content_architecture"),
                 version=self._next_version(state["project_id"], "content_package"),
-                known=known,
-                fact_text=fact_text,
             )
-            if not package["items"]:
-                raise AppError(ErrorCode.invalid_llm_output, "Aucun contenu exploitable produit", False)
-            ref = self._save(state, "content_package", package)
-            return NodeOutput("content_package", ref, package, warnings=warnings + agent.violations[:10])
+            await self._log_selection(state, "content_architecture", outcome.selection)
+            ref = self._save(state, "content_package", outcome.artifact)
+            return NodeOutput("content_package", ref, outcome.artifact, warnings=outcome.warnings)
 
         return await self._node(state, "content_architecture", body)
 
