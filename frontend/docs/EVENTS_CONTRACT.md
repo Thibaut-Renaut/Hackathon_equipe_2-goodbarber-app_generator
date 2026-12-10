@@ -1,0 +1,101 @@
+# Contrat des événements attendu par le Studio (P10B)
+
+> Destinataires : équipe backend (P04 `runs.py`, EventBus de P02, nœuds P05–P12).
+> Statut : **provisoire** (ADR-043). Rien ici ne modifie `schemas/workflow-event.schema.json` : ce document précise uniquement ce que le schéma laisse libre (format SSE et clés de `data`).
+> Côté Studio : `frontend/src/api/events.ts` (flux), `frontend/src/features/run/` (lecture des clés), `frontend/src/api/endpoints.ts` (chemins).
+
+## 1. Flux SSE
+
+**Route** (P04) : `GET /api/runs/{run_id}/events`, `Content-Type: text/event-stream`.
+
+**Une trame par événement** :
+
+```
+id: 42
+data: {"schema_version":"2.0.0","run_id":"run_demo1","seq":42,"ts":"2026-12-10T09:03:10Z","type":"facts_extracted","node":"semantic_extraction","message":"9 faits extraits de la page d'accueil (1 citation rejetée)","artifact_ref":null,"data":{"document_id":"doc_home","facts":9,"quotes_rejected":1}}
+
+```
+
+- `id:` = `seq` de l'événement (monotone par run, sans trou : c'est ce que garantit l'EventBus).
+- `data:` = le `workflow-event` complet en JSON, sur **une seule ligne**, valide contre le schéma.
+- Pas de champ `event:` (le Studio écoute le type par défaut `message` ; le type métier est dans le JSON).
+- Ordre d'envoi : `seq` croissant.
+
+**Reprise** :
+
+| Cas | Ce que le Studio envoie | Ce que le serveur renvoie |
+|---|---|---|
+| Première connexion | `GET /api/runs/{id}/events` | tout l'historique (seq ≥ 1), puis le direct |
+| Reconnexion du Studio (délai croissant 1 s → 15 s, 10 tentatives) | `GET /api/runs/{id}/events?last_seq=N` | les événements de seq > N, puis le direct |
+| Reconnexion native du navigateur | en-tête `Last-Event-ID: N` | idem ; si les deux sont présents, prendre le plus grand |
+
+Correspondance avec P02 : `EventBus.subscribe(run_id, last_seq=N)` fait exactement cela.
+
+**Fin de flux** : après `run_completed` ou `run_failed`, le serveur ferme la connexion. Le Studio ne se reconnecte pas. Un run déjà terminé rejoue tout son historique, puis le flux se ferme.
+
+Le Studio tolère les doublons (seq déjà reçu = ignoré) et les trames illisibles (comptées, non affichées). Il n'affiche jamais un événement d'un autre `run_id`.
+
+## 2. Clés de `data` lues par le Studio
+
+Toutes les clés sont **facultatives** : une clé absente (ou d'un autre type) s'affiche « non communiqué ». Une valeur `null` signifie « inconnu » ; pour un coût, elle s'affiche « non calculé », jamais 0 (ADR-038).
+Le schéma impose un `data` plat : uniquement des chaînes, nombres, booléens ou `null`. Pas de liste, pas d'objet, pas de document complet, pas de secret.
+
+| Type d'événement | Clé | Type | Exemple | Usage dans le Studio |
+|---|---|---|---|---|
+| `run_started` | `project_id` | string | `"prj_demo"` | (information) |
+| | `mode` | `"live"` \| `"replay"` | `"live"` | (information) |
+| | `limits_profile` | `"demo"` \| `"full"` | `"demo"` | (information) |
+| `node_started` | — | | | début de l'étape `node` (frise) |
+| `node_completed` / `node_failed` | `duration_ms` | integer ≥ 0 | `40000` | durée de l'étape (sinon : `ts` de fin − `ts` de début) |
+| | `llm_calls` | integer ≥ 0 | `12` | appels LLM de l'étape (détail de la frise) |
+| | `cost_usd` | number ≥ 0 \| null | `0.02` / `null` | coût de l'étape |
+| | `error_code` | string (code `agent-result`) | `"timeout"` | (`node_failed` ; information) |
+| `source_discovered` | `source_id` | string `src_…` | `"src_homonym"` | identifiant ; le registre remplace ensuite la source de même id |
+| | `url` | string | `"https://jardins-du-golfe-paris.example/"` | |
+| | `domain` | string | `"jardins-du-golfe-paris.example"` | nom affiché à défaut de `display_name` |
+| | `display_name` | string | `"Site officiel"` | nom affiché |
+| | `source_type` | enum `source_type` du source-registry | `"open_data"` | groupe de la colonne Sources |
+| | `discovery_method` | enum `discovery_method` | `"tavily"` | « trouvée via … » |
+| | `status` | enum `status` du source-registry | `"rejected"` | badge ; `rejected` = liste des rejetées |
+| | `officiality` | enum `officiality` | `"unknown"` | |
+| | `relevance` | number 0–1 | `0.05` | pertinence |
+| | `reason` | string | `"Homonyme situé à Paris, sans lien avec l'entité"` | motif (pertinence ou **rejet**) |
+| `document_stored` | `document_id` | string `doc_…` | `"doc_home"` | compteur « documents collectés » |
+| | `source_id` | string | `"src_site"` | |
+| | `url` | string | `"https://…/chambres"` | |
+| `facts_extracted` | `facts` | integer ≥ 0 | `9` | compteur « faits extraits » |
+| | `quotes_rejected` | integer ≥ 0 | `1` | compteur « citations rejetées » |
+| | `document_id` | string | `"doc_home"` | |
+| `artifact_created` | *(pas de clé : `artifact_ref` obligatoire en pratique)* | | `artifact_ref: "source_registry:v1"` | le Studio ne lit un artefact **qu'après** cet événement, à la version annoncée |
+| `review_required` / `review_resolved` | `review_id` | string, identique sur les deux | `"rev_sync1"` | apparie demande et validation (sinon : même `node`, ordre FIFO) |
+| `review_resolved` | `decision` | string (`approved`, `rejected`, `needs_changes`, `deferred`) | `"approved"` | détail de l'intervention |
+| `cost_update` | `cost_usd` | number ≥ 0 \| null | `0.02` / `null` | coût **cumulé du run** (provisoire) |
+| | `llm_calls` | integer ≥ 0 | `20` | appels LLM cumulés |
+| | `input_tokens` | integer ≥ 0 | `60000` | tokens d'entrée cumulés |
+| | `output_tokens` | integer ≥ 0 | `15000` | tokens de sortie cumulés |
+| `sync_operation` | `operation_id`, `action`, `status` | string | `"op_1"`, `"create"`, `"verified"` | (information ; P10C / P11) |
+| `preview_updated` | `preview_url` | string | `"https://…"` | (P10C) |
+| `warning` | `code` | string | `"coverage_gap"` | (information) |
+| `decision_explained`, `run_completed`, `run_failed` | — | | | le `message` est affiché tel quel |
+
+Champs hors `data` également utilisés : `message` (affiché tel quel, ≤ 500 caractères, rédigé pour un humain : « J'écarte X car… »), `node` (nom d'étape de la frise) et `artifact_ref` (lien « preuve » dans le fil).
+
+## 3. Ce qui s'affiche quand une information manque
+
+| Information absente | Affichage |
+|---|---|
+| clé de `data` absente ou de mauvais type | « non communiqué » |
+| `cost_usd: null` (événement ou run-metrics) | « non calculé » |
+| aucun `cost_update` reçu | coût « non communiqué » |
+| `duration_ms` absent | durée calculée à partir des `ts` ; si le début est inconnu : « non communiqué » |
+| `source_discovered` sans `source_type` | groupe « Type non communiqué » |
+| pas encore de `source_registry` | sources issues des événements, couverture marquée « provisoire » |
+| pas encore de `run_metrics` | temps et coût marqués « provisoire · en direct » |
+
+Quand l'artefact `run_metrics` est annoncé (`artifact_created`), ses valeurs font foi pour les durées et les coûts. L'attente humaine totale est la somme de `steps[].human_wait_ms`, car le schéma n'a pas de total.
+
+## 4. Autres routes lues par le Studio (provisoires, `endpoints.ts`)
+
+- `GET /api/projects/{project_id}/artifacts/{type}/latest`
+- `GET /api/projects/{project_id}/artifacts/{type}/v{n}` : version exacte, nouvelle en P10B (ouverture d'une preuve, lecture du registre et des métriques annoncés)
+- `GET /api/runs/{run_id}/events/history`

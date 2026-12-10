@@ -1,68 +1,21 @@
-import { useArtifact, useRunEventsHistory } from '../api/hooks'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { parseReplaySpeed, useRunEvents } from '../api/events'
+import { useArtifact, useArtifactRef } from '../api/hooks'
+import { CostTimeCard } from '../components/studio/CostTimeCard'
+import { DecisionsFeed } from '../components/studio/DecisionsFeed'
+import { RunControls } from '../components/studio/RunControls'
+import { RunTimeline } from '../components/studio/RunTimeline'
+import { SourcesPanel } from '../components/studio/SourcesPanel'
+import { EmptyState } from '../components/ui/EmptyState'
+import { useRunContext } from '../data/runContext'
+import { applyRunMetrics } from '../features/run/derive'
+import type { RunMetrics, SourceRegistry } from '../types/generated'
 import { OriginBadge } from '../components/OriginBadge'
 import { PageHeader } from '../components/PageHeader'
 import { ResourceView } from '../components/ResourceView'
 import { StudioLayout, type StudioColumn } from '../components/StudioLayout'
 import { Badge } from '../components/ui/Badge'
-
-function SourcesColumn() {
-  const registry = useArtifact('source_registry')
-  return (
-    <ResourceView
-      resource={registry}
-      isEmpty={(data) => data.sources.length === 0}
-      emptyTitle="Aucune source pour l’instant"
-      emptyDescription="Les sources apparaissent ici au fil de la découverte."
-    >
-      {(data) => (
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-ink-muted">
-            {data.coverage.discovered} découvertes · {data.coverage.qualified} qualifiées · {data.coverage.rejected} rejetées
-          </p>
-          <ul className="flex flex-col divide-y divide-line">
-            {data.sources.map((source) => (
-              <li key={source.source_id} className="flex flex-col gap-1 py-2.5">
-                <span className="font-medium text-ink">{source.display_name ?? source.domain}</span>
-                <span className="flex flex-wrap items-center gap-2 text-2xs text-ink-muted">
-                  <Badge tone={source.status === 'rejected' ? 'danger' : 'neutral'}>{source.status}</Badge>
-                  <span className="font-mono">{source.source_type}</span>
-                  <span>via {source.discovery_method}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </ResourceView>
-  )
-}
-
-function DecisionsColumn() {
-  const events = useRunEventsHistory()
-  return (
-    <ResourceView
-      resource={events}
-      isEmpty={(data) => data.length === 0}
-      emptyTitle="Aucun événement"
-      emptyDescription="Le flux des décisions du run s’affichera ici."
-    >
-      {(data) => (
-        <ol className="flex flex-col divide-y divide-line">
-          {data.map((event) => (
-            <li key={`${event.run_id}-${event.seq}`} className="flex flex-col gap-1 py-2.5">
-              <span className="text-ink">{event.message}</span>
-              <span className="flex flex-wrap gap-2 font-mono text-2xs text-ink-faint">
-                <span>#{event.seq}</span>
-                <span>{event.node}</span>
-                <span>{event.type}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </ResourceView>
-  )
-}
 
 function AppColumn() {
   const blueprint = useArtifact('app_blueprint')
@@ -96,32 +49,77 @@ function AppColumn() {
   )
 }
 
-const COLUMNS: StudioColumn[] = [
-  {
-    id: 'sources',
-    title: 'Sources & couverture',
-    description: 'Sources trouvées et rejetées, pages collectées, couverture.',
-    content: <SourcesColumn />,
-  },
-  {
-    id: 'decisions',
-    title: 'Décisions',
-    description: 'Flux des événements du run, avec liens vers les preuves.',
-    content: <DecisionsColumn />,
-  },
-  {
-    id: 'app',
-    title: 'App',
-    description: 'Aperçu du blueprint, puis prévisualisation GoodBarber réelle.',
-    content: <AppColumn />,
-  },
-]
-
 export default function StudioPage() {
+  const { runId } = useRunContext()
+  const [params] = useSearchParams()
+  // ?replay=instant|x4|x1 : vitesse de départ du rejeu en mode Exemples (démo, captures, tests)
+  const live = useRunEvents(runId, { initialSpeed: parseReplaySpeed(params.get('replay')) })
+  // Les artefacts ne sont lus qu'une fois annoncés par un événement artifact_created (version exacte).
+  const registry = useArtifactRef<SourceRegistry>(live.derived.latestArtifacts.source_registry ?? null)
+  const metrics = useArtifactRef<RunMetrics>(live.derived.latestArtifacts.run_metrics ?? null)
+  const run = useMemo(() => applyRunMetrics(live.derived, metrics.data), [live.derived, metrics.data])
+
+  const columns: StudioColumn[] = [
+    {
+      id: 'sources',
+      title: 'Sources & couverture',
+      description: 'Sources trouvées et rejetées, pages collectées, couverture.',
+      content: (
+        <SourcesPanel
+          registry={registry.data}
+          loading={registry.isFetching || live.status === 'connecting'}
+          error={registry.isError ? registry.error : undefined}
+          onRetry={() => void registry.refetch()}
+          liveSources={run.liveSources}
+        />
+      ),
+    },
+    {
+      id: 'decisions',
+      title: 'Décisions',
+      description: 'Flux des événements du run, avec liens vers les preuves.',
+      content: <DecisionsFeed events={live.events} status={live.status} error={live.error} />,
+    },
+    {
+      id: 'app',
+      title: 'App',
+      description: 'Aperçu du blueprint, puis prévisualisation GoodBarber réelle.',
+      content: <AppColumn />,
+    },
+  ]
+
   return (
     <>
       <PageHeader title="Studio" description="Suivre le run : sources, décisions, et l’app qui se construit." />
-      <StudioLayout columns={COLUMNS} />
+      <div className="flex flex-col gap-5 projector:gap-8">
+        {live.missingContext ? (
+          <EmptyState
+            title="Aucun run sélectionné"
+            description={
+              <>
+                En mode API, indiquez-le dans l'adresse (<code className="font-mono whitespace-nowrap">?run=run_…</code>) ou repassez sur
+                « Exemples ».
+              </>
+            }
+          />
+        ) : (
+          <>
+            <RunControls
+              status={live.status}
+              ended={live.ended}
+              eventCount={live.events.length}
+              lastSeq={live.lastSeq}
+              ignored={live.ignored}
+              replay={live.replay}
+            />
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] projector:grid-cols-[minmax(0,1fr)_28rem] projector:gap-8">
+              <RunTimeline run={run} status={live.status} />
+              <CostTimeCard run={run} metrics={metrics.data} />
+            </div>
+          </>
+        )}
+        <StudioLayout columns={columns} />
+      </div>
     </>
   )
 }

@@ -6,7 +6,7 @@ import { setViewportWidth } from './setup'
 describe('StudioLayout', () => {
   it('affiche les 3 colonnes côte à côte à 1920 px', async () => {
     setViewportWidth(1920)
-    renderApp('/studio')
+    renderApp('/studio?replay=instant')
     for (const name of ['Sources & couverture', 'Décisions', 'App']) {
       expect(await screen.findByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
@@ -16,12 +16,12 @@ describe('StudioLayout', () => {
 
   it.each([768, 1023])('passe en onglets à %i px, sans perte de contenu', async (width) => {
     setViewportWidth(width)
-    renderApp('/studio')
+    renderApp('/studio?replay=instant')
     const tablist = await screen.findByRole('tablist', { name: 'Colonnes du Studio' })
     const tabs = screen.getAllByRole('tab')
     expect(tabs.map((tab) => tab.textContent)).toEqual(['Sources & couverture', 'Décisions', 'App'])
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-    expect(await screen.findByText('Site officiel')).toBeInTheDocument()
+    expect((await screen.findAllByText('Site officiel')).length).toBeGreaterThan(0)
 
     fireEvent.click(tabs[1])
     expect(await screen.findByText(/9 faits extraits/)).toBeInTheDocument()

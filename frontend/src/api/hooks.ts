@@ -3,7 +3,8 @@ import { useDataSource, type DataSource } from '../data/DataSourceContext'
 import { useRunContext } from '../data/runContext'
 import type { WorkflowEvent } from '../types/generated'
 import { FIXTURE_ARTIFACTS, FIXTURE_EVENTS, type ArtifactKind, type ArtifactTypes } from './artifacts'
-import { apiGet, shouldRetry } from './client'
+import { parseArtifactRef, FIXTURE_BY_REF_KIND, type ParsedArtifactRef } from './artifactRefs'
+import { ApiError, apiGet, shouldRetry } from './client'
 import { endpoints } from './endpoints'
 
 /**
@@ -48,4 +49,34 @@ export function useRunEventsHistory(): ResourceResult<WorkflowEvent[]> {
     staleTime: source === 'fixtures' ? Infinity : 5_000,
   })
   return Object.assign(query, { source, missingContext })
+}
+
+/**
+ * Version précise d'un artefact, désignée par sa référence (`business_dna:v3`), ou `null` tant qu'elle
+ * n'est pas connue (requête désactivée). En mode Exemples : la fixture du même type, quelle que soit la version.
+ * `T` n'est pas vérifié à l'exécution : l'appelant choisit le type attendu pour la référence.
+ */
+export function useArtifactRef<T = unknown>(ref: string | null | undefined): ResourceResult<T> & { parsed: ParsedArtifactRef | null } {
+  const { source } = useDataSource()
+  const { projectId } = useRunContext()
+  const parsed = parseArtifactRef(ref)
+  const missingContext: 'project' | null = source === 'api' && !projectId ? 'project' : null
+  const query = useQuery({
+    queryKey: ['artifact-ref', source, projectId, parsed?.ref ?? null],
+    queryFn: ({ signal }) => {
+      if (!parsed) return Promise.reject(new ApiError('not_found', `Référence d’artefact invalide : ${ref ?? '(vide)'}`))
+      if (source === 'fixtures') {
+        const fixture = FIXTURE_BY_REF_KIND[parsed.kind]
+        return fixture === undefined
+          ? Promise.reject(new ApiError('not_found', `Aucun exemple pour le type ${parsed.kind}`))
+          : Promise.resolve(fixture as T)
+      }
+      return apiGet<T>(endpoints.artifactVersion(projectId!, parsed.kind, parsed.version), { signal })
+    },
+    enabled: missingContext === null && Boolean(ref),
+    retry: shouldRetry,
+    // une version d'artefact est immuable (ADR-021) : inutile de la relire
+    staleTime: Infinity,
+  })
+  return Object.assign(query, { source, missingContext, parsed })
 }
