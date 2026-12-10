@@ -25,7 +25,7 @@ const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', refer
 /**
  * Page 2 (`/generate`, P10E) : formulaire sur un seul écran, puis scène de génération animée (GenerationScene).
  * P10F : pendant la génération, l'app s'assemble dans le téléphone avec les données réelles du run.
- * P10G : formulaire en une question à la fois (OneStepForm : titre, VanishInput, points, récapitulatif) sur un
+ * P10G : formulaire en une question à la fois (OneStepForm : titre, StepInput, points, récapitulatif) sur un
  * cylindre d'apps GoodBarber ; description obligatoire.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.

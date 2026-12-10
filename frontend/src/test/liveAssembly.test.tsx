@@ -11,17 +11,20 @@ import {
   ASSEMBLY_PACING,
   assemblyData,
   assemblyHeadline,
+  assemblyImageSlots,
   assemblyLogo,
   assemblySections,
   assemblyTheme,
   brandSwatches,
   INITIAL_REVEAL,
+  MAX_ASSEMBLY_IMAGES,
   MAX_SOURCE_CARDS,
   nextRevealStep,
   sourceCards,
   type Reveal,
   type RevealStep,
 } from '../features/create/assembly'
+import { resolveBlueprint } from '../features/blueprint/resolve'
 import { CLIENT_CAPABILITIES } from '../features/create/capabilities'
 import { SCENE_PACING } from '../features/create/scene'
 import { LONG_WAIT } from '../features/create/stage'
@@ -50,7 +53,7 @@ function stubMedia({ reduce = false, fine = true } = {}) {
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING }, wait: { ...LONG_WAIT } }
 function fastPacing() {
   Object.assign(SCENE_PACING, { minBeatMs: 0, liveMinBeatMs: 0 })
-  Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0 })
+  Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0, imagesHoldMs: 0 })
 }
 function restorePacing() {
   Object.assign(SCENE_PACING, PACING_DEFAULTS.scene)
@@ -61,6 +64,7 @@ function restorePacing() {
 const brand = fixtures.brandDesign as BrandDesign
 const blueprint = fixtures.appBlueprint as AppBlueprint
 const inventory = fixtures.assetInventory as AssetInventory
+const contentPkg = fixtures.contentPackage
 
 /* ——— Fonctions pures ——— */
 
@@ -225,7 +229,7 @@ describe('attente longue (faux minuteurs)', () => {
 
 /** Note, à chaque changement du DOM, l'état de la scène (sources, pastilles, phrase, rubriques, relais). */
 function recordScene() {
-  const seen = { chips: new Set<string>(), maxChips: 0, swatches: new Set<string>(), bigHeadlines: new Set<string>(), sectionCounts: [] as number[], fonts: new Set<string>() }
+  const seen = { chips: new Set<string>(), maxChips: 0, swatches: new Set<string>(), bigHeadlines: new Set<string>(), sectionCounts: [] as number[], fonts: new Set<string>(), thumbs: new Set<string>() }
   const note = () => {
     const chips = [...document.querySelectorAll('[data-testid="source-chip"]')]
     seen.maxChips = Math.max(seen.maxChips, chips.length)
@@ -233,6 +237,7 @@ function recordScene() {
     for (const swatch of document.querySelectorAll('[data-testid="swatch"]')) seen.swatches.add(swatch.getAttribute('data-color') ?? '')
     for (const node of document.querySelectorAll('[data-testid="big-headline"]')) seen.bigHeadlines.add(node.textContent ?? '')
     for (const node of document.querySelectorAll('[data-testid="font-name"]')) seen.fonts.add(node.textContent ?? '')
+    for (const node of document.querySelectorAll('[data-testid="image-thumb"]')) seen.thumbs.add(node.getAttribute('data-asset') ?? '')
     const count = document.querySelectorAll('[data-testid="assembly-sections"] li').length
     if (seen.sectionCounts.at(-1) !== count) seen.sectionCounts.push(count)
   }
@@ -262,8 +267,9 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     expect(within(device).getByTestId('device-iphone')).toBeInTheDocument()
 
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
-    // la carte de validation est posée sur le téléphone déjà assemblé (le BlueprintPhone a pris le relais)
-    expect(screen.getByTestId('scene-phone')).toContainElement(card)
+    // la carte de validation est sous le texte de la scène, jamais sur le téléphone (déjà assemblé : le BlueprintPhone a pris le relais)
+    expect(screen.getByTestId('scene-phone')).not.toContainElement(card)
+    expect(card.closest('.gb-scene-review-slot')!.parentElement).toHaveClass('gb-scene-copy')
     expect(screen.getByTestId('scene-phone')).toHaveAttribute('data-handoff', 'done')
     const real = screen.getByTestId('real-phone')
     expect(real).not.toHaveAttribute('aria-hidden')
@@ -285,9 +291,16 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     // rubriques posées une à une, dans l'ordre de la navigation
     expect(recorder.seen.sectionCounts.filter((count) => count > 0)).toEqual([1, 2, 3, 4])
     expect([...screen.getByTestId('assembly-sections').querySelectorAll('li')].map((item) => item.textContent)).toEqual(['Accueil', 'Chambres', 'À découvrir', 'Contact'])
-    // mode Exemples : logo jamais servi → pas d'image, le nom reste en texte, sans emplacement vide
-    expect(screen.queryByTestId('assembly-logo')).not.toBeInTheDocument()
-    expect(screen.getByTestId('assembly-name')).toHaveTextContent(blueprint.app_identity.name)
+    // mode Exemples (P10G) : logo et image d'en-tête de démonstration de la fixture
+    expect(screen.getByTestId('assembly-logo')).toHaveAttribute('src', '/gb-demo/logo.webp')
+    expect([...recorder.seen.thumbs]).toEqual(['asset_hero'])
+    const hero = screen.getByTestId('assembly-image')
+    expect(hero).toHaveAttribute('data-slot', 'hero')
+    expect(hero).toHaveAttribute('src', '/gb-demo/hero.webp')
+    expect(hero).toHaveAttribute('alt', "Vue sur le golfe d'Ajaccio")
+    expect(hero).toHaveClass('gb-asm-hero')
+    // le BlueprintPhone du relais montre la même image au même endroit (en-tête de l'accueil)
+    expect(within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })).toHaveAttribute('src', '/gb-demo/hero.webp')
     // résumé textuel pour les lecteurs d'écran (les éléments animés sont décoratifs)
     expect(screen.getByTestId('assembly-summary')).toHaveTextContent('2 sources found. Colors and font applied')
 
@@ -430,6 +443,70 @@ describe('génération en mode API', () => {
     fireEvent.error(logo)
     expect(screen.queryByTestId('assembly-logo')).not.toBeInTheDocument()
     expect(screen.getByTestId('assembly-name')).toHaveTextContent(blueprint.app_identity.name)
+  })
+
+  it('images : servies par la route d’assets, posées à leur place ; une image en erreur n’apparaît pas, sans erreur', async () => {
+    const stream = await startApiRun(Object.keys(ARTIFACTS))
+    act(() => stream.push(until('review_required')))
+    await screen.findByRole('region', { name: 'Your app is ready for review' })
+    const hero = screen.getByTestId('assembly-image')
+    expect(hero).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_hero')
+    expect(hero).toHaveAttribute('data-slot', 'hero')
+    const real = within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })
+    expect(real).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_hero')
+  })
+})
+
+describe('image en erreur', () => {
+  it('une image qui ne charge pas n’apparaît pas : le cadre reste, le relais a lieu, aucune erreur', async () => {
+    class FailingImage {
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      set src(_value: string) {
+        queueMicrotask(() => this.onerror?.())
+      }
+    }
+    vi.stubGlobal('Image', FailingImage)
+    stubMedia()
+    fastPacing()
+    try {
+      renderApp('/generate?replay=instant')
+      await screen.findByRole('heading', { level: 1 })
+      await fillAndCreate()
+      await screen.findByRole('region', { name: 'Your app is ready for review' })
+      expect(screen.queryByTestId('assembly-image')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('image-thumbs')).not.toBeInTheDocument()
+      expect(screen.getByTestId('scene-phone').querySelector('.gb-asm-skel.gb-asm-hero')).toBeInTheDocument()
+      expect(screen.getByTestId('scene-phone')).toHaveAttribute('data-handoff', 'done')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    } finally {
+      restorePacing()
+    }
+  })
+})
+
+describe('images de l’assemblage (logique)', () => {
+  const app = resolveBlueprint({ blueprint, contentPackage: contentPkg, assetInventory: inventory, sourceRegistry: null })
+
+  it('emplacements : l’en-tête de l’accueil, dédoublonné avec les images des contenus d’accueil ; 6 au plus', () => {
+    expect(assemblyImageSlots(app)).toEqual([{ key: 'hero-asset_hero', slot: 'hero', assetId: 'asset_hero', alt: "Vue sur le golfe d'Ajaccio" }])
+    expect(assemblyImageSlots(null)).toEqual([])
+    expect(MAX_ASSEMBLY_IMAGES).toBe(6)
+  })
+
+  it('vignettes puis images une à une, après les rubriques et avant le relais ; attend la fin du chargement', () => {
+    const image = { key: 'hero-asset_hero', slot: 'hero' as const, assetId: 'asset_hero', alt: null, src: '/x.webp' }
+    const withImages = { ...assemblyData({ sources: [], registry: null, brand, blueprint, inventory, introName: null, syncCount: 0 }), images: [image] }
+    let reveal: Reveal = { ...INITIAL_REVEAL, palette: 'applied', font: 'applied', logo: true, sections: withImages.sections.length, headline: 'docked' }
+    const gates = { stepIndex: 3, phoneReady: true }
+    expect(nextRevealStep(reveal, withImages, { ...gates, imagesSettled: false }, 'phone')).toBeNull()
+    const kinds: string[] = []
+    for (let step = nextRevealStep(reveal, withImages, gates, 'phone'); step; step = nextRevealStep(reveal, withImages, gates, 'phone')) {
+      reveal = applyRevealStep(reveal, step)
+      kinds.push(step.kind)
+    }
+    expect(kinds).toEqual(['images-shown', 'image', 'handoff'])
+    expect(reveal).toMatchObject({ imagesShown: true, imagesPlaced: 1, handoff: true })
   })
 })
 

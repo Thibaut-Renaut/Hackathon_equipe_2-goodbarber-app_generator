@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { useArtifactRef } from '../../api/hooks'
+import type { InventoryAsset } from '../../features/blueprint/resolve'
 import type { AppBlueprint, AssetInventory, BrandDesign, ContentPackage, SourceRegistry } from '../../types/generated'
 import { Skeleton } from '../ui/Skeleton'
 
@@ -15,10 +16,12 @@ export interface DesignedPreviewProps {
   variant?: 'studio' | 'bare'
   /** Affiché pendant le chargement (par défaut : squelette du Studio). */
   fallback?: ReactNode
+  /** Adresse des images (par défaut : route d'assets en mode API, aucune image en mode Exemples). /generate (P10G) : images de démonstration en mode Exemples. */
+  imageSrc?: (asset: InventoryAsset) => string | null
 }
 
 /** Lit les artefacts nécessaires au téléphone (versions exactes), puis le charge à la demande. */
-export function DesignedPreview({ blueprint, blueprintRef, latestArtifacts, variant = 'studio', fallback }: DesignedPreviewProps) {
+export function DesignedPreview({ blueprint, blueprintRef, latestArtifacts, variant = 'studio', fallback, imageSrc }: DesignedPreviewProps) {
   // versions exactes : entrée déclarée du blueprint (contenus, charte), sinon dernière annoncée (assets, sources)
   const content = useArtifactRef<ContentPackage>(blueprint.inputs.content_package_ref)
   const brand = useArtifactRef<BrandDesign>(blueprint.theme.brand_design_ref)
@@ -38,6 +41,7 @@ export function DesignedPreview({ blueprint, blueprintRef, latestArtifacts, vari
         assetInventory={assets.data ?? null}
         brandDesign={brand.data ?? null}
         sourceRegistry={sources.data ?? null}
+        imageSrc={imageSrc}
       />
     </Suspense>
   )

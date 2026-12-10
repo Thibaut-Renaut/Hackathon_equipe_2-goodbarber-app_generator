@@ -6,7 +6,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, recapValue, stepAnnouncement, stepError } from '../features/create/steps'
 import { ONE_STEP } from '../features/create/stage'
-import { answer, DESCRIPTION, field, fillForm, pressEnter, stepTitle } from './generateForm'
+import { answer, DESCRIPTION, field, fillForm, pressEnter, settle, stepTitle } from './generateForm'
 import { renderApp } from './render'
 
 const announcement = () => screen.getByTestId('step-announcement')
@@ -94,27 +94,28 @@ describe('formulaire en une question à la fois', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     renderApp('/generate')
     await field('name')
-    const placeholder = () => screen.getByTestId('vanish-placeholder')
+    const placeholder = () => screen.getByTestId('step-placeholder')
     expect(placeholder()).toHaveTextContent('Corsica Ferries')
     act(() => vi.advanceTimersByTime(ONE_STEP.placeholderMs))
     await waitFor(() => expect(placeholder()).toHaveTextContent('Le Petit Café'))
     expect(placeholder().parentElement).toHaveAttribute('aria-hidden', 'true')
     fireEvent.change(await field('name'), { target: { value: 'H' } })
-    expect(screen.queryByTestId('vanish-placeholder')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('step-placeholder')).not.toBeInTheDocument()
   })
 
-  it('Entrée : le texte se dissout (canvas aria-hidden, seulement pendant la dissolution), puis la question suivante, annoncée', async () => {
+  it('Entrée : le texte s’efface (fondu, ~200 ms, sans canvas), puis la question suivante arrive, annoncée', async () => {
     renderApp('/generate')
     const input = await field('name')
-    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
-    expect(screen.queryByTestId('vanish-canvas')).not.toBeInTheDocument()
     fireEvent.change(input, { target: { value: 'Hôtel' } })
     pressEnter(input)
-    // jsdom n'a pas de contexte 2D : la dissolution s'achève tout de suite, le canvas est retiré
-    expect(getContext).toHaveBeenCalledTimes(1)
-    expect(screen.queryByTestId('vanish-canvas')).not.toBeInTheDocument()
-    expect(screen.getByTestId('vanish-field')).not.toHaveAttribute('data-vanishing')
+    // pendant l'effacement : même question, champ en lecture seule, pas de canvas
+    expect(ONE_STEP.leaveMs).toBe(200)
+    expect(screen.getByTestId('step-field')).toHaveAttribute('data-leaving', 'true')
+    expect(input).toHaveAttribute('readonly')
+    expect(document.querySelector('canvas')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'What’s your app called?' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 1, name: 'Tell us about your business' })).toBeInTheDocument()
+    expect(screen.getByTestId('step-field')).not.toHaveAttribute('data-leaving')
     expect(await field('description')).toHaveFocus()
     expect(announcement()).toHaveTextContent('Step 2 of 4: Tell us about your business')
   })
@@ -136,15 +137,14 @@ describe('formulaire en une question à la fois', () => {
   it.each([
     ['', 'Tell us what your business does.'],
     ['A small hotel', 'Add a little more detail (at least 20 characters).'],
-  ])('description « %s » : refusée, pas de dissolution, on reste sur l’étape', async (value, error) => {
+  ])('description « %s » : refusée, pas d’effacement, on reste sur l’étape', async (value, error) => {
     renderApp('/generate')
     await answer('name', 'Hôtel')
     const input = await field('description')
-    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
     fireEvent.change(input, { target: { value } })
     pressEnter(input)
     expect(message()).toHaveTextContent(error)
-    expect(getContext).not.toHaveBeenCalled()
+    expect(screen.getByTestId('step-field')).not.toHaveAttribute('data-leaving')
     expect(input).toHaveFocus()
     expect(screen.getByRole('heading', { level: 1, name: 'Tell us about your business' })).toBeInTheDocument()
     expect(screen.queryByText(/optional/i)).not.toBeInTheDocument()
@@ -174,6 +174,7 @@ describe('formulaire en une question à la fois', () => {
 
     fireEvent.change(input, { target: { value: 'facebook.example/hotel' } })
     pressEnter(input)
+    await settle()
     expect(added()).toEqual(['facebook.example/hotel'])
     expect(input).toHaveValue('')
     expect(screen.getByRole('heading', { level: 1, name: 'Any other links?' })).toBeInTheDocument()

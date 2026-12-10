@@ -1,17 +1,18 @@
 import { AnimatePresence, LayoutGroup, m, useReducedMotion, type Transition } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { endpoints } from '../../api/endpoints'
 import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
 import { useDataSource } from '../../data/DataSourceContext'
 import { useRunContext } from '../../data/runContext'
-import { findFontAsset } from '../../features/blueprint/resolve'
-import { ASSEMBLY_PACING, assemblyData, MAX_SOURCE_CARDS, nextRevealStep, sourcesSummary, themeSummary, type AssemblyData } from '../../features/create/assembly'
+import { findFontAsset, resolveBlueprint, type InventoryAsset } from '../../features/blueprint/resolve'
+import { ASSEMBLY_PACING, assemblyData, assemblyImageSlots, MAX_SOURCE_CARDS, type AssemblyImage, nextRevealStep, sourcesSummary, themeSummary, type AssemblyData } from '../../features/create/assembly'
 import { CLIENT_STEPS, type ClientProgress } from '../../features/create/clientSteps'
+import { clientAssetSrc } from '../../features/create/demoAssets'
 import { beatStepIndex, SCENE_PACING, sceneCopy, targetBeat } from '../../features/create/scene'
 import { LAYOUT_IDS } from '../../features/create/stage'
 import { useAssemblyReveal } from '../../features/create/useAssemblyReveal'
+import { useImageLoads } from '../../features/create/useImageLoads'
 import { useLongWait } from '../../features/create/useLongWait'
 import { usePacedBeats } from '../../features/create/usePacedBeats'
 import type { LiveSource } from '../../features/run/derive'
@@ -96,6 +97,27 @@ export function GenerationScene(props: GenerationSceneProps) {
   const registry = useArtifactRef<SourceRegistry>(latestArtifacts.source_registry ?? null)
   const content = useArtifactRef<ContentPackage>(latestArtifacts.content_package ?? null)
 
+  // images de l'accueil (P10G) : mêmes emplacements que le BlueprintPhone, résolus comme lui
+  const app = useMemo(
+    () =>
+      blueprint && content.data && inventory.data
+        ? resolveBlueprint({ blueprint, contentPackage: content.data, assetInventory: inventory.data, sourceRegistry: registry.data ?? null })
+        : null,
+    [blueprint, content.data, inventory.data, registry.data],
+  )
+  const srcOf = useCallback((asset: InventoryAsset) => clientAssetSrc(source, projectId, asset.asset_id), [source, projectId])
+  const slots = useMemo(() => {
+    const found = assemblyImageSlots(app)
+    return found.flatMap((slot) => {
+      const src = clientAssetSrc(source, projectId, slot.assetId)
+      return src ? [{ ...slot, src }] : []
+    })
+  }, [app, source, projectId])
+  const loads = useImageLoads(useMemo(() => slots.map((slot) => slot.src), [slots]))
+  const images: AssemblyImage[] = slots.filter((slot) => loads[slot.src] === 'loaded')
+  const imagesKey = images.map((image) => image.key).join('|')
+  const imagesSettled = slots.every((slot) => loads[slot.src] !== 'pending')
+
   const raw = useMemo(
     () =>
       assemblyData({
@@ -106,20 +128,24 @@ export function GenerationScene(props: GenerationSceneProps) {
         inventory: inventory.data ?? null,
         introName,
         syncCount,
+        images,
       }),
-    [sources, registry.data, brand.data, blueprint, inventory.data, introName, syncCount],
+    // images : relues seulement quand la liste des images chargées change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sources, registry.data, brand.data, blueprint, inventory.data, introName, syncCount, imagesKey],
   )
   // logo : seulement s'il peut être affiché (servi par le backend) ; sinon le nom reste seul, sans emplacement vide
-  const logoSrc = raw.logo && source === 'api' && projectId ? endpoints.asset(projectId, raw.logo.asset.asset_id) : null
+  // (mode Exemples : logo de démonstration de la fixture, P10G)
+  const logoSrc = raw.logo ? clientAssetSrc(source, projectId, raw.logo.asset.asset_id) : null
   const data: AssemblyData = useMemo(() => (logoSrc ? raw : { ...raw, logo: null }), [raw, logoSrc])
 
   // relais : le BlueprintPhone a tout ce qu'il lit (mêmes requêtes que DesignedPreview, en cache) et son code
   const chunk = useBlueprintPhoneChunk(Boolean(blueprint))
   const loading = [content, brand, inventory, registry].some((resource) => resource.isLoading)
   const phoneReady = Boolean(blueprint && blueprintRef) && chunk === 'ready' && !loading
-  const gates = { stepIndex, phoneReady }
+  const gates = { stepIndex, phoneReady, imagesSettled }
   const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs)
-  // la carte de validation se pose sur le téléphone assemblé : elle attend la fin de l'assemblage
+  // la carte de validation (à côté du téléphone) attend la fin de l'assemblage
   // (relais fait, ou plus rien à montrer ni à charger : données absentes, code du BlueprintPhone indisponible)
   const assembling =
     !reveal.handoff &&
@@ -195,6 +221,16 @@ export function GenerationScene(props: GenerationSceneProps) {
 
             <ProgressDots index={Math.max(0, shownStep)} failed={failed} transition={spring} />
 
+            {/* carte de validation : sous le texte (à gauche), jamais sur le téléphone que le client valide ;
+                sur petit écran, elle passe sous le téléphone (ordre CSS) */}
+            <div className="gb-scene-review-slot">
+              <AnimatePresence>
+                {beat === 'review' && progress.waitingReview && !assembling && (
+                  <ReviewCard key="review" runId={runId} reviewId={progress.waitingReview.reviewId} demo={demo} onRelease={onRelease} transition={spring} />
+                )}
+              </AnimatePresence>
+            </div>
+
             <AnimatePresence>
               {ready && (
                 <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
@@ -240,13 +276,7 @@ export function GenerationScene(props: GenerationSceneProps) {
               blueprintRef={blueprintRef}
               latestArtifacts={latestArtifacts}
               highlighted={ready}
-              overlay={
-                <AnimatePresence>
-                  {beat === 'review' && progress.waitingReview && !assembling && (
-                    <ReviewCard key="review" runId={runId} reviewId={progress.waitingReview.reviewId} demo={demo} onRelease={onRelease} transition={spring} />
-                  )}
-                </AnimatePresence>
-              }
+              imageSrc={srcOf}
             />
           </div>
 
@@ -302,6 +332,30 @@ export function GenerationScene(props: GenerationSceneProps) {
               )}
             </AnimatePresence>
 
+            {/* images (P10G) : vignettes à côté du téléphone, puis chacune rejoint sa place (élément partagé) */}
+            <AnimatePresence>
+              {reveal.imagesShown && !reveal.handoff && reveal.imagesPlaced < data.images.length && (
+                <m.ul key="images" className="gb-scene-images" data-testid="image-thumbs" exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+                  <AnimatePresence initial={false}>
+                    {data.images.slice(reveal.imagesPlaced).map((image, index) => (
+                      <m.li key={image.key} className="gb-scene-image" exit={reduce ? { opacity: 0, transition: { duration: 0.2 } } : undefined}>
+                        <m.img
+                          layoutId={reduce ? undefined : LAYOUT_IDS.image(image.key)}
+                          src={image.src}
+                          alt=""
+                          data-testid="image-thumb"
+                          data-asset={image.assetId}
+                          initial={{ opacity: 0, scale: reduce ? 1 : 0.85 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ ...spring, delay: reduce ? 0 : index * 0.06 }}
+                        />
+                      </m.li>
+                    ))}
+                  </AnimatePresence>
+                </m.ul>
+              )}
+            </AnimatePresence>
+
             {reveal.headline === 'big' && data.headline && (
               <m.p
                 layoutId={LAYOUT_IDS.headline}
@@ -340,7 +394,7 @@ function ProgressDots({ index, failed, transition }: { index: number; failed: bo
   )
 }
 
-/** Carte de validation (verre dépoli), au-dessus du téléphone assemblé ; elle reçoit le focus à son apparition. */
+/** Carte de validation (verre dépoli), sous le texte de la scène ; elle reçoit le focus à son apparition. */
 function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: string | null; reviewId: string | null; demo: boolean; onRelease: () => void; transition: Transition }) {
   const ref = useRef<HTMLElement>(null)
   const [sending, setSending] = useState(false)

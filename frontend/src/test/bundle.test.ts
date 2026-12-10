@@ -43,14 +43,14 @@ describe('découpage du bundle', () => {
       'components/create/CylinderBackground.tsx',
       'components/create/GenerationScene.tsx',
       'components/create/OneStepForm.tsx',
-      'components/create/VanishInput.tsx',
+      'components/create/StepInput.tsx',
       'pages/Generate.tsx',
     ])
     const importers = (name: string) => all.filter((file) => staticImports(read(file)).some((source) => source.endsWith(`/${name}`)))
     expect(importers('GenerationScene')).toEqual(['pages/Generate.tsx'])
     expect(importers('OneStepForm')).toEqual(['pages/Generate.tsx'])
     expect(importers('CylinderBackground')).toEqual(['components/create/OneStepForm.tsx'])
-    expect(importers('VanishInput')).toEqual(['components/create/OneStepForm.tsx'])
+    expect(importers('StepInput')).toEqual(['components/create/OneStepForm.tsx'])
     expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
     // le cadre iPhone (sans motion) n'est plus utilisé que par le téléphone de la génération
     expect(importers('DeviceIphone')).toEqual(['components/create/AssemblyPhone.tsx'])

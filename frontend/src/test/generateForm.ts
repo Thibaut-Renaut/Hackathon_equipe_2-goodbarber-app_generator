@@ -2,7 +2,8 @@
  * Parcours du formulaire de /generate en une question à la fois (P10G), pour les tests.
  * jsdom ne soumet pas un formulaire sur Entrée : `pressEnter` envoie l'événement submit que le navigateur déclencherait.
  */
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { expect } from 'vitest'
 import { FORM_STEPS, type StepId } from '../features/create/steps'
 
 export const DESCRIPTION = 'A seaside hotel with a pool and a restaurant'
@@ -17,11 +18,17 @@ export function pressEnter(input: HTMLElement) {
   fireEvent.submit(input.closest('form')!)
 }
 
+/** Attend la fin de l'effacement du texte validé (~200 ms) : la suite (pastille, étape suivante) est alors faite. */
+export async function settle() {
+  await waitFor(() => expect(screen.queryByTestId('step-field')?.getAttribute('data-leaving') ?? null).toBeNull())
+}
+
 /** Saisit une valeur à l'étape affichée, puis Entrée. */
 export async function answer(id: StepId, value: string) {
   const input = await field(id)
   fireEvent.change(input, { target: { value } })
   pressEnter(input)
+  await settle()
 }
 
 export interface Answers {

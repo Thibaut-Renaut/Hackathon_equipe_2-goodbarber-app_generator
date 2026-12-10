@@ -34,6 +34,8 @@ export interface BlueprintPhoneProps {
    * bare (parcours client, P10D) : l'écran seul, qui remplit le cadre fourni par la page ; origines masquées, aucune note technique.
    */
   variant?: 'studio' | 'bare'
+  /** Adresse d'une image (P10G, /generate) ; par défaut : route d'assets en mode API, sinon aucune image. */
+  imageSrc?: (asset: InventoryAsset) => string | null
 }
 
 /**
@@ -42,7 +44,7 @@ export interface BlueprintPhoneProps {
  * Au-dessus : interrupteur des origines et « Pourquoi cette rubrique ? » ; en dessous : contrastes et écarts.
  * Chargé à la demande (React.lazy) par AppColumn.
  */
-export default function BlueprintPhone({ blueprint, contentPackage, assetInventory, brandDesign, sourceRegistry, variant = 'studio' }: BlueprintPhoneProps) {
+export default function BlueprintPhone({ blueprint, contentPackage, assetInventory, brandDesign, sourceRegistry, variant = 'studio', imageSrc: imageSrcOverride }: BlueprintPhoneProps) {
   const { source } = useDataSource()
   const { projectId } = useRunContext()
   const [screen, setScreen] = useState<PhoneScreen>({ kind: 'home' })
@@ -60,10 +62,11 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
   const headingFont = useScopedFont(useMemo(() => findFontAsset(theme.fonts.heading.family, assetInventory), [theme.fonts.heading.family, assetInventory]))
   const bodyFont = useScopedFont(useMemo(() => findFontAsset(theme.fonts.body.family, assetInventory), [theme.fonts.body.family, assetInventory]))
 
-  const imageSrc = useCallback(
+  const defaultImageSrc = useCallback(
     (asset: InventoryAsset) => (source === 'api' && projectId ? endpoints.asset(projectId, asset.asset_id) : null),
     [source, projectId],
   )
+  const imageSrc = imageSrcOverride ?? defaultImageSrc
   const display = useMemo<PhoneDisplay>(
     () => ({ showOrigins, imageSrc, navigate: setScreen, locale: app.identity.language || 'fr', audience: variant === 'bare' ? 'client' : 'studio' }),
     [showOrigins, imageSrc, app.identity.language, variant],

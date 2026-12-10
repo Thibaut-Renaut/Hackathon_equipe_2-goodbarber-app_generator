@@ -9,8 +9,8 @@ export const AURORA_PALETTES: Record<AuroraTone, readonly string[]> = {
   hot: ['#fe6c75', '#f5c389', '#fff2e3', '#ff9aa0'],
 }
 
-/** Opacité maximale d'une ambiance (avant voile blanc) : borne utilisée par le test de contraste. P10F : 0,42 → 0,34 (fond plus calme). */
-export const AURORA_MAX_STRENGTH = 0.34
+/** Opacité maximale d'une ambiance (avant voile blanc) : borne utilisée par le test de contraste. P10F : 0,42 → 0,34 ; P10G : 0,34 → 0,46 (+35 %, fond plus présent). */
+export const AURORA_MAX_STRENGTH = 0.46
 
 export const FLUTED_FILTER_ID = 'gb-aurora-fluted'
 

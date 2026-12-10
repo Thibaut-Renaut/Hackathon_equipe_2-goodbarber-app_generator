@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardE
 import { MAX_REFERENCES, type IntakeForm } from '../../features/create/intake'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, RECAP_STEP, RECAP_TITLE, recapValue, stepAnnouncement, stepError, stepValue } from '../../features/create/steps'
 import { CylinderBackground } from './CylinderBackground'
-import { VanishInput } from './VanishInput'
+import { StepInput } from './StepInput'
 
 export interface OneStepFormProps {
   form: IntakeForm
@@ -21,7 +21,7 @@ const display = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, 
 
 /**
  * Formulaire de /generate en une question à la fois (P10G) : grand titre (question de l'étape, sert d'étiquette),
- * champ VanishInput, points d'avancement ; puis récapitulatif et « Create my app ». Fond : cylindre d'apps.
+ * champ StepInput, points d'avancement ; puis récapitulatif et « Create my app ». Fond : cylindre d'apps.
  * Les réponses sont gardées par la page ; revenir sur une étape (Back, points, récapitulatif) les conserve.
  */
 export function OneStepForm({ form, onChange, initialStep, launching, launchError, onSubmit }: OneStepFormProps) {
@@ -203,7 +203,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
         <div className="gb-onestep-stage">
           {current ? (
             <>
-              <VanishInput
+              <StepInput
                 id={`${ids}-field`}
                 labelledBy={titleId}
                 inputRef={inputRef}

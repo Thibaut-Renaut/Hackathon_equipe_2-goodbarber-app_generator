@@ -6,10 +6,12 @@
  * - charte : `brand_design.mobile_theme` (couleurs, polices), puis le thème du blueprint quand il est annoncé ;
  * - logo : `brand_design.logos.primary_logo_ref` → asset de l'`asset_inventory` (texte alternatif de l'inventaire) ;
  * - phrase d'accueil : `app_blueprint.home.headline` et son origine ; rubriques : `app_blueprint.navigation` ;
+ * - images (P10G) : celles que le BlueprintPhone montre sur l'accueil (`home.hero_asset_ref`, puis la première image
+ *   de chaque contenu de la rubrique d'accueil), résolues comme lui (`resolveBlueprint`), réutilisables et chargées ;
  * - opérations GoodBarber : `sync_operation` vérifiées (même compte que la ligne secondaire).
  * Une donnée absente = élément non affiché (jamais de valeur inventée ni d'emplacement vide).
  */
-import { NON_PUBLISHABLE_REUSE, type InventoryAsset } from '../blueprint/resolve'
+import { NON_PUBLISHABLE_REUSE, type InventoryAsset, type ResolvedApp, type ResolvedAsset } from '../blueprint/resolve'
 import { resolveTheme, type BlueprintTheme, type ResolvedTheme } from '../blueprint/theme'
 import { isHexColor } from '../blueprint/contrast'
 import type { LiveSource } from '../run/derive'
@@ -179,6 +181,49 @@ export function assemblySections(blueprint: AppBlueprint | null): AssemblySectio
   return raw.filter((section) => section.label && !seen.has(section.label) && seen.add(section.label))
 }
 
+/* ——— Images (P10G) ——— */
+
+/** Vignettes montrées à côté du téléphone, au plus. */
+export const MAX_ASSEMBLY_IMAGES = 6
+
+export interface AssemblyImageSlot {
+  /** Clé stable (aussi l'identifiant de l'élément partagé vignette → emplacement). */
+  key: string
+  /** `hero` : image d'en-tête de l'accueil ; `content` : première image d'un contenu de l'accueil. */
+  slot: 'hero' | 'content'
+  assetId: string
+  /** Texte alternatif de l'inventaire. */
+  alt: string | null
+}
+
+export interface AssemblyImage extends AssemblyImageSlot {
+  /** Adresse servie (route d'assets en mode API, image de démonstration en mode Exemples). */
+  src: string
+}
+
+/**
+ * Emplacements d'images de l'accueil du BlueprintPhone, dans son ordre d'affichage : l'image d'en-tête, puis la
+ * première image de chaque contenu de la rubrique d'accueil (l'image d'en-tête exclue, comme ContentBlock).
+ * Seulement les assets `available` (présents, téléchargés, réutilisables) ; une même image n'est montrée qu'une fois.
+ */
+export function assemblyImageSlots(app: ResolvedApp | null): AssemblyImageSlot[] {
+  if (!app) return []
+  const slots: AssemblyImageSlot[] = []
+  const seen = new Set<string>()
+  const add = (asset: ResolvedAsset | null | undefined, slot: AssemblyImageSlot['slot']) => {
+    if (!asset || asset.status !== 'available' || seen.has(asset.ref) || slots.length >= MAX_ASSEMBLY_IMAGES) return
+    seen.add(asset.ref)
+    slots.push({ key: `${slot}-${asset.ref}`, slot, assetId: asset.asset.asset_id, alt: asset.alt })
+  }
+  const heroRef = app.home.hero?.ref ?? null
+  add(app.home.hero, 'hero')
+  for (const content of app.home.homeSection?.contents ?? []) {
+    if (content.status !== 'found') continue
+    add(content.images.find((image) => image.ref !== heroRef), 'content')
+  }
+  return slots
+}
+
 /* ——— Ensemble ——— */
 
 export interface AssemblyData {
@@ -192,6 +237,8 @@ export interface AssemblyData {
   appName: string | null
   headline: AssemblyHeadline | null
   sections: AssemblySection[]
+  /** Images chargées, dans l'ordre de l'accueil (une image qui ne charge pas n'en fait pas partie). */
+  images: AssemblyImage[]
   /** Opérations GoodBarber vérifiées. */
   syncCount: number
 }
@@ -204,6 +251,8 @@ export interface AssemblyInput {
   inventory: AssetInventory | null
   introName: string | null
   syncCount: number
+  /** Images chargées (voir assemblyImageSlots) ; absent : aucune. */
+  images?: AssemblyImage[]
 }
 
 export function assemblyData(input: AssemblyInput): AssemblyData {
@@ -217,6 +266,7 @@ export function assemblyData(input: AssemblyInput): AssemblyData {
     appName: input.blueprint?.app_identity.name?.trim() || input.introName,
     headline: assemblyHeadline(input.blueprint),
     sections: assemblySections(input.blueprint),
+    images: input.images ?? [],
     syncCount: input.syncCount,
   }
 }
@@ -238,15 +288,19 @@ export interface Reveal {
   /** hidden → big (en grand, à côté du téléphone) → docked (dans l'accueil du téléphone). */
   headline: 'hidden' | 'big' | 'docked'
   sections: number
+  /** Vignettes des images à côté du téléphone (P10G). */
+  imagesShown: boolean
+  /** Images posées dans le téléphone (les premières de `data.images`). */
+  imagesPlaced: number
   /** Le BlueprintPhone complet remplace l'écran assemblé. */
   handoff: boolean
 }
 
-export const INITIAL_REVEAL: Reveal = { sources: 0, palette: 'hidden', font: 'hidden', logo: false, headline: 'hidden', sections: 0, handoff: false }
+export const INITIAL_REVEAL: Reveal = { sources: 0, palette: 'hidden', font: 'hidden', logo: false, headline: 'hidden', sections: 0, imagesShown: false, imagesPlaced: 0, handoff: false }
 
 export type RevealStep =
   | { channel: 'sources'; kind: 'source' }
-  | { channel: 'phone'; kind: 'palette-shown' | 'palette-applied' | 'font-shown' | 'font-applied' | 'logo' | 'headline-big' | 'section' | 'handoff' }
+  | { channel: 'phone'; kind: 'palette-shown' | 'palette-applied' | 'font-shown' | 'font-applied' | 'logo' | 'headline-big' | 'section' | 'images-shown' | 'image' | 'handoff'; hold?: boolean }
   | { channel: 'dock'; kind: 'headline-docked' }
 
 export interface RevealGates {
@@ -254,6 +308,8 @@ export interface RevealGates {
   stepIndex: number
   /** Le BlueprintPhone a tout ce qu'il lui faut (blueprint, contenus, inventaire, registre lus). */
   phoneReady: boolean
+  /** Toutes les images ont fini de charger (ou d'échouer) : par défaut, vrai. */
+  imagesSettled?: boolean
 }
 
 /** Prochaine étape possible d'un canal (null : rien à montrer pour l'instant). */
@@ -276,7 +332,11 @@ export function nextRevealStep(reveal: Reveal, data: AssemblyData, gates: Reveal
   if (!reveal.logo && data.logo) return { channel, kind: 'logo' }
   if (reveal.headline === 'hidden' && data.headline) return { channel, kind: 'headline-big' }
   if (reveal.sections < data.sections.length) return { channel, kind: 'section' }
-  // relais : rubriques toutes posées, phrase posée (ou absente), BlueprintPhone prêt
+  // images : après les rubriques, une fois leur chargement terminé ; vignettes, puis chacune rejoint sa place
+  if (data.sections.length > 0 && gates.imagesSettled === false) return null
+  if (data.images.length > 0 && !reveal.imagesShown) return { channel, kind: 'images-shown' }
+  if (reveal.imagesShown && reveal.imagesPlaced < data.images.length) return { channel, kind: 'image', hold: reveal.imagesPlaced === 0 }
+  // relais : rubriques et images posées, phrase posée (ou absente), BlueprintPhone prêt
   const headlineDone = !data.headline || reveal.headline === 'docked'
   if (data.sections.length > 0 && reveal.sections >= data.sections.length && headlineDone && gates.phoneReady) return { channel, kind: 'handoff' }
   return null
@@ -302,6 +362,10 @@ export function applyRevealStep(reveal: Reveal, step: RevealStep): Reveal {
       return { ...reveal, headline: 'docked' }
     case 'section':
       return { ...reveal, sections: reveal.sections + 1 }
+    case 'images-shown':
+      return { ...reveal, imagesShown: true }
+    case 'image':
+      return { ...reveal, imagesPlaced: reveal.imagesPlaced + 1 }
     case 'handoff':
       return { ...reveal, handoff: true }
   }
@@ -319,6 +383,8 @@ export const ASSEMBLY_PACING = {
   fontHoldMs: 1100,
   /** Phrase d'accueil en grand avant de rejoindre le téléphone. */
   headlineHoldMs: 2600,
+  /** Vignettes des images visibles avant de rejoindre le téléphone (P10G). */
+  imagesHoldMs: 900,
   /** Écran assemblé complet (phrase posée) visible avant le fondu vers le BlueprintPhone. */
   handoffHoldMs: 900,
 }
@@ -332,6 +398,9 @@ export function stepDelay(step: RevealStep, gapMs: number): number {
       return Math.max(gapMs, ASSEMBLY_PACING.fontHoldMs)
     case 'headline-docked':
       return ASSEMBLY_PACING.headlineHoldMs
+    case 'image':
+      // la première image attend que les vignettes aient été vues ; les suivantes suivent le rythme du canal
+      return step.hold ? Math.max(gapMs, ASSEMBLY_PACING.imagesHoldMs) : gapMs
     case 'handoff':
       return Math.max(gapMs, ASSEMBLY_PACING.handoffHoldMs)
     default:

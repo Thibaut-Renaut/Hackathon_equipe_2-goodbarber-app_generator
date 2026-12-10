@@ -6,8 +6,8 @@ export const ONE_STEP = {
   cylinderTurnS: 40,
   /** Un exemple du champ toutes les ~3 s. */
   placeholderMs: 3000,
-  /** Durée de la dissolution du texte validé (ms). */
-  vanishMs: 650,
+  /** Effacement du texte validé : fondu et léger glissement vers le haut (ms). */
+  leaveMs: 200,
 }
 
 /** Attente au-delà de laquelle un message calme rassure (ms). */
@@ -17,4 +17,6 @@ export const LONG_WAIT = { afterMs: 60_000 }
 export const LAYOUT_IDS = {
   swatch: (role: string) => `gb-swatch-${role}`,
   headline: 'gb-headline',
+  /** Vignette d'image → son emplacement dans le téléphone (P10G). */
+  image: (key: string) => `gb-image-${key}`,
 }

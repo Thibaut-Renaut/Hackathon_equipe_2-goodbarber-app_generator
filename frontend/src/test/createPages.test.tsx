@@ -13,7 +13,7 @@ import { renderApp } from './render'
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
 function fastPacing() {
   Object.assign(SCENE_PACING, { minBeatMs: 0, liveMinBeatMs: 0 })
-  Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0 })
+  Object.assign(ASSEMBLY_PACING, { liveGapMs: 0, demoGapMs: 0, paletteHoldMs: 0, fontHoldMs: 0, headlineHoldMs: 0, handoffHoldMs: 0, imagesHoldMs: 0 })
 }
 function restorePacing() {
   Object.assign(SCENE_PACING, PACING_DEFAULTS.scene)
