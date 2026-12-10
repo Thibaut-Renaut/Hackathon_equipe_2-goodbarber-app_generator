@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "data": {
+    "web": [
+      {"title": "Hôtel Les Jardins du Golfe", "description": "Site officiel", "url": "https://www.hotel-fictif-golfe.fr/"},
+      {"title": "Porticcio hôtels", "description": "Liste", "url": "https://guide-fictif.example/porticcio"}
+    ],
+    "images": [],
+    "news": []
+  },
+  "creditsUsed": 2,
+  "id": "fixture"
+}

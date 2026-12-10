@@ -1,0 +1,12 @@
+{
+  "query": "Hôtel Les Jardins du Golfe Porticcio",
+  "answer": null,
+  "images": [],
+  "results": [
+    {"title": "Hôtel Les Jardins du Golfe", "url": "https://hotel-fictif-golfe.fr", "content": "Hôtel familial à Porticcio, à 50 m de la plage.", "score": 0.91, "published_date": null, "favicon": null},
+    {"title": "Avis Jardins du Golfe", "url": "https://avis-fictifs.example/jardins-du-golfe", "content": "Note 4,5/5 sur 120 avis.", "score": 0.72, "published_date": "2026-07-14"}
+  ],
+  "response_time": 1.02,
+  "usage": {"credits": 1},
+  "request_id": "req_fixture_2"
+}

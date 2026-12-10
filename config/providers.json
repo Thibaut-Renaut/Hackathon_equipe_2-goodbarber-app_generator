@@ -1,0 +1,136 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Réglages des clients externes (P03). Formats d'API vérifiés sur la documentation officielle le 2026-12-10 : Exa /search (findSimilar déprécié), Tavily /search (Bearer), Firecrawl v2 (scrape, map -> links objets, search -> data.web[]). Les clés sont dans .env, jamais ici.",
+  "http": {
+    "max_retries": 2,
+    "backoff_base_seconds": 0.5,
+    "backoff_max_seconds": 8,
+    "default_timeout_seconds": 30,
+    "user_agent": "GoodBarberAIBuilder/0.1 (hackathon; public data collection)"
+  },
+  "exa": {
+    "base_url": "https://api.exa.ai",
+    "search_type": "auto",
+    "highlights_max_characters": 600,
+    "categories": [
+      "company",
+      "publication",
+      "news",
+      "personal site",
+      "financial report",
+      "people"
+    ],
+    "timeout_seconds": 30
+  },
+  "tavily": {
+    "base_url": "https://api.tavily.com",
+    "search_depth": "basic",
+    "max_results_cap": 20,
+    "timeout_seconds": 30
+  },
+  "firecrawl": {
+    "base_url": "https://api.firecrawl.dev/v2",
+    "scrape_formats": [
+      "markdown",
+      "html",
+      "links"
+    ],
+    "only_main_content": false,
+    "scrape_timeout_ms": 45000,
+    "map_limit_cap": 500,
+    "timeout_seconds": 60
+  },
+  "open_data": {
+    "timeout_seconds": 20
+  },
+  "browser": {
+    "engine": "chromium",
+    "navigation_timeout_ms": 30000,
+    "settle_ms": 800,
+    "viewports": {
+      "mobile": {
+        "width": 390,
+        "height": 844,
+        "device_scale_factor": 2,
+        "is_mobile": true
+      },
+      "desktop": {
+        "width": 1440,
+        "height": 900,
+        "device_scale_factor": 1,
+        "is_mobile": false
+      }
+    },
+    "max_elements_per_selector": 25,
+    "style_selectors": [
+      "body",
+      "header",
+      "nav",
+      "nav a",
+      "h1",
+      "h2",
+      "h3",
+      "h1 *",
+      "h2 *",
+      "p",
+      "a",
+      "button",
+      ".btn",
+      "[class*='button']",
+      "a[href*='reserv']",
+      "a[href*='book']",
+      "footer",
+      "[class*='card']",
+      "input",
+      "strong",
+      "mark",
+      "[class*='hero']",
+      "[class*='banner']:not([class*='cookie'])"
+    ],
+    "style_properties": [
+      "color",
+      "background-color",
+      "background-image",
+      "font-family",
+      "font-size",
+      "font-weight",
+      "line-height",
+      "letter-spacing",
+      "text-transform",
+      "border-color",
+      "border-width",
+      "border-radius",
+      "box-shadow",
+      "padding-top",
+      "padding-right",
+      "padding-bottom",
+      "padding-left"
+    ],
+    "consent_banner_selectors": [
+      "#CybotCookiebotDialog",
+      "#CybotCookiebotDialogBodyUnderlay",
+      "#onetrust-consent-sdk",
+      "#onetrust-banner-sdk",
+      "#didomi-host",
+      "#axeptio_overlay",
+      "#tarteaucitronRoot",
+      ".qc-cmp2-container",
+      "#cookie-law-info-bar",
+      ".cmplz-cookiebanner",
+      "#iubenda-cs-banner",
+      ".cky-consent-container",
+      ".cky-overlay",
+      "#usercentrics-root",
+      "#cookiescript_injected",
+      "#cookie-notice",
+      ".cc-window",
+      ".cookie-banner",
+      "#cookie-banner",
+      "[aria-label='cookieconsent']",
+      "[id*='cookie-consent' i]",
+      "[class*='cookie-consent' i]"
+    ],
+    "_doc_consent": "Bandeaux de consentement masqués en CSS (display:none) avant mesure et capture : aucun clic, aucun consentement donné. Les sélecteurs effectivement masqués sont listés dans RenderResult.hidden_overlays.",
+    "consent_keywords_pattern": "cookie|consent|rgpd|gdpr|traceurs|confidentialit|privacy|datenschutz"
+  }
+}

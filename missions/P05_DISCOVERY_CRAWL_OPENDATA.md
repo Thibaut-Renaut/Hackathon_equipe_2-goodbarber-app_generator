@@ -18,7 +18,7 @@ backend/tests/discovery/…, tests/crawl/…, tests/opendata/…
 
 ## Comportement attendu
 1. **Requêtes multi-fournisseurs** (quotas `discovery.max_queries_per_provider`) :
-   - **Exa** : recherche sémantique sur la description (« site officiel de … à … »), recherche entreprise/personne si disponible, `find_similar` sur le site officiel (annuaires sectoriels, partenaires, concurrents), presse ;
+   - **Exa** : recherche sémantique sur la description (« site officiel de … à … »), catégories `company`/`people`/`news`, `search_related` à partir du site officiel (annuaires sectoriels, partenaires, concurrents), presse ;
    - **Tavily** : nom exact ; nom + localisation ; nom + « instagram OR facebook » ; nom + avis/annuaires ; nom + actualités ;
    - fusion par `SearchFusion` ; les URL utilisateur entrent avec `discovery_method=user_input` ; chaque source garde fournisseur(s) et requête(s) ;
    - le rapport affiche la contribution unique de chaque fournisseur (pour arbitrer les quotas avec des chiffres).

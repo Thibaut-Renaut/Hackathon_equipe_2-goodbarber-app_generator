@@ -12,7 +12,7 @@
           "tavily": 4,
           "firecrawl_search": 2
         },
-        "exa_find_similar": true
+        "exa_related_search": true
       },
       "crawling": {
         "max_pages_official_site": 15,
@@ -57,7 +57,7 @@
           "tavily": 8,
           "firecrawl_search": 4
         },
-        "exa_find_similar": true
+        "exa_related_search": true
       },
       "crawling": {
         "max_pages_official_site": 60,

@@ -86,6 +86,14 @@ uv run --no-project --python 3.12 --with "jsonschema[format-nongpl]" python tool
 
 Résultat attendu : tests verts, `All checks passed!`, build OK, `164 vérifications réussies, 0 échec(s).`
 
+**Test réel des fournisseurs de collecte** (utilise les clés du `.env`, consomme quelques crédits) :
+
+```powershell
+cd backend; uv run playwright install chromium; uv run python scripts/smoke_providers.py
+```
+
+Options : `--name "Mon Hôtel" --url https://www.mon-hotel.fr --location "Porticcio Corse" --open-data-query "hôtel Porticcio"`. Résultats bruts et captures dans `data/smoke/<date>/`.
+
 ## 5. Travailler sur le projet
 
 ### Avec Claude Code
@@ -136,7 +144,7 @@ Résultat attendu : tests verts, `All checks passed!`, build OK, `164 vérificat
 | P00 | Initialisation backend + frontend + contrats | ✅ fait |
 | P01 | Spike GoodBarber (capacités réelles) | à faire — prioritaire, en parallèle |
 | P02 | Stockage & artefacts | à faire |
-| P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data, LLM | à faire — **focus collecte** |
+| P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data (P03a) ; client LLM (P03b) | P03a ✅ fait (branche `p03-providers`) · P03b à faire |
 | P04 | Tranche verticale URL → app GoodBarber | à faire |
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
 | P06 | Extraction des faits & provenance | à faire — **focus collecte** |

@@ -1,5 +1,7 @@
 # P03 — Fournisseurs externes et sécurité réseau
 
+> **État (2026-12-10)** — P03a fait sur la branche `p03-providers` : UrlSafety, PolicyGuard, client HTTP (retries/erreurs), Exa, Tavily, Firecrawl v2, SearchFusion, Data Fair, Playwright (styles calculés, polices, captures, masquage des bandeaux cookies), `scripts/smoke_providers.py` (10/10 étapes OK en réel). Reste : **P03b** = `LLMClient` (OpenAI, ADR-036) + `agents/base.py::run_agent` ; Crawl4AI (secours, optionnel) ; brancher le vrai `CostTracker` de P02 (interface `CostRecorder` déjà en place).
+
 ## Mission
 Clients isolés pour chaque service externe, derrière des interfaces internes. Les agents et services n'appellent **jamais** un SDK directement.
 
@@ -11,7 +13,7 @@ Clients isolés pour chaque service externe, derrière des interfaces internes. 
 backend/app/core/security.py        # UrlSafety
 backend/app/core/policy.py          # PolicyGuard (applique config/tool_policies.json)
 backend/app/providers/base.py       # Protocols + ProviderCallContext(run_id, node_id)
-backend/app/providers/exa.py        # SearchProvider + find_similar + recherche entreprise/personne
+backend/app/providers/exa.py        # SearchProvider (+ catégorie company/people/news/publication) + search_related
 backend/app/providers/tavily.py     # SearchProvider
 backend/app/providers/firecrawl.py  # Crawler (map, scrape) + SearchProvider (secours)
 backend/app/providers/crawl4ai.py   # Crawler de secours local (activé par config crawling.crawl4ai_fallback)
@@ -37,8 +39,8 @@ class SearchProvider(Protocol):
     async def search(self, query: str, *, max_results: int, ctx) -> list[SearchHit]: ...   # SearchHit(url, title, snippet, score, provider, query, published_at)
 
 class ExaProvider(SearchProvider):
-    async def find_similar(self, url: str, *, max_results: int, ctx) -> list[SearchHit]: ...   # pages proches du site officiel
-    # + options de recherche par catégorie (entreprise, personne, presse) si l'API les expose : vérifier dans la doc Exa avant de les coder
+    async def search_related(self, official_url: str, description: str, *, max_results: int, ctx) -> list[SearchHit]: ...   # pages proches du site officiel (/search + excludeDomains ; /findSimilar déprécié par Exa)
+    # catégories vérifiées (doc Exa, 2026-12-10) : company, publication, news, personal site, financial report, people
 
 class SearchFusion:
     def merge(self, hits: list[SearchHit]) -> list[MergedHit]: ...   # MergedHit(url_normalisée, alternate_urls, providers[], queries[], best_title, best_snippet)

@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "data": {
+    "markdown": "# Hôtel Les Jardins du Golfe\n\nHôtel 3 étoiles face au golfe. Tél. 04 95 00 00 00",
+    "html": "<h1>Hôtel Les Jardins du Golfe</h1><p>Hôtel 3 étoiles face au golfe.</p>",
+    "links": ["https://www.hotel-fictif-golfe.fr/chambres", "tel:+33495000000"],
+    "metadata": {"title": "Hôtel Les Jardins du Golfe", "description": "Hôtel 3 étoiles", "language": "fr", "sourceURL": "https://hotel-fictif-golfe.fr", "url": "https://www.hotel-fictif-golfe.fr/", "statusCode": 200, "error": null, "contentType": "text/html"}
+  }
+}

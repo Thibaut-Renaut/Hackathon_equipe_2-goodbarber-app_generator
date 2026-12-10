@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "links": [
+    {"url": "https://www.hotel-fictif-golfe.fr/", "title": "Accueil", "description": "Hôtel 3 étoiles à Porticcio"},
+    {"url": "https://www.hotel-fictif-golfe.fr/chambres", "title": "Nos chambres"},
+    {"url": "https://www.hotel-fictif-golfe.fr/contact"}
+  ]
+}

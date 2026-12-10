@@ -1,0 +1,9 @@
+{
+  "requestId": "req_fixture_1",
+  "results": [
+    {"id": "https://www.hotel-fictif-golfe.fr/", "title": "Hôtel Les Jardins du Golfe (FICTIF) — Porticcio", "url": "https://www.hotel-fictif-golfe.fr/?utm_source=exa", "publishedDate": null, "author": null, "favicon": "https://www.hotel-fictif-golfe.fr/favicon.ico", "highlights": ["Hôtel 3 étoiles face au golfe d'Ajaccio.", "Piscine chauffée et restaurant."]},
+    {"id": "https://annuaire-fictif.example/hotel-jardins", "title": "Les Jardins du Golfe - Annuaire", "url": "https://annuaire-fictif.example/hotel-jardins", "publishedDate": "2026-05-02T00:00:00.000Z", "author": null, "highlights": []}
+  ],
+  "searchTime": 812,
+  "costDollars": {"total": 0.007}
+}

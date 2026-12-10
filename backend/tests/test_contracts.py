@@ -4,7 +4,7 @@ chaque cas invalide est rejeté par le registre de schémas."""
 from __future__ import annotations
 
 import pytest
-from conftest import EXAMPLES, SCHEMAS, apply_patch, example_path, load_json
+from kit_helpers import EXAMPLES, SCHEMAS, apply_patch, example_path, load_json
 
 from app.contracts.generated.index import ROOT_MODELS
 from app.contracts.generated.llm.index import ROOT_MODELS as LLM_ROOT_MODELS

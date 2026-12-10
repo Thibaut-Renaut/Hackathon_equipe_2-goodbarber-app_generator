@@ -35,7 +35,7 @@ Chaque `extraction-batch` déclare les familles **vérifiées** et celles **avec
 ## 5. Découverte et collecte
 
 1. Sources utilisateur (`user_input`) + recherche multi-fournisseurs + recherche open data :
-   - **Exa** : recherche sémantique sur la description de l'entité, recherche d'entreprise/personne, `find similar` à partir du site officiel (concurrents, partenaires, annuaires du secteur), articles de presse ;
+   - **Exa** : recherche sémantique sur la description de l'entité, catégories `company`, `people`, `news`, `publication`, recherche « pages proches » construite à partir du site officiel (`/findSimilar` est déprécié par Exa : on utilise `/search` avec une requête descriptive et `excludeDomains`) (concurrents, partenaires, annuaires du secteur), articles de presse ;
    - **Tavily** : requêtes web classiques (nom exact, nom + ville, nom + réseaux sociaux, nom + avis/annuaires, nom + actualités récentes) ;
    - **Firecrawl Search** : secours si l'un des deux échoue ;
    - résultats fusionnés par URL normalisée ; chaque hit garde `discovery_method` et `discovery_query` ; le rapport mesure la contribution unique de chaque fournisseur.
