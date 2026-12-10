@@ -1,5 +1,5 @@
 /**
- * Captures des aperçus GoodBarber montrées par le téléphone du formulaire (P10F), dans l'ordre fixe de
+ * Captures des aperçus GoodBarber montrées par le cylindre du formulaire (P10F-P10G), dans l'ordre fixe de
  * templates.ts. Liste recopiée ici (identifiants seulement) pour ne pas partager templates.ts avec la page / :
  * son découpage en chunks reste inchangé. Un test vérifie que les deux listes concordent.
  */

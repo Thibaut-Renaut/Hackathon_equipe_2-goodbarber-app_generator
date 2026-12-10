@@ -151,14 +151,3 @@ export function introName(name: string, website: string | null): string | null {
     return null
   }
 }
-
-/** Domaine d'une adresse saisie (sans « www. »), pour le header du téléphone du formulaire (P10F) ; null si illisible. */
-export function siteDomain(website: string | null): string | null {
-  if (!website) return null
-  try {
-    const host = new URL(website).hostname.replace(/^www\./, '')
-    return host.includes('.') ? host : null
-  } catch {
-    return null
-  }
-}

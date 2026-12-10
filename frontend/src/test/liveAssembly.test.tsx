@@ -23,13 +23,14 @@ import {
   type RevealStep,
 } from '../features/create/assembly'
 import { CLIENT_CAPABILITIES } from '../features/create/capabilities'
-import { SCENE_PACING, siteDomain } from '../features/create/scene'
-import { FORM_PHONE, LONG_WAIT } from '../features/create/stage'
+import { SCENE_PACING } from '../features/create/scene'
+import { LONG_WAIT } from '../features/create/stage'
 import { useLongWait } from '../features/create/useLongWait'
 import { deriveRunState, type LiveSource } from '../features/run/derive'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { AppBlueprint, AssetInventory, BrandDesign, WorkflowEvent } from '../types/generated'
+import { fillAndCreate, fillForm } from './generateForm'
 import { renderApp } from './render'
 
 /** Media queries : mouvement normal, souris (inclinaison possible). */
@@ -126,11 +127,6 @@ describe('assemblage : données (fonctions pures)', () => {
     expect(assemblySections(blueprint).map((section) => section.label)).toEqual(['Accueil', 'Chambres', 'À découvrir', 'Contact'])
   })
 
-  it('site saisi : domaine sans www, rien si l’adresse est illisible', () => {
-    expect(siteDomain('https://www.corsica-ferries.fr/')).toBe('corsica-ferries.fr')
-    expect(siteDomain(null)).toBeNull()
-    expect(siteDomain('https://localhost/')).toBeNull()
-  })
 })
 
 describe('assemblage : ordre de révélation', () => {
@@ -225,95 +221,6 @@ describe('attente longue (faux minuteurs)', () => {
   })
 })
 
-/* ——— Formulaire ——— */
-
-describe('téléphone du formulaire', () => {
-  beforeEach(() => {
-    stubMedia()
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  const shot = () => screen.getByTestId('carousel-shot')
-  const formPhone = () => screen.getByTestId('form-phone')
-
-  it('au repos, le carrousel fait défiler les captures GoodBarber (une toutes les ~3 s) ; inclinaison à la souris', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1, name: 'Tell us who you are' })
-    expect(formPhone()).toHaveAttribute('data-mode', 'carousel')
-    expect(formPhone()).toHaveAttribute('data-tilt', 'on')
-    expect(shot()).toHaveAttribute('data-index', '0')
-    act(() => vi.advanceTimersByTime(FORM_PHONE.intervalMs))
-    await waitFor(() => expect(shot()).toHaveAttribute('data-index', '1'))
-    act(() => vi.advanceTimersByTime(FORM_PHONE.intervalMs))
-    await waitFor(() => expect(shot()).toHaveAttribute('data-index', '2'))
-    expect(shot().getAttribute('src')).toMatch(/^\/gb-create\/previews\/\d+\.webp$/)
-    // décoratif pour les lecteurs d'écran : un résumé textuel suffit
-    expect(shot()).toHaveAttribute('alt', '')
-    expect(screen.getByTestId('form-phone-summary')).toHaveTextContent('Examples of apps made with GoodBarber')
-    expect(FORM_PHONE.maxTiltDeg).toBeLessThanOrEqual(8)
-  })
-
-  it('un nom arrête le carrousel et s’affiche dans le header à chaque frappe, sans recréer les lettres déjà là ; vider relance', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    const name = screen.getByLabelText('Name')
-
-    fireEvent.change(name, { target: { value: 'H' } })
-    expect(formPhone()).toHaveAttribute('data-mode', 'name')
-    const title = await screen.findByTestId('phone-app-name')
-    expect(title).toHaveTextContent('H')
-    const firstLetter = title.firstElementChild
-    for (const value of ['Hô', 'Hôt', 'Hôte', 'Hôtel']) {
-      fireEvent.change(name, { target: { value } })
-      expect(screen.getByTestId('phone-app-name')).toHaveTextContent(value)
-    }
-    // pas de clignotement : la première lettre est le même nœud depuis la première frappe
-    expect(screen.getByTestId('phone-app-name').firstElementChild).toBe(firstLetter)
-    // collage d'un texte long, puis effacement d'une partie : le header suit, sans reste
-    fireEvent.change(name, { target: { value: 'Hôtel Les Jardins du Golfe' } })
-    expect(screen.getByTestId('phone-app-name')).toHaveTextContent('Hôtel Les Jardins du Golfe')
-    fireEvent.change(name, { target: { value: 'Hôtel Les' } })
-    expect(screen.getByTestId('phone-app-name').textContent).toBe('Hôtel Les')
-    // le carrousel est arrêté : pas de capture, aucun changement
-    act(() => vi.advanceTimersByTime(FORM_PHONE.intervalMs * 3))
-    expect(screen.queryByTestId('carousel-shot')).not.toBeInTheDocument()
-    expect(screen.getByTestId('form-phone-summary')).toHaveTextContent('Your app: Hôtel Les')
-
-    // vider le champ relance le carrousel
-    fireEvent.change(name, { target: { value: '   ' } })
-    expect(formPhone()).toHaveAttribute('data-mode', 'carousel')
-    await waitFor(() => expect(screen.getByTestId('carousel-shot')).toBeInTheDocument())
-    const before = screen.getByTestId('carousel-shot').getAttribute('data-index')
-    act(() => vi.advanceTimersByTime(FORM_PHONE.intervalMs))
-    await waitFor(() => expect(screen.getByTestId('carousel-shot').getAttribute('data-index')).not.toBe(before))
-  })
-
-  it('site renseigné : domaine affiché en petit sous le nom, sans requête réseau ; rien si l’adresse est invalide', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Corsica Ferries' } })
-    expect(screen.queryByTestId('phone-app-domain')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'www.corsica-ferries.fr' } })
-    expect(await screen.findByTestId('phone-app-domain')).toHaveTextContent('corsica-ferries.fr')
-    fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'pas une url' } })
-    expect(screen.queryByTestId('phone-app-domain')).not.toBeInTheDocument()
-    // aucune requête : seul le contrôle de santé du backend (stub de test) a pu appeler fetch
-    const calls = vi.mocked(fetch).mock.calls.map(([url]) => String(url))
-    expect(calls.filter((url) => !url.endsWith('/api/health'))).toEqual([])
-  })
-
-  it('sans souris (écran tactile) : pas d’inclinaison', async () => {
-    stubMedia({ fine: false })
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    expect(formPhone()).toHaveAttribute('data-tilt', 'off')
-  })
-})
-
 /* ——— Génération, mode Exemples ——— */
 
 /** Note, à chaque changement du DOM, l'état de la scène (sources, pastilles, phrase, rubriques, relais). */
@@ -346,9 +253,9 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     SCENE_PACING.minBeatMs = 150
     renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel Les Jardins du Golfe' } })
+    const create = await fillForm({ name: 'Hôtel Les Jardins du Golfe' })
     const recorder = recordScene()
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    fireEvent.click(create)
 
     // le téléphone est au centre dès le lancement, vide, avec le nom saisi dans le header
     const device = await screen.findByTestId('scene-phone')
@@ -403,8 +310,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     Object.assign(SCENE_PACING, { minBeatMs: 0 })
     renderApp('/generate?replay=x4')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ name: 'Hôtel' })
     // le scénario x4 dure ~40 s de temps simulé ; on vérifie seulement le début de l'assemblage (sources)
     await waitFor(() => expect(screen.getAllByTestId('source-chip').length).toBeGreaterThan(0), { timeout: 4000 })
     expect(screen.queryByText('jardins-du-golfe-paris.example')).not.toBeInTheDocument()
@@ -414,8 +320,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     LONG_WAIT.afterMs = 20
     renderApp('/generate?replay=x1')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ name: 'Hôtel' })
     expect(await screen.findByTestId('long-wait')).toHaveTextContent('This can take a few minutes. Your app keeps building, you can leave this tab open.')
     expect(document.querySelector('input[type="email"]')).toBeNull()
     expect(screen.queryByText(/email/i)).not.toBeInTheDocument()
@@ -464,8 +369,7 @@ async function startApiRun(served: readonly string[]) {
   )
   renderApp('/generate', { source: 'api' })
   await screen.findByRole('heading', { level: 1 })
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+  await fillAndCreate({ name: 'Hôtel' })
   await waitFor(() => expect(FakeEventSource.instances.length).toBeGreaterThan(0))
   return FakeEventSource.instances.at(-1)!
 }
@@ -529,7 +433,7 @@ describe('génération en mode API', () => {
   })
 })
 
-describe('captures du carrousel', () => {
+describe('captures du cylindre', () => {
   it('même liste et même ordre que les modèles de la page /', async () => {
     const { SHOWCASE_IDS } = await import('../features/create/showcase')
     const { APP_TEMPLATES } = await import('../features/create/templates')

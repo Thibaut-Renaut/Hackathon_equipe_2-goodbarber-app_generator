@@ -120,14 +120,14 @@ Contenu du corps de `POST /api/projects` :
 | Champ | Valeur envoyée |
 |---|---|
 | `name` | nom saisi, s'il existe |
-| `description` | description saisie (≤ 4000 caractères), si elle existe |
+| `description` | description saisie, **obligatoire** depuis P10G (20 à 4000 caractères, espaces de bord retirés) |
 | `urls` | **convention : `urls[0]` = site web du client s'il l'a fourni**, puis les « Other references » dans l'ordre de saisie ; `https://` ajouté si le schéma manque, doublons retirés, 20 au plus |
 | `references` | non envoyé |
 | `mode` | `live` |
 | `autonomy` | `review_before_sync` |
 | `limits_profile` | `demo` |
 
-Formulaire valide = au moins un nom ou une URL (règle du schéma). Le backend ne doit pas supposer qu'un site web est présent : sans site, `urls` ne contient que des références (ou rien si seul le nom est fourni).
+Formulaire valide = au moins un nom ou une URL (règle du schéma) **et une description** d'au moins 20 caractères (P10G : le sujet du hackathon la compte parmi les entrées du client ; le formulaire demande aussi le nom à sa première étape). Le backend peut donc compter sur une `description` non vide venant de `/generate`, sans la rendre obligatoire dans le schéma. Le backend ne doit pas supposer qu'un site web est présent : sans site, `urls` ne contient que des références (ou rien si seul le nom est fourni).
 
 Erreurs : un 404 au lancement affiche « Automatic generation is not available yet on this server. » ; les autres erreurs, un message générique avec « Try again ».
 

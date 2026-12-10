@@ -6,6 +6,7 @@ import { SCENE_PACING } from '../features/create/scene'
 import { GOODBARBER_CREATE_URL } from '../features/create/templates'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
+import { DESCRIPTION, fillAndCreate, fillForm, stepTitle } from './generateForm'
 import { renderApp } from './render'
 
 /** Rythmes d'affichage à zéro (P10E : file des phrases ; P10F : mode API et assemblage), puis valeurs d'origine. */
@@ -95,125 +96,8 @@ describe('page 1 : clone de la page « Create » (/)', () => {
     const { router } = renderApp('/?order=fixed')
     const link = await screen.findByRole('link', { name: 'Already online? Generate your app automatically' })
     fireEvent.click(link)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tell us who you are' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'What’s your app called?' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/generate')
-  })
-})
-
-describe('page 2 : formulaire sur un seul écran (/generate)', () => {
-  const submitButton = () => screen.getByRole('button', { name: 'Generate my app' })
-  const refsInput = () => screen.getByLabelText(/Other references/)
-
-  it('en-tête sans barre d’étapes, titre court, retour, « Demo data », iPhone des apps GoodBarber, bouton dans le flux', async () => {
-    const { container } = renderApp('/generate')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tell us who you are' })).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Back to templates' })).toHaveAttribute('href', '/')
-    expect(screen.getByText('Demo data')).toBeInTheDocument()
-    // P10F : iPhone réaliste qui présente les apps GoodBarber (carrousel des captures)
-    const phone = within(screen.getByRole('complementary', { name: 'App preview' }))
-    expect(phone.getByTestId('device-iphone')).toBeInTheDocument()
-    expect(phone.getByTestId('form-phone')).toHaveAttribute('data-mode', 'carousel')
-    expect(phone.getByTestId('carousel-shot')).toHaveAttribute('src', '/gb-create/previews/176.webp')
-    expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).not.toBeInTheDocument()
-    // le bouton est sous le formulaire, pas dans un pied de page fixe
-    expect(submitButton().closest('form')).toBe(screen.getByRole('form', { name: 'Tell us who you are' }))
-    expect(container.querySelector('.gb-footer')).toBeNull()
-    // Name et Website côte à côte ; Description sur 3 lignes
-    expect(screen.getByLabelText('Name').closest('.gb-gen-row')).toBe(screen.getByLabelText('Website').closest('.gb-gen-row'))
-    expect(screen.getByLabelText(/Description/)).toHaveAttribute('rows', '3')
-  })
-
-  it('aucun champ rempli : bouton désactivé, erreur annoncée ; un nom suffit à l’activer', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    expect(submitButton()).toBeDisabled()
-    const name = screen.getByLabelText('Name')
-    fireEvent.blur(name)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Add at least a name, a website or a link.')
-    expect(name).toHaveAccessibleDescription('Add at least a name, a website or a link.')
-    fireEvent.change(name, { target: { value: 'Hôtel Les Jardins du Golfe' } })
-    expect(submitButton()).toBeEnabled()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('URL invalide : erreur courte annoncée sous le champ, bouton désactivé jusqu’à correction', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    const website = screen.getByLabelText('Website')
-    fireEvent.change(website, { target: { value: 'pas une url' } })
-    fireEvent.blur(website)
-    expect(website).toHaveAttribute('aria-invalid', 'true')
-    expect(website).toHaveAccessibleDescription('Enter a valid web address.')
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid web address.')
-    expect(submitButton()).toBeDisabled()
-    fireEvent.change(website, { target: { value: 'jardins-du-golfe.example' } })
-    expect(website).not.toHaveAttribute('aria-invalid')
-    expect(submitButton()).toBeEnabled()
-  })
-
-  it('références en pastilles, au clavier : Entrée et virgule ajoutent, Retour arrière et × retirent', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    const input = refsInput()
-    fireEvent.change(input, { target: { value: 'facebook.example/hotel' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    const added = () => within(screen.getByRole('list', { name: 'References added' })).getAllByRole('listitem').map((item) => item.textContent)
-    expect(added()).toEqual(['facebook.example/hotel'])
-    expect(input).toHaveValue('')
-    expect(submitButton()).toBeEnabled()
-
-    fireEvent.change(input, { target: { value: 'instagram.example/hotel' } })
-    fireEvent.keyDown(input, { key: ',' })
-    expect(added()).toEqual(['facebook.example/hotel', 'instagram.example/hotel'])
-
-    // invalide : reste dans le champ, erreur annoncée, bouton désactivé
-    fireEvent.change(input, { target: { value: 'nope' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    expect(input).toHaveValue('nope')
-    expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid web address.')
-    expect(submitButton()).toBeDisabled()
-    fireEvent.change(input, { target: { value: '' } })
-    expect(submitButton()).toBeEnabled()
-
-    // doublon : même règle qu'avant
-    fireEvent.change(input, { target: { value: 'https://facebook.example/hotel' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    expect(screen.getByRole('alert')).toHaveTextContent('This link is already in the form.')
-    fireEvent.change(input, { target: { value: '' } })
-
-    fireEvent.keyDown(input, { key: 'Backspace' })
-    expect(added()).toEqual(['facebook.example/hotel'])
-    fireEvent.click(screen.getByRole('button', { name: 'Remove facebook.example/hotel' }))
-    expect(screen.queryByRole('list', { name: 'References added' })).not.toBeInTheDocument()
-    expect(input).toHaveFocus()
-    expect(submitButton()).toBeDisabled()
-  })
-
-  it('coller plusieurs liens les ajoute tous ; un lien saisi sans Entrée est ajouté en quittant le champ', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    const input = refsInput()
-    fireEvent.paste(input, { clipboardData: { getData: () => 'a.example/x, b.example/y\nc.example' } })
-    const added = () => within(screen.getByRole('list', { name: 'References added' })).getAllByRole('listitem').map((item) => item.textContent)
-    expect(added()).toEqual(['a.example/x', 'b.example/y', 'c.example'])
-    fireEvent.change(input, { target: { value: 'd.example' } })
-    fireEvent.blur(input)
-    expect(added()).toEqual(['a.example/x', 'b.example/y', 'c.example', 'd.example'])
-  })
-
-  it('site web saisi après une pastille identique : la pastille est signalée (validation inchangée)', async () => {
-    renderApp('/generate')
-    await screen.findByRole('heading', { level: 1 })
-    const input = refsInput()
-    fireEvent.change(input, { target: { value: 'hotel.example' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'hotel.example' } })
-    expect(screen.getByRole('alert')).toHaveTextContent('This link is already in the form.')
-    expect(within(screen.getByRole('list', { name: 'References added' })).getByRole('listitem')).toHaveTextContent('hotel.example (error)')
-    expect(submitButton()).toBeDisabled()
   })
 })
 
@@ -236,18 +120,17 @@ describe('scène de génération, mode Exemples', () => {
   it('parcours complet : 5 étapes dans l’ordre, validation (focus), app prête, lien vers le Studio', async () => {
     const { router } = renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel Les Jardins du Golfe' } })
-    fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'jardins-du-golfe.example' } })
+    const create = await fillForm({ name: 'Hôtel Les Jardins du Golfe', website: 'jardins-du-golfe.example' })
     const recorder = recordBeats()
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    fireEvent.click(create)
 
     // le rejeu s'arrête sur la validation humaine : la carte apparaît et prend le focus
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
     await waitFor(() => expect(card).toHaveFocus())
     expect(screen.getByRole('heading', { level: 1, name: 'Take a look at your app' })).toBeInTheDocument()
     expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 4 of 5: Building')
-    expect(screen.queryByRole('form', { name: 'Tell us who you are' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Generate my app' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create my app' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('cylinder')).not.toBeInTheDocument()
     // plus de liste d'étapes ni de barre de progression
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('progress-research')).not.toBeInTheDocument()
@@ -281,7 +164,7 @@ describe('scène de génération, mode Exemples', () => {
   it('les lignes secondaires ne reprennent que les chiffres des événements ; la phrase principale est annoncée', async () => {
     renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
+    const create = await fillForm()
     const secondaries: string[] = []
     const observer = new MutationObserver(() => {
       for (const node of document.querySelectorAll('[data-testid="scene-secondary"]')) {
@@ -290,7 +173,7 @@ describe('scène de génération, mode Exemples', () => {
       }
     })
     observer.observe(document.body, { subtree: true, childList: true, characterData: true })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    fireEvent.click(create)
     fireEvent.click(await screen.findByRole('button', { name: 'Looks good' }))
     await waitFor(() => expect(document.querySelector('[data-beat]')).toHaveAttribute('data-beat', 'ready'))
     observer.disconnect()
@@ -303,8 +186,7 @@ describe('scène de génération, mode Exemples', () => {
   it('?aurora=flat : repli du fond sans effet cannelé', async () => {
     renderApp('/generate?replay=instant&aurora=flat')
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ name: 'Hôtel' })
     const aurora = await screen.findByTestId('aurora')
     expect(aurora).toHaveAttribute('data-effect', 'flat')
     expect(aurora.querySelector('filter')).toBeNull()
@@ -349,11 +231,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     const { router } = renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'jardins-du-golfe.example' } })
-    // lien saisi sans Entrée : envoyé quand même
-    fireEvent.change(screen.getByLabelText(/Other references/), { target: { value: 'https://facebook.example/hotel' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ website: 'jardins-du-golfe.example', links: ['https://facebook.example/hotel'] })
 
     await waitFor(() => expect(router.state.location.search).toBe('?project=prj_demo&run=run_demo1'))
     expect(calls[0]).toEqual({
@@ -362,7 +240,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
       body: {
         schema_version: '2.0.0',
         entity_name: 'Hôtel',
-        description: null,
+        description: DESCRIPTION,
         urls: ['https://jardins-du-golfe.example/', 'https://facebook.example/hotel'],
         run_settings: { mode: 'live', autonomy: 'review_before_sync', limits_profile: 'demo' },
       },
@@ -389,10 +267,11 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
     renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ name: 'Hôtel' })
     expect(await screen.findByRole('alert')).toHaveTextContent('Automatic generation is not available yet on this server.')
-    expect(screen.getByLabelText('Name')).toHaveValue('Hôtel')
+    // le récapitulatif reste affiché, réponses conservées
+    expect(screen.getByRole('button', { name: /^Name: Hôtel/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create my app' })).toBeEnabled()
   })
 
   it('échec du run : la scène se calme (fond figé), « Try again » ramène au formulaire pré-rempli', async () => {
@@ -408,11 +287,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     )
     renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hôtel' } })
-    const refs = screen.getByLabelText(/Other references/)
-    fireEvent.change(refs, { target: { value: 'facebook.example/hotel' } })
-    fireEvent.keyDown(refs, { key: 'Enter' })
-    fireEvent.click(screen.getByRole('button', { name: 'Generate my app' }))
+    await fillAndCreate({ links: ['facebook.example/hotel'] })
     await waitFor(() => expect(FakeEventSource.instances.length).toBeGreaterThan(0))
     const stream = FakeEventSource.instances.at(-1)!
     const crawlIndex = DEMO_RUN_SCENARIO.findIndex((event) => event.node === 'crawl')
@@ -429,8 +304,10 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     expect(screen.getByRole('link', { name: 'See what happened' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tell us who you are' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Name')).toHaveValue('Hôtel')
-    expect(within(screen.getByRole('list', { name: 'References added' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
+    // retour sur le récapitulatif, réponses conservées ; la ligne des liens ramène à l'étape, pastille comprise
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ready to create your app?' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Other links: facebook\.example\/hotel/ }))
+    expect(await screen.findByLabelText(stepTitle('links'))).toHaveValue('')
+    expect(within(screen.getByRole('list', { name: 'Links added' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
   })
 })

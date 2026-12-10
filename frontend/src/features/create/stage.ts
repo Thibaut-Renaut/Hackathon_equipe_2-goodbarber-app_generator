@@ -1,11 +1,13 @@
-/** Réglages d'affichage de /generate (P10F), modifiables par les tests. */
+/** Réglages d'affichage de /generate (P10F-P10G), modifiables par les tests. */
 
-/** Téléphone du formulaire. */
-export const FORM_PHONE = {
-  /** Une capture du carrousel toutes les ~3 s. */
-  intervalMs: 3000,
-  /** Inclinaison maximale (degrés) ; la mission fixe ≤ 8°. */
-  maxTiltDeg: 6,
+/** Formulaire en une question à la fois (P10G). */
+export const ONE_STEP = {
+  /** Un tour complet du cylindre d'apps en fond (s). */
+  cylinderTurnS: 40,
+  /** Un exemple du champ toutes les ~3 s. */
+  placeholderMs: 3000,
+  /** Durée de la dissolution du texte validé (ms). */
+  vanishMs: 650,
 }
 
 /** Attente au-delà de laquelle un message calme rassure (ms). */

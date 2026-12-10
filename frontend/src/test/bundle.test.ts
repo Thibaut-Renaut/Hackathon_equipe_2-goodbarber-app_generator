@@ -37,18 +37,22 @@ describe('découpage du bundle', () => {
       )
     const all = files('.').map((file) => file.replace(/^\.\//, ''))
     const usesMotion = all.filter((file) => staticImports(read(file)).some((source) => source === 'motion' || source.startsWith('motion/')))
-    // P10F : téléphone du formulaire et téléphone assemblé, eux aussi propres à /generate
+    // P10F : téléphone assemblé ; P10G : formulaire en une question à la fois (cylindre, champ), propres à /generate
     expect(usesMotion.sort()).toEqual([
       'components/create/AssemblyPhone.tsx',
-      'components/create/FormPhone.tsx',
+      'components/create/CylinderBackground.tsx',
       'components/create/GenerationScene.tsx',
+      'components/create/OneStepForm.tsx',
+      'components/create/VanishInput.tsx',
       'pages/Generate.tsx',
     ])
     const importers = (name: string) => all.filter((file) => staticImports(read(file)).some((source) => source.endsWith(`/${name}`)))
     expect(importers('GenerationScene')).toEqual(['pages/Generate.tsx'])
-    expect(importers('FormPhone')).toEqual(['pages/Generate.tsx'])
+    expect(importers('OneStepForm')).toEqual(['pages/Generate.tsx'])
+    expect(importers('CylinderBackground')).toEqual(['components/create/OneStepForm.tsx'])
+    expect(importers('VanishInput')).toEqual(['components/create/OneStepForm.tsx'])
     expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
-    // le cadre iPhone (sans motion) n'est utilisé que par ces deux téléphones
-    expect(importers('DeviceIphone').sort()).toEqual(['components/create/AssemblyPhone.tsx', 'components/create/FormPhone.tsx'])
+    // le cadre iPhone (sans motion) n'est plus utilisé que par le téléphone de la génération
+    expect(importers('DeviceIphone')).toEqual(['components/create/AssemblyPhone.tsx'])
   })
 })

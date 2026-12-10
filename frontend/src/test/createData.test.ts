@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLIENT_STEPS, clientProgress, NODE_TO_CLIENT_STEP } from '../features/create/clientSteps'
-import { buildIntakeRequest, EMPTY_FORM, hasErrors, INTAKE_DEFAULTS, MAX_REFERENCES, normalizeUrl, validateIntake, type IntakeForm } from '../features/create/intake'
+import { buildIntakeRequest, EMPTY_FORM, hasErrors, INTAKE_DEFAULTS, MAX_REFERENCES, MIN_DESCRIPTION, normalizeUrl, validateIntake, type IntakeForm } from '../features/create/intake'
 import { APP_TEMPLATES, matchesFilter, shuffled } from '../features/create/templates'
 import { deriveRunState } from '../features/run/derive'
 import { fixtures } from '../fixtures'
@@ -44,8 +44,9 @@ describe('formulaire → project-intake', () => {
     expect(hasErrors(errors)).toBe(true)
   })
 
-  it.each([form({ name: 'Hôtel' }), form({ website: 'hotel.example' }), form({ references: ['', 'https://facebook.example/hotel'] })])(
-    'un nom, un site ou une seule référence suffit',
+  const DESC = 'A seaside hotel with a pool'
+  it.each([form({ name: 'Hôtel', description: DESC }), form({ website: 'hotel.example', description: DESC }), form({ references: ['', 'https://facebook.example/hotel'], description: DESC })])(
+    'avec la description : un nom, un site ou une seule référence suffit',
     (value) => expect(hasErrors(validateIntake(value))).toBe(false),
   )
 
@@ -56,6 +57,15 @@ describe('formulaire → project-intake', () => {
     expect(errors.references[1]).toMatch(/already in the form/)
     expect(errors.references[2]).toMatch(/valid web address/)
     expect(errors.form).toBeUndefined()
+  })
+
+  it('description obligatoire (P10G) : vide, espaces ou trop courte refusée, message clair', () => {
+    expect(MIN_DESCRIPTION).toBe(20)
+    expect(validateIntake(form({ name: 'X' })).description).toBe('Tell us what your business does.')
+    expect(validateIntake(form({ name: 'X', description: '     ' })).description).toBe('Tell us what your business does.')
+    expect(validateIntake(form({ name: 'X', description: ' A small hotel ' })).description).toBe('Add a little more detail (at least 20 characters).')
+    expect(validateIntake(form({ name: 'X', description: 'a'.repeat(20) })).description).toBeUndefined()
+    expect(hasErrors(validateIntake(form({ name: 'X' })))).toBe(true)
   })
 
   it('description trop longue (> 4000 caractères, limite du schéma)', () => {
