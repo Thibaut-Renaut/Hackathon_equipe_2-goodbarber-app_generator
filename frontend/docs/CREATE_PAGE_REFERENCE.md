@@ -2,7 +2,7 @@
 
 > Page : https://www.goodbarber.com/create/templates/ — relevée le 2026-12-10 avec Edge piloté par le Playwright du backend (`channel="msedge"`).
 > Reproduction autorisée par l'équipe GoodBarber pour le hackathon. Le bandeau de consentement a été **masqué en CSS, sans clic** (comme l'ADR-035) : aucun consentement donné.
-> Captures : `create-page-reference/` (`ref_*` = état initial, `state_*` = survol, filtre, sélection). Valeurs = styles **calculés** par le navigateur.
+> Captures conservées dans `create-page-reference/` : comparaison côte à côte en 1440 × 900 et parcours complet en 1920 × 1080 (WebP, voir §6). Les captures de travail du relevé (états, autres tailles) ont été retirées pour alléger le dépôt (elles restent dans l'historique git, commit 38df005). Valeurs = styles **calculés** par le navigateur.
 
 ## 1. Constats importants
 
@@ -69,9 +69,9 @@
 
 | État | Comportement mesuré | Capture |
 |---|---|---|
-| Survol d'une carte | bordure #FE6C75 ; `overflow` libéré ; info-bulle (description) sous la carte, `translateY(calc(100% + 9px))`, opacité 0 → 1 en 0,2 s | `state_hover_1440x900.png` |
-| Filtre | « Content » ou « eCommerce » masque les autres cartes ; la pilule cliquée devient active | `state_filter_content_1440x900.png` |
-| Carte sélectionnée | classe `selected`, bordure #FE6C75 ; téléphone : `iframe` de l'app de démo ; pied de page « Next » affiché | `state_selected_*.png` |
+| Survol d'une carte | bordure #FE6C75 ; `overflow` libéré ; info-bulle (description) sous la carte, `translateY(calc(100% + 9px))`, opacité 0 → 1 en 0,2 s | — |
+| Filtre | « Content » ou « eCommerce » masque les autres cartes ; la pilule cliquée devient active | — |
+| Carte sélectionnée | classe `selected`, bordure #FE6C75 ; téléphone : `iframe` de l'app de démo ; pied de page « Next » affiché | [`compare/side_selected_1440x900.webp`](create-page-reference/compare/side_selected_1440x900.webp) |
 
 ## 5. Contenu
 
@@ -107,11 +107,17 @@ Captures prises avec Edge (Playwright, bandeau de consentement masqué en CSS, s
 
 | Capture | Contenu |
 |---|---|
-| `compare/side_1440x900.png`, `compare/side_1920x1080.png` | page 1 sans sélection |
-| `compare/side_selected_1440x900.png`, `compare/side_selected_1920x1080.png` | carte sélectionnée, aperçu et bouton « Next » |
-| `compare/side_1024x768.png`, `compare/side_390x844.png` | tablette, mobile |
-| `compare/clone_hover_1440x900.png` | info-bulle au survol |
-| `journey/journey_1…7_*.png` | parcours `/generate` complet en mode Exemples (formulaire vide, erreur, valide, génération, revue, fin, Studio) |
+| [`compare/side_1440x900.webp`](create-page-reference/compare/side_1440x900.webp) | page 1 sans sélection, 1440 × 900 |
+| [`compare/side_selected_1440x900.webp`](create-page-reference/compare/side_selected_1440x900.webp) | carte sélectionnée, aperçu et bouton « Next », 1440 × 900 |
+| [`journey/journey_1_form_empty_1920x1080.webp`](create-page-reference/journey/journey_1_form_empty_1920x1080.webp) | `/generate` : formulaire vide |
+| [`journey/journey_2_form_error_1920x1080.webp`](create-page-reference/journey/journey_2_form_error_1920x1080.webp) | erreur sous un champ |
+| [`journey/journey_3_form_valid_1920x1080.webp`](create-page-reference/journey/journey_3_form_valid_1920x1080.webp) | formulaire valide |
+| [`journey/journey_4_running_1920x1080.webp`](create-page-reference/journey/journey_4_running_1920x1080.webp) | génération en cours |
+| [`journey/journey_5_review_1920x1080.webp`](create-page-reference/journey/journey_5_review_1920x1080.webp) | revue « Looks good » |
+| [`journey/journey_6_done_1920x1080.webp`](create-page-reference/journey/journey_6_done_1920x1080.webp) | fin |
+| [`journey/journey_7_studio_1920x1080.webp`](create-page-reference/journey/journey_7_studio_1920x1080.webp) | « See how it was built » → Studio |
+
+Les mesures ci-dessous ont aussi été faites à 1024 × 768, 1920 × 1080 et 390 × 844 (captures non conservées).
 
 Mesures (positions en px, `getBoundingClientRect`) : en-tête, logo, étapes, titre, description, cartes, téléphone et « Next » identiques à la référence aux quatre tailles. En-tête : moins de 0,6 % de pixels différents à 1024, 1440 et 1920 px, 1,8 % à 390 px (anticrénelage). Aucune requête vers un autre domaine que le serveur local.
 
