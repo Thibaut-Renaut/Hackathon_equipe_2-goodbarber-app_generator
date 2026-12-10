@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/goodbarber-capabilities.schema.json",
+  "title": "GoodBarber Capability Registry",
+  "description": "Catalogue des capacités GoodBarber RÉELLEMENT observées (liste d'outils MCP / endpoints API documentés), produit par le spike P01. tool_name et input_schema sont copiés depuis le catalogue réel, jamais devinés. input_schema est volontairement libre : c'est le JSON Schema fourni par l'outil lui-même.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "version", "observed_at", "environment", "capabilities", "section_type_support", "manual_constraints"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "version": { "type": "integer", "minimum": 1 },
+    "observed_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["access_method", "raw_catalog_path"],
+      "properties": {
+        "access_method": { "enum": ["mcp", "api", "mcp_and_api"] },
+        "mcp_server": { "type": ["string", "null"] },
+        "api_base_url": { "type": ["string", "null"] },
+        "app_ref": { "type": ["string", "null"] },
+        "template_description": { "type": ["string", "null"] },
+        "raw_catalog_path": { "description": "Chemin du dump brut du catalogue (tools/list MCP ou doc API) conservé comme preuve.", "type": "string" },
+        "documentation_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability_id", "tool_name", "source", "description", "operation_type", "target_object", "verification_status"],
+        "properties": {
+          "capability_id": { "$ref": "common.schema.json#/$defs/CapabilityId" },
+          "tool_name": { "type": "string", "minLength": 1 },
+          "source": { "enum": ["api", "mcp"] },
+          "description": { "type": "string" },
+          "input_schema": { "type": "object" },
+          "operation_type": { "enum": ["read", "create", "update", "delete", "publish", "other"] },
+          "target_object": {
+            "description": "Objet GoodBarber concerné, en texte libre tel que nommé par GoodBarber (ex. section, article, design setting...).",
+            "type": "string"
+          },
+          "side_effects": { "type": "array", "items": { "type": "string" } },
+          "required_permissions": { "type": "array", "items": { "type": "string" } },
+          "idempotency_strategy": { "enum": ["natural_key_lookup", "read_before_write", "remote_upsert", "none_known"] },
+          "constraints": { "type": "array", "items": { "type": "string" } },
+          "verification_status": { "enum": ["schema_inspected", "tested_sandbox", "tested_live", "failed_test", "unverified"] },
+          "test_evidence_path": { "type": ["string", "null"] },
+          "last_tested_at": { "type": ["string", "null"], "format": "date-time" },
+          "allowed_in_sync": {
+            "description": "false pour delete/publish et tout ce qui n'a pas été testé : le SyncService refuse de l'appeler.",
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "operation_type": { "enum": ["delete", "publish"] } } }, "then": { "properties": { "allowed_in_sync": { "const": false } } } }
+        ]
+      }
+    },
+    "section_type_support": {
+      "description": "Pour chaque SectionType interne : comment GoodBarber permet (ou non) de le réaliser. Rempli à la main ou semi-automatiquement après le spike, puis utilisé par l'architecte et le mapper.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section_type", "support", "notes"],
+        "properties": {
+          "section_type": { "$ref": "common.schema.json#/$defs/SectionType" },
+          "support": { "enum": ["direct", "approximate", "manual_required", "unsupported", "unknown"] },
+          "capability_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CapabilityId" } },
+          "goodbarber_component_name": { "type": ["string", "null"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "theme_support": {
+      "description": "Quels rôles du mobile_theme peuvent être appliqués automatiquement.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["theme_role", "support"],
+        "properties": {
+          "theme_role": { "type": "string" },
+          "support": { "enum": ["direct", "approximate", "manual_required", "unsupported", "unknown"] },
+          "capability_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CapabilityId" } },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "manual_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "reason"],
+        "properties": {
+          "task": { "type": "string" },
+          "reason": { "type": "string" },
+          "instructions": { "type": ["string", "null"] },
+          "estimated_minutes": { "type": ["number", "null"], "minimum": 0 }
+        }
+      }
+    }
+  }
+}

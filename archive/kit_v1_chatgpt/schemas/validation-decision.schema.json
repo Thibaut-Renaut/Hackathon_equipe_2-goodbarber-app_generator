@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/validation-decision.schema.json",
+  "title": "Human Validation Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision_id",
+    "project_id",
+    "target_type",
+    "target_id",
+    "decision",
+    "reviewer",
+    "created_at"
+  ],
+  "properties": {
+    "decision_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "target_type": {
+      "enum": [
+        "business_dna_module",
+        "brand_design",
+        "app_blueprint",
+        "goodbarber_sync_plan"
+      ]
+    },
+    "target_id": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "approved",
+        "rejected",
+        "needs_changes",
+        "deferred"
+      ]
+    },
+    "reviewer": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "approved_version": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  }
+}

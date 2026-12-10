@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/source-document.schema.json",
+  "title": "Source Document",
+  "description": "Document brut collecté. Les contenus lourds sont sur disque (storage.*), SQLite ne garde que chemins, empreintes et métadonnées.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_id", "project_id", "source_id", "url", "document_type", "retrieved_at", "storage", "status", "processing"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "document_id": { "$ref": "common.schema.json#/$defs/DocumentId" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+    "url": { "type": "string", "format": "uri" },
+    "canonical_url": { "type": ["string", "null"], "format": "uri" },
+    "final_url": { "type": ["string", "null"], "format": "uri" },
+    "redirect_chain": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "document_type": { "enum": ["webpage", "pdf", "image", "video_metadata", "social_post", "directory_record", "open_data_record", "other"] },
+    "title": { "type": ["string", "null"] },
+    "language": { "type": ["string", "null"] },
+    "retrieved_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "published_at": { "type": ["string", "null"], "format": "date-time" },
+    "modified_at": { "type": ["string", "null"], "format": "date-time" },
+    "http_status": { "type": ["integer", "null"] },
+    "content_type": { "type": ["string", "null"] },
+    "content_hash": { "type": ["string", "null"] },
+    "byte_size": { "type": ["integer", "null"], "minimum": 0 },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_path"],
+      "properties": {
+        "raw_path": { "type": "string" },
+        "html_path": { "type": ["string", "null"] },
+        "markdown_path": { "type": ["string", "null"] },
+        "text_path": { "type": ["string", "null"] },
+        "structured_data_path": { "description": "JSON-LD / microdata / Open Graph extraits mécaniquement.", "type": ["string", "null"] },
+        "computed_styles_path": { "description": "Styles calculés par Playwright (charte graphique).", "type": ["string", "null"] },
+        "screenshot_paths": { "type": "array", "items": { "type": "string" } },
+        "asset_ids": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AssetId" } }
+      }
+    },
+    "status": { "enum": ["stored", "partial", "failed", "blocked"] },
+    "processing": {
+      "description": "Avancement dans le Coverage Ledger.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mechanical_extraction", "semantic_extraction"],
+      "properties": {
+        "mechanical_extraction": { "enum": ["pending", "done", "failed", "skipped"] },
+        "semantic_extraction": { "enum": ["pending", "partial", "done", "failed", "skipped"] },
+        "sections_detected": { "type": ["integer", "null"], "minimum": 0 },
+        "chunks_created": { "type": ["integer", "null"], "minimum": 0 },
+        "chunks_processed": { "type": ["integer", "null"], "minimum": 0 },
+        "facts_extracted": { "type": ["integer", "null"], "minimum": 0 },
+        "skip_reason": { "type": ["string", "null"] }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

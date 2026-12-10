@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/tool-policy.schema.json",
+  "title": "Tool Policies",
+  "description": "Permissions par nœud/agent (config/tool_policies.json). Un agent ne peut jamais modifier sa policy ; tout appel hors policy est refusé et journalisé.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policies"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "policies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "allowed_tools",
+          "max_calls",
+          "timeout_seconds",
+          "max_retries",
+          "write_access",
+          "requires_human_approval"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "tavily_search",
+                "exa_search",
+                "firecrawl_search",
+                "firecrawl_scrape",
+                "firecrawl_map",
+                "crawl4ai_scrape",
+                "playwright_render",
+                "http_get",
+                "open_data_search",
+                "open_data_lines",
+                "llm_structured",
+                "llm_vision",
+                "goodbarber_read",
+                "goodbarber_write",
+                "filesystem_read",
+                "filesystem_write_project"
+              ]
+            }
+          },
+          "allowed_domains": {
+            "description": "'*' = tout domaine public (SSRF toujours bloqué) ; 'registry' = uniquement les domaines du Source Registry.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeout_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "max_input_tokens_per_call": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "max_cost_usd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "write_access": {
+            "type": "boolean"
+          },
+          "requires_human_approval": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "allowed_tools": {
+                  "contains": {
+                    "const": "goodbarber_write"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "write_access": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/source-document.schema.json",
+  "title": "Source Document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_id",
+    "project_id",
+    "source_id",
+    "url",
+    "document_type",
+    "retrieved_at",
+    "storage",
+    "status"
+  ],
+  "properties": {
+    "document_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "canonical_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "final_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "document_type": {
+      "enum": [
+        "webpage",
+        "pdf",
+        "image",
+        "video_metadata",
+        "social_post",
+        "directory_record",
+        "other"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "content_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "raw_path"
+      ],
+      "properties": {
+        "raw_path": {
+          "type": "string"
+        },
+        "html_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "markdown_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "screenshot_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "stored",
+        "partial",
+        "failed",
+        "blocked"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

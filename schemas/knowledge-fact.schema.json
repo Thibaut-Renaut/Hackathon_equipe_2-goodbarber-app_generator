@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/knowledge-fact.schema.json",
+  "title": "Atomic Knowledge Fact",
+  "description": "Fait atomique. Les champs d'identité, de provenance et de confiance sont remplis par des services déterministes, jamais par le LLM (voir schemas/llm/llm-fact-extraction.schema.json). Règles : observed ⇒ preuve + provenance ; inferred ⇒ raisonnement + faits de base ; user_provided ⇒ champ d'intake ; generated_proposal ⇒ jamais vérifié.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fact_id", "project_id", "subject", "family", "predicate", "value", "value_type", "fact_kind", "verification_status", "evidence", "provenance", "created_at"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "fact_id": { "$ref": "common.schema.json#/$defs/FactId" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity_id", "label"],
+      "properties": {
+        "entity_id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "entity_type": { "enum": ["target_entity", "location", "offering", "person", "event", "partner", "competitor", "other"] }
+      }
+    },
+    "family": { "$ref": "common.schema.json#/$defs/ExtractionFamily" },
+    "predicate": {
+      "description": "Prédicat en snake_case, ex. phone, opening_hours, offers_service, founded_in, star_rating.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "value": { "type": ["string", "number", "integer", "boolean", "array", "object", "null"] },
+    "value_type": {
+      "enum": ["text", "number", "integer", "boolean", "date", "datetime", "url", "email", "phone", "address", "geo", "money", "opening_hours", "list", "object", "unknown"]
+    },
+    "normalized_value": {
+      "description": "Valeur normalisée par un service déterministe (E.164 pour téléphone, Money, Address, GeoPoint, OpeningHoursSpec...).",
+      "type": ["string", "number", "boolean", "array", "object", "null"]
+    },
+    "unit": { "type": ["string", "null"] },
+    "language": { "type": ["string", "null"] },
+    "fact_kind": { "$ref": "common.schema.json#/$defs/Origin" },
+    "verification_status": { "enum": ["unverified", "corroborated", "human_verified", "disputed", "outdated", "rejected"] },
+    "valid_from": { "type": ["string", "null"], "format": "date" },
+    "valid_to": { "type": ["string", "null"], "format": "date" },
+    "evidence": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/EvidenceRef" } },
+    "provenance": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Provenance" } },
+    "inference": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reason", "based_on_fact_refs"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "based_on_fact_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/FactId" } }
+      }
+    },
+    "user_input": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["intake_field"],
+      "properties": {
+        "intake_field": { "type": "string" },
+        "provided_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "confidence": {
+      "description": "Calculé par ConfidenceEvaluator, absent tant que le fait n'a pas été évalué.",
+      "anyOf": [{ "$ref": "common.schema.json#/$defs/Confidence" }, { "type": "null" }]
+    },
+    "relevance": {
+      "description": "Attribuée APRÈS l'extraction (consolidation / agents aval), jamais par l'extracteur. null = pas encore évaluée.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["score", "labels"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "labels": { "type": "array", "items": { "enum": ["identity", "audience", "mobile_goal", "content", "brand", "operational", "low_priority", "sensitive", "outdated"] } },
+        "reason": { "type": ["string", "null"] },
+        "assessed_by": { "type": ["string", "null"] }
+      }
+    },
+    "contradiction_group_id": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ContradictionGroupId" }, { "type": "null" }] },
+    "duplicate_of": { "anyOf": [{ "$ref": "common.schema.json#/$defs/FactId" }, { "type": "null" }] },
+    "corroborated_by": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+    "sensitivity": { "enum": ["public", "personal_data", "sensitive", "unknown"] },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "fact_kind": { "const": "observed" } } },
+      "then": { "properties": { "evidence": { "minItems": 1 }, "provenance": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "fact_kind": { "const": "inferred" } } },
+      "then": { "required": ["inference"], "properties": { "inference": { "type": "object" } } }
+    },
+    {
+      "if": { "properties": { "fact_kind": { "const": "user_provided" } } },
+      "then": { "required": ["user_input"], "properties": { "user_input": { "type": "object" } } }
+    },
+    {
+      "if": { "properties": { "fact_kind": { "const": "generated_proposal" } } },
+      "then": { "properties": { "verification_status": { "enum": ["unverified", "human_verified", "rejected"] } } }
+    }
+  ]
+}

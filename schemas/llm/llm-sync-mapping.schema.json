@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-sync-mapping.schema.json",
+  "title": "LLM output — GoodBarber mapping and operations",
+  "description": "Le LLM choisit parmi les capacités fournies (capability_id existants uniquement) et propose les arguments. arguments_json est une chaîne JSON (le mode strict n'accepte pas d'objet libre) : le SyncPlanner la parse puis la valide contre input_schema de la capacité. Toute opération invalide est rejetée, jamais corrigée en silence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mappings", "operations", "manual_checklist"],
+  "properties": {
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blueprint_element", "mapping_status", "capability_ids", "chosen_alternative", "rationale"],
+        "properties": {
+          "blueprint_element": { "type": "string" },
+          "mapping_status": { "type": "string", "enum": ["direct", "approximate", "manual_required", "unsupported", "not_mapped"] },
+          "capability_ids": { "type": "array", "items": { "type": "string" } },
+          "chosen_alternative": { "type": ["string", "null"] },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "capability_id", "target_element", "arguments_json", "depends_on_orders", "expected_effect"],
+        "properties": {
+          "order": { "type": "integer" },
+          "capability_id": { "type": "string" },
+          "target_element": { "type": "string" },
+          "arguments_json": { "type": "string" },
+          "depends_on_orders": { "type": "array", "items": { "type": "integer" } },
+          "expected_effect": { "type": "string" }
+        }
+      }
+    },
+    "manual_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "reason", "blueprint_element"],
+        "properties": {
+          "task": { "type": "string" },
+          "reason": { "type": "string" },
+          "blueprint_element": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

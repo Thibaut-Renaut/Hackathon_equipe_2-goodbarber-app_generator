@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/common.schema.json",
+  "title": "Common primitives (v2.0.0)",
+  "description": "Primitives partagées. Les identifiants sont préfixés pour que chaque référence indique ce qu'elle désigne (fact_ → fait, doc_ → document, etc.). Ce fichier ne porte pas de schema_version : il n'est jamais instancié seul.",
+  "$defs": {
+    "ProjectId": { "type": "string", "pattern": "^prj_[A-Za-z0-9_-]+$" },
+    "RunId": { "type": "string", "pattern": "^run_[A-Za-z0-9_-]+$" },
+    "SourceId": { "type": "string", "pattern": "^src_[A-Za-z0-9_-]+$" },
+    "DocumentId": { "type": "string", "pattern": "^doc_[A-Za-z0-9_-]+$" },
+    "ChunkId": { "type": "string", "pattern": "^chk_[A-Za-z0-9_-]+$" },
+    "FactId": { "type": "string", "pattern": "^fact_[A-Za-z0-9_-]+$" },
+    "ContradictionGroupId": { "type": "string", "pattern": "^ctr_[A-Za-z0-9_-]+$" },
+    "AssetId": { "type": "string", "pattern": "^asset_[A-Za-z0-9_-]+$" },
+    "ContentId": { "type": "string", "pattern": "^cnt_[A-Za-z0-9_-]+$" },
+    "AudienceId": { "type": "string", "pattern": "^aud_[A-Za-z0-9_-]+$" },
+    "ObjectiveId": { "type": "string", "pattern": "^obj_[A-Za-z0-9_-]+$" },
+    "FeatureId": { "type": "string", "pattern": "^feat_[A-Za-z0-9_-]+$" },
+    "SectionId": { "type": "string", "pattern": "^sec_[A-Za-z0-9_-]+$" },
+    "CapabilityId": { "type": "string", "pattern": "^cap_[A-Za-z0-9_-]+$" },
+    "SyncOperationId": { "type": "string", "pattern": "^op_[A-Za-z0-9_-]+$" },
+    "ValidationDecisionId": { "type": "string", "pattern": "^val_[A-Za-z0-9_-]+$" },
+    "ArtifactRef": {
+      "description": "Référence versionnée vers un artefact persisté : <type>:v<version>, ex. business_dna:v3.",
+      "type": "string",
+      "pattern": "^(project_intake|source_registry|crawl_report|asset_inventory|extraction_batch|business_dna|competitive_intelligence|mobile_strategy|brand_design|content_package|final_decision_package|app_blueprint|goodbarber_capabilities|goodbarber_sync_plan|qa_report|run_metrics):v[0-9]+$"
+    },
+    "EvidenceSourceRef": {
+      "description": "Référence vers ce qui prouve une observation visuelle ou documentaire : document, asset ou fait.",
+      "type": "string",
+      "pattern": "^(doc|asset|fact)_[A-Za-z0-9_-]+$"
+    },
+    "Timestamp": { "type": "string", "format": "date-time" },
+    "Origin": {
+      "description": "Nature épistémique d'une information. observed = lu dans une source ; inferred = déduit par raisonnement ; user_provided = saisi par l'utilisateur ; generated_proposal = contenu nouveau à valider.",
+      "enum": ["observed", "inferred", "user_provided", "generated_proposal"]
+    },
+    "ContentOrigin": {
+      "description": "Origine d'un contenu publié dans l'app. existing = repris tel quel ; adapted = reformulé à partir de sources ; generated_proposal = nouveau, à valider.",
+      "enum": ["existing", "adapted", "generated_proposal"]
+    },
+    "ReuseStatus": {
+      "enum": ["licensed", "open_license", "permission_confirmed", "owned_by_entity_presumed", "unknown", "restricted", "not_reusable"]
+    },
+    "ObservationType": {
+      "description": "Comment une valeur visuelle a été obtenue. Ne jamais présenter une inférence vision comme une valeur mesurée.",
+      "enum": ["css_declared", "browser_computed", "image_sampled", "vision_inferred", "human_confirmed", "generated_proposal"]
+    },
+    "HexColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "EvidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_id", "source_id", "quote"],
+      "properties": {
+        "document_id": { "$ref": "#/$defs/DocumentId" },
+        "source_id": { "$ref": "#/$defs/SourceId" },
+        "chunk_id": { "anyOf": [{ "$ref": "#/$defs/ChunkId" }, { "type": "null" }] },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "start_offset": { "type": ["integer", "null"], "minimum": 0 },
+        "end_offset": { "type": ["integer", "null"], "minimum": 0 },
+        "heading_path": { "type": "array", "items": { "type": "string" } },
+        "quote_verified": {
+          "description": "true si un service déterministe a retrouvé la citation exacte dans le document (anti-hallucination).",
+          "type": "boolean"
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "document_id", "extraction_method", "collected_at"],
+      "properties": {
+        "source_id": { "$ref": "#/$defs/SourceId" },
+        "document_id": { "$ref": "#/$defs/DocumentId" },
+        "extraction_method": {
+          "enum": ["html", "json_ld", "microdata", "opengraph", "css", "browser_computed", "ocr", "vision", "llm", "open_data_api", "manual", "api", "other"]
+        },
+        "collected_at": { "$ref": "#/$defs/Timestamp" },
+        "published_at": { "type": ["string", "null"], "format": "date-time" },
+        "canonical_url": { "type": ["string", "null"], "format": "uri" },
+        "agent_prompt_version": {
+          "description": "Fichier et version du prompt runtime ayant produit l'extraction, ex. agent_prompts/fact_extractor.md@1.0.0.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "Confidence": {
+      "description": "Score heuristique calculé par le service ConfidenceEvaluator (jamais le score auto-déclaré d'un LLM). Les facteurs sont conservés pour l'explicabilité.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "factors"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["factor", "value"],
+            "properties": {
+              "factor": {
+                "enum": ["source_officiality", "evidence_quality", "quote_verified", "corroboration", "freshness", "temporal_consistency", "open_data_match", "human_validation", "extraction_method"]
+              },
+              "value": { "type": "number", "minimum": 0, "maximum": 1 },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "calibration_note": { "type": ["string", "null"] }
+      }
+    },
+    "Money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "conditions": { "type": ["string", "null"] }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "street": { "type": ["string", "null"] },
+        "postal_code": { "type": ["string", "null"] },
+        "city": { "type": ["string", "null"] },
+        "region": { "type": ["string", "null"] },
+        "country": { "type": ["string", "null"] },
+        "formatted": { "type": ["string", "null"] }
+      }
+    },
+    "GeoPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "OpeningHoursSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "opens", "closes"],
+      "properties": {
+        "days": { "type": "array", "minItems": 1, "items": { "enum": ["mo", "tu", "we", "th", "fr", "sa", "su", "ph"] } },
+        "opens": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "closes": { "type": "string", "pattern": "^([01][0-9]|2[0-4]):[0-5][0-9]$" },
+        "valid_from": { "type": ["string", "null"], "format": "date" },
+        "valid_to": { "type": ["string", "null"], "format": "date" },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "SectionType": {
+      "description": "Type de rubrique INTERNE, indépendant de GoodBarber. Le mapping vers les composants GoodBarber réels est fait par le GoodBarberMapper à partir du Capability Registry (jamais ici).",
+      "enum": ["home", "about", "news", "events", "products", "services", "menu", "rooms_accommodation", "gallery", "videos", "map_locations", "contact", "opening_hours", "team", "testimonials", "faq", "booking", "external_link", "social_links", "open_data_discovery", "form", "custom_page", "other"]
+    },
+    "ExtractionFamily": {
+      "enum": ["identity", "contact", "activity", "offerings", "pricing", "locations", "opening_hours", "audiences", "positioning", "tone_of_voice", "content", "news", "events", "reviews_testimonials", "partners", "competitors", "history", "operations", "policies_faq", "accessibility", "languages", "digital_presence", "brand_visual", "media", "digital_features", "legal", "other"]
+    }
+  }
+}

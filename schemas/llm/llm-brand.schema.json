@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-brand.schema.json",
+  "title": "LLM output — Brand roles and mobile theme",
+  "description": "Le LLM (avec vision sur 1 à 3 captures) attribue des RÔLES aux valeurs déjà mesurées (styles calculés, assets inventoriés). Il ne mesure rien lui-même : toute couleur doit venir de la liste fournie, sauf si origin = adapted/generated_proposal avec raison.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["logo", "color_roles", "typography_roles", "mobile_theme", "visual_observations", "proposals", "missing_items"],
+  "properties": {
+    "logo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "primary_logo_asset_id", "app_icon_candidate_asset_id", "selection_reason"],
+      "properties": {
+        "status": { "type": "string", "enum": ["found", "found_low_quality", "not_found"] },
+        "primary_logo_asset_id": { "type": ["string", "null"] },
+        "app_icon_candidate_asset_id": { "type": ["string", "null"] },
+        "selection_reason": { "type": "string" }
+      }
+    },
+    "color_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "role", "evidence_refs", "reason"],
+        "properties": {
+          "value": { "type": "string", "description": "#RRGGBB issu de la liste mesurée." },
+          "role": { "type": "string", "enum": ["primary", "secondary", "accent", "background", "surface", "text", "text_muted", "link", "button_bg", "button_text", "header_bg", "header_text", "footer_bg", "border", "unknown"] },
+          "evidence_refs": { "type": "array", "items": { "type": "string" } },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "typography_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "font_family", "evidence_refs"],
+        "properties": {
+          "role": { "type": "string", "enum": ["heading", "body", "button", "navigation", "accent", "unknown"] },
+          "font_family": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "mobile_theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colors", "fonts", "corner_style", "photo_style", "style_keywords"],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "secondary", "accent", "background", "surface", "text", "text_on_primary", "navbar_bg", "navbar_text"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/ThemeColor" },
+            "secondary": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] },
+            "accent": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] },
+            "background": { "$ref": "#/$defs/ThemeColor" },
+            "surface": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] },
+            "text": { "$ref": "#/$defs/ThemeColor" },
+            "text_on_primary": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] },
+            "navbar_bg": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] },
+            "navbar_text": { "anyOf": [{ "$ref": "#/$defs/ThemeColor" }, { "type": "null" }] }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "body"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/ThemeFont" },
+            "body": { "$ref": "#/$defs/ThemeFont" }
+          }
+        },
+        "corner_style": { "type": "string", "enum": ["square", "slightly_rounded", "rounded", "pill", "unknown"] },
+        "photo_style": { "type": ["string", "null"] },
+        "style_keywords": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "visual_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation", "evidence_refs"],
+        "properties": {
+          "observation": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal", "rationale"],
+        "properties": {
+          "proposal": { "type": "string" },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "missing_items": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "ThemeColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "origin", "based_on_token", "reason"],
+      "properties": {
+        "value": { "type": "string" },
+        "origin": { "type": "string", "enum": ["observed", "adapted", "generated_proposal"] },
+        "based_on_token": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "ThemeFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "origin", "fallback", "reason"],
+      "properties": {
+        "family": { "type": "string" },
+        "origin": { "type": "string", "enum": ["observed", "adapted", "generated_proposal"] },
+        "fallback": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

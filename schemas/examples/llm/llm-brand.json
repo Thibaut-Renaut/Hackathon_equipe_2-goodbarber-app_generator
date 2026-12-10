@@ -1,0 +1,28 @@
+{
+  "logo": { "status": "found", "primary_logo_asset_id": "asset_logo", "app_icon_candidate_asset_id": "asset_logo", "selection_reason": "SVG du header lié à l'accueil" },
+  "color_roles": [{ "value": "#1F5E4B", "role": "primary", "evidence_refs": ["doc_home"], "reason": "header et boutons" }],
+  "typography_roles": [{ "role": "heading", "font_family": "Playfair Display", "evidence_refs": ["doc_home"] }],
+  "mobile_theme": {
+    "colors": {
+      "primary": { "value": "#1F5E4B", "origin": "observed", "based_on_token": "color-1", "reason": null },
+      "secondary": null,
+      "accent": null,
+      "background": { "value": "#FAF7F2", "origin": "observed", "based_on_token": "color-2", "reason": null },
+      "surface": null,
+      "text": { "value": "#222222", "origin": "observed", "based_on_token": "color-3", "reason": null },
+      "text_on_primary": { "value": "#FFFFFF", "origin": "generated_proposal", "based_on_token": null, "reason": "contraste" },
+      "navbar_bg": null,
+      "navbar_text": null
+    },
+    "fonts": {
+      "heading": { "family": "Playfair Display", "origin": "observed", "fallback": "serif", "reason": null },
+      "body": { "family": "Lato", "origin": "observed", "fallback": "sans-serif", "reason": null }
+    },
+    "corner_style": "slightly_rounded",
+    "photo_style": null,
+    "style_keywords": ["méditerranéen"]
+  },
+  "visual_observations": [{ "observation": "Photos de mer dominantes", "evidence_refs": ["asset_hero"] }],
+  "proposals": [],
+  "missing_items": ["favicon"]
+}

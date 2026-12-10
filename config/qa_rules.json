@@ -1,0 +1,22 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Règles déterministes du QA et pondération du readiness_score (= somme des poids des checks passés / somme des poids des checks exécutés × 100).",
+  "severity_weights": { "critical": 5, "high": 3, "medium": 2, "low": 1 },
+  "rules": [
+    { "check_id": "prov.observed_have_verified_quote", "category": "provenance", "severity": "critical" },
+    { "check_id": "prov.refs_resolve", "category": "provenance", "severity": "critical" },
+    { "check_id": "content.generated_flagged_and_in_review", "category": "content", "severity": "high" },
+    { "check_id": "content.no_empty_section", "category": "content", "severity": "high" },
+    { "check_id": "nav.items_point_to_existing_sections", "category": "navigation", "severity": "critical" },
+    { "check_id": "nav.label_length", "category": "navigation", "severity": "low" },
+    { "check_id": "brand.contrast_aa", "category": "brand", "severity": "medium" },
+    { "check_id": "brand.logo_present", "category": "brand", "severity": "medium" },
+    { "check_id": "assets.no_unknown_rights_published", "category": "asset_rights", "severity": "high" },
+    { "check_id": "gb.all_sections_mapped_or_manual", "category": "goodbarber_compatibility", "severity": "high" },
+    { "check_id": "sync.remote_state_matches_plan", "category": "sync", "severity": "critical" },
+    { "check_id": "preview.captured", "category": "preview", "severity": "medium" },
+    { "check_id": "open_data.license_cited", "category": "open_data", "severity": "medium" },
+    { "check_id": "cost.within_budget", "category": "cost", "severity": "low" },
+    { "check_id": "coverage.key_families_found", "category": "coverage", "severity": "medium" }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/competitive-intelligence.schema.json",
+  "title": "Competitive Intelligence Report",
+  "description": "OPTIONNEL (P2 / bonus). Les concurrents servent à identifier des opportunités, jamais à copier identité ou contenus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "market_context", "entities", "opportunities", "limitations"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "market_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation", "fact_refs"],
+        "properties": {
+          "observation": { "type": "string" },
+          "fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_name", "relationship_type", "evidence_refs"],
+        "properties": {
+          "entity_name": { "type": "string" },
+          "relationship_type": { "enum": ["direct_competitor", "indirect_competitor", "complementary_actor", "inspiration", "uncertain"] },
+          "website": { "type": ["string", "null"], "format": "uri" },
+          "comparison_dimensions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dimension"],
+              "properties": {
+                "dimension": { "type": "string" },
+                "target_observation": { "type": ["string", "null"] },
+                "other_observation": { "type": ["string", "null"] },
+                "evidence_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+              }
+            }
+          },
+          "evidence_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+        }
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["opportunity", "rationale"],
+        "properties": {
+          "opportunity": { "type": "string" },
+          "rationale": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

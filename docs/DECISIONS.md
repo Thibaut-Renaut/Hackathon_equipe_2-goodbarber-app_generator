@@ -1,0 +1,48 @@
+# Registre des décisions d'architecture
+
+Statuts : **Adopté**, **Remplacé** (par l'ADR indiqué), **À valider** (dépend d'une vérification ou d'un accord d'équipe).
+
+## v1 (kit initial)
+
+| ID | Décision | Statut | Motif |
+|---|---|---|---|
+| ADR-001 | React + TypeScript + Vite | Adopté | UI rapide |
+| ADR-002 | FastAPI + Python | Adopté | Services, intégrations et IA |
+| ADR-003 | LangGraph | Adopté | Workflow contrôlé, checkpoint, human-in-the-loop |
+| ADR-004 | Business DNA modulaire | Adopté (renforcé par ADR-018) | Sous-profils indépendants |
+| ADR-005 | Extraction large puis sélection | Adopté | Limiter les pertes prématurées |
+| ADR-006 | SQLite + fichiers locaux | Adopté (précisé par ADR-021) | Simplicité locale |
+| ADR-007 | Qdrant et Redis différés | Adopté | Pas de besoin démontré |
+| ADR-008 | n8n écarté | Adopté | Orchestration déjà assurée par LangGraph |
+| ADR-009 | Firecrawl principal, Crawl4AI fallback | Adopté (rétabli par ADR-031) | Éviter les crawlers redondants ; secours local si quota/échec |
+| ADR-010 | Template GoodBarber créé manuellement | Contrainte projet | API/MCP ne le génèrent pas |
+| ADR-011 | Capability Registry GoodBarber | Adopté | N'utiliser que les outils réellement exposés |
+| ADR-012 | Preview React alimentée par AppBlueprint | Remplacé par ADR-022 | |
+| ADR-013 | Images existantes prioritaires | Adopté | Contrôle et rapidité ; pas de génération par défaut |
+| ADR-014 | LangSmith avec minimisation des données | Adopté (optionnel) | Observabilité sans fuite |
+
+## v2 (revue critique du kit)
+
+| ID | Décision | Statut | Motif |
+|---|---|---|---|
+| ADR-015 | **GoodBarber d'abord** : spike P01 à H0–H4, puis tranche verticale de bout en bout avant H14 | Adopté | Risque n°1 et critère H ; le blueprint doit être conçu à partir des capacités réelles, pas l'inverse. |
+| ADR-016 | Tavily seul pour la recherche ; Exa et Crawl4AI retirés | **Remplacé par ADR-031** | Proposé lors de la revue, refusé par l'équipe : l'objectif prioritaire est de maximiser les données collectées. |
+| ADR-017 | Schémas LLM séparés (`schemas/llm/`, sous-ensemble strict) + conversion par services | Adopté | Les sorties structurées strictes refusent `if/then`, `oneOf`, objets libres. Le LLM ne génère ni ids, ni provenance, ni confiance. |
+| ADR-018 | Schémas canoniques v2.0.0 : ids typés par préfixe, 12 modules DNA fixes, contenu structuré, `section_type` enum interne, règles conditionnelles observed/inferred/user_provided/generated | Adopté | Corrige les objets libres et la contradiction « preuve obligatoire même pour une inférence » de la v1. |
+| ADR-019 | `extruct` pour JSON-LD/microdata/Open Graph | À valider | Évite de réécrire ces parseurs ; nouvelle dépendance. |
+| ADR-020 | Charte graphique = styles **calculés** par Playwright sur des éléments clés + 1 appel vision pour attribuer les rôles ; tinycss2 retiré | Adopté | Le CSS brut contient des centaines de couleurs de framework (bruit). |
+| ADR-021 | Pas d'Alembic ni FTS5 : `create_all`, base recréable ; artefacts immuables en JSON versionné | Adopté | Hackathon : migrations inutiles, recherche plein texte non nécessaire. |
+| ADR-022 | Studio 3 colonnes ; aperçu léger du blueprint avant sync, **aperçu GoodBarber réel** après sync (iframe si possible, sinon captures Playwright) | Adopté | Le sujet exige la prévisualisation GoodBarber ; un clone React fidèle serait long et faux. |
+| ADR-023 | Une seule validation humaine par défaut (écran Review & Sync) ; `review_each_stage` en option ; toute écriture GoodBarber reste approuvée par un humain | Adopté | Autonomie (critère J) + rythme de démo, sans affaiblir la sécurité. |
+| ADR-024 | Open data : intégration Data Fair de data.corsica (`/data-fair/api/v1/datasets`, `/lines`) comme source, corroboration et contenu | Adopté | Critère I ; API vérifiée le 2026-12-10 (887 jeux de données). |
+| ADR-025 | Mode **replay** + profil de limites `demo` | Adopté | Démo sur scène de 5–10 min ; un run live complet peut dépasser ce temps. |
+| ADR-026 | `run-metrics` + `config/pricing.json` (prix saisis par l'équipe) | Adopté | Livrable « estimation du temps et du coût de génération ». |
+| ADR-027 | Modèles LLM dans `config/models.json`, jamais en dur | Adopté | Changer de modèle sans toucher au code ; comparer coût/qualité. |
+| ADR-028 | uv + Python 3.12 fixé | Adopté | `python` absent du PATH ; Python 3.14 trop récent pour certaines dépendances. |
+| ADR-029 | Analyse concurrentielle, « Internet Archaeologist », Mobile Opportunity Score : P2 (bonus) | Adopté | Coût élevé, faible poids dans la grille ; risque de scores non fondés. |
+| ADR-031 | **Exa + Tavily + Firecrawl conservés** avec rôles distincts (Exa : découverte sémantique, entités, pages similaires, presse ; Tavily : recherche web/actualité orientée agent ; Firecrawl : map/scrape, search en secours) ; Crawl4AI en secours local ; fusion et dédoublonnage des résultats ; quotas par fournisseur dans `config/limits.json` | Adopté (décision équipe) | Maximiser la couverture des sources. Le risque de débogage est contenu par les interfaces `SearchProvider` / `Crawler` et des tests sur fixtures ; la contribution de chaque fournisseur est mesurée (hits uniques retenus) dans le rapport. |
+| ADR-030 | Prompts runtime dans `agent_prompts/`, missions Claude Code dans `missions/` | Adopté | Le dossier `prompts/` v1 mélangeait les deux usages ; exigence : prompts éditables sans parcourir le code. |
+
+## Règle
+
+Toute nouvelle décision structurante = nouvelle ligne ici (ID, statut, motif) avant implémentation. Une modification de schéma incrémente `schema_version`, met à jour exemples et `invalid_cases.json`, et doit passer `tools/validate_kit.py`.

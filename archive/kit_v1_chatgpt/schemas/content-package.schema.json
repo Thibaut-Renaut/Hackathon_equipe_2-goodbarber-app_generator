@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Content Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "items",
+    "categories",
+    "gaps"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "content_id",
+          "content_type",
+          "origin_type",
+          "title",
+          "status",
+          "fact_refs"
+        ],
+        "properties": {
+          "content_id": {
+            "type": "string"
+          },
+          "content_type": {
+            "enum": [
+              "article",
+              "service",
+              "product",
+              "event",
+              "location",
+              "faq",
+              "testimonial",
+              "promotion",
+              "contact",
+              "other"
+            ]
+          },
+          "origin_type": {
+            "enum": [
+              "existing",
+              "adapted",
+              "generated_proposal"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_document_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "needs_review",
+              "outdated",
+              "rejected"
+            ]
+          },
+          "editorial_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "category_id",
+          "label"
+        ],
+        "properties": {
+          "category_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "content_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

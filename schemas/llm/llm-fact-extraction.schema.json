@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-fact-extraction.schema.json",
+  "title": "LLM output — Fact extraction (1 chunk)",
+  "description": "Sortie brute du LLM pour UN chunk. Sous-ensemble 'strict' (tous les champs requis, null pour absent). Le LLM n'extrait QUE des faits observés littéralement : les inférences sont faites plus tard (Business DNA). Le service FactBuilder vérifie que chaque quote existe mot pour mot dans le chunk, puis crée les KnowledgeFact canoniques (ids, provenance, confiance).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["families_checked", "no_relevant_facts", "facts", "unresolved_entities", "notes"],
+  "properties": {
+    "families_checked": { "type": "array", "items": { "$ref": "#/$defs/Family" } },
+    "no_relevant_facts": { "type": "boolean" },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family", "subject_label", "subject_type", "predicate", "value_text", "value_type", "unit", "language", "valid_from", "valid_to", "quote", "sensitivity"],
+        "properties": {
+          "family": { "$ref": "#/$defs/Family" },
+          "subject_label": { "type": "string", "description": "Nom de l'entité dont parle le fait (cible, lieu, offre, personne...)." },
+          "subject_type": { "type": "string", "enum": ["target_entity", "location", "offering", "person", "event", "partner", "competitor", "other"] },
+          "predicate": { "type": "string", "description": "snake_case : phone, email, opening_hours, offers_service, price, founded_in, star_rating, audience_mentioned, slogan..." },
+          "value_text": { "type": "string", "description": "Valeur telle qu'écrite, sans reformulation ni complétion." },
+          "value_type": { "type": "string", "enum": ["text", "number", "integer", "boolean", "date", "datetime", "url", "email", "phone", "address", "money", "opening_hours", "list", "unknown"] },
+          "unit": { "type": ["string", "null"] },
+          "language": { "type": ["string", "null"] },
+          "valid_from": { "type": ["string", "null"], "description": "YYYY-MM-DD si la source l'indique, sinon null." },
+          "valid_to": { "type": ["string", "null"] },
+          "quote": { "type": "string", "description": "Citation EXACTE copiée du chunk (<= 300 caractères) qui prouve le fait." },
+          "sensitivity": { "type": "string", "enum": ["public", "personal_data", "sensitive", "unknown"] }
+        }
+      }
+    },
+    "unresolved_entities": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "Family": {
+      "type": "string",
+      "enum": ["identity", "contact", "activity", "offerings", "pricing", "locations", "opening_hours", "audiences", "positioning", "tone_of_voice", "content", "news", "events", "reviews_testimonials", "partners", "competitors", "history", "operations", "policies_faq", "accessibility", "languages", "digital_presence", "brand_visual", "media", "digital_features", "legal", "other"]
+    }
+  }
+}

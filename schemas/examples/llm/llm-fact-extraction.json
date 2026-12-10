@@ -1,0 +1,10 @@
+{
+  "families_checked": ["identity", "contact", "offerings"],
+  "no_relevant_facts": false,
+  "facts": [
+    { "family": "identity", "subject_label": "Hôtel Les Jardins du Golfe", "subject_type": "target_entity", "predicate": "star_rating", "value_text": "3 étoiles", "value_type": "text", "unit": null, "language": "fr", "valid_from": null, "valid_to": null, "quote": "Hôtel 3 étoiles face au golfe d'Ajaccio", "sensitivity": "public" },
+    { "family": "contact", "subject_label": "Hôtel Les Jardins du Golfe", "subject_type": "target_entity", "predicate": "phone", "value_text": "04 95 00 00 00", "value_type": "phone", "unit": null, "language": "fr", "valid_from": null, "valid_to": null, "quote": "Réception : 04 95 00 00 00", "sensitivity": "public" }
+  ],
+  "unresolved_entities": [],
+  "notes": null
+}

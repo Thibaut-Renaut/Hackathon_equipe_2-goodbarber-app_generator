@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "discovery": {
+    "max_queries_per_provider": 6,
+    "max_sources_per_project": 40,
+    "min_source_relevance": 0.35
+  },
+  "crawling": {
+    "max_pages_per_domain": 60,
+    "max_total_pages": 180,
+    "max_depth": 3,
+    "max_concurrency": 4,
+    "request_timeout_seconds": 25,
+    "max_document_bytes": 5000000,
+    "max_assets_per_page": 40,
+    "respect_robots_and_site_terms": true,
+    "allow_private_networks": false
+  },
+  "extraction": {
+    "max_chunk_chars": 9000,
+    "chunk_overlap_chars": 500,
+    "max_repair_attempts": 1,
+    "require_evidence": true,
+    "retain_low_relevance_facts": true
+  },
+  "llm": {
+    "primary_provider": "openai",
+    "fallback_provider": null,
+    "max_parallel_calls": 3,
+    "max_retries": 2
+  },
+  "assets": {
+    "max_download_mb": 20,
+    "vision_sample_limit_per_domain": 12,
+    "generate_images_by_default": false
+  },
+  "goodbarber": {
+    "dry_run_by_default": true,
+    "require_human_approval_for_writes": true,
+    "allow_delete": false,
+    "require_post_sync_verification": true
+  }
+}

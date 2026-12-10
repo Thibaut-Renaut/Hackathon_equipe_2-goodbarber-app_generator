@@ -1,0 +1,226 @@
+{
+  "schema_version": "2.0.0",
+  "policies": [
+    {
+      "node_id": "source_discovery",
+      "allowed_tools": [
+        "tavily_search",
+        "exa_search",
+        "firecrawl_search",
+        "open_data_search",
+        "llm_structured"
+      ],
+      "allowed_domains": [
+        "*"
+      ],
+      "max_calls": 20,
+      "timeout_seconds": 20,
+      "max_retries": 2,
+      "max_input_tokens_per_call": 20000,
+      "max_cost_usd": 0.5,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "crawl",
+      "allowed_tools": [
+        "firecrawl_scrape",
+        "firecrawl_map",
+        "crawl4ai_scrape",
+        "playwright_render",
+        "http_get",
+        "open_data_lines",
+        "filesystem_write_project"
+      ],
+      "allowed_domains": [
+        "registry"
+      ],
+      "max_calls": 60,
+      "timeout_seconds": 30,
+      "max_retries": 2,
+      "max_input_tokens_per_call": null,
+      "max_cost_usd": 0.5,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "brand_extraction",
+      "allowed_tools": [
+        "playwright_render",
+        "llm_vision",
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [
+        "registry"
+      ],
+      "max_calls": 8,
+      "timeout_seconds": 60,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 30000,
+      "max_cost_usd": 0.3,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "semantic_extraction",
+      "allowed_tools": [
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [],
+      "max_calls": 80,
+      "timeout_seconds": 60,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 12000,
+      "max_cost_usd": 1.0,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "gap_filler",
+      "allowed_tools": [
+        "tavily_search",
+        "exa_search",
+        "firecrawl_scrape",
+        "open_data_search",
+        "open_data_lines",
+        "llm_structured"
+      ],
+      "allowed_domains": [
+        "*"
+      ],
+      "max_calls": 6,
+      "timeout_seconds": 30,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 12000,
+      "max_cost_usd": 0.2,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "business_dna",
+      "allowed_tools": [
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [],
+      "max_calls": 3,
+      "timeout_seconds": 120,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 60000,
+      "max_cost_usd": 0.4,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "mobile_strategy",
+      "allowed_tools": [
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [],
+      "max_calls": 2,
+      "timeout_seconds": 90,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 40000,
+      "max_cost_usd": 0.2,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "content_architecture",
+      "allowed_tools": [
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [],
+      "max_calls": 4,
+      "timeout_seconds": 120,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 60000,
+      "max_cost_usd": 0.4,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "app_architect",
+      "allowed_tools": [
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [],
+      "max_calls": 2,
+      "timeout_seconds": 120,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 80000,
+      "max_cost_usd": 0.4,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "goodbarber_capabilities",
+      "allowed_tools": [
+        "goodbarber_read",
+        "filesystem_write_project"
+      ],
+      "allowed_domains": [],
+      "max_calls": 20,
+      "timeout_seconds": 30,
+      "max_retries": 2,
+      "max_input_tokens_per_call": null,
+      "max_cost_usd": null,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "sync_planner",
+      "allowed_tools": [
+        "goodbarber_read",
+        "llm_structured"
+      ],
+      "allowed_domains": [],
+      "max_calls": 10,
+      "timeout_seconds": 60,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 60000,
+      "max_cost_usd": 0.3,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "goodbarber_sync",
+      "allowed_tools": [
+        "goodbarber_read",
+        "goodbarber_write"
+      ],
+      "allowed_domains": [],
+      "max_calls": 80,
+      "timeout_seconds": 30,
+      "max_retries": 1,
+      "max_input_tokens_per_call": null,
+      "max_cost_usd": null,
+      "write_access": true,
+      "requires_human_approval": true
+    },
+    {
+      "node_id": "qa",
+      "allowed_tools": [
+        "goodbarber_read",
+        "playwright_render",
+        "llm_structured",
+        "filesystem_read"
+      ],
+      "allowed_domains": [
+        "*"
+      ],
+      "max_calls": 10,
+      "timeout_seconds": 60,
+      "max_retries": 1,
+      "max_input_tokens_per_call": 40000,
+      "max_cost_usd": 0.2,
+      "write_access": false,
+      "requires_human_approval": false
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/validation-decision.schema.json",
+  "title": "Validation Decision",
+  "description": "Décision humaine OU automatique (mode auto, par règle de seuil) sur un artefact. Les corrections sont des patchs JSON (RFC 6902) appliqués à une nouvelle version, jamais en place.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "project_id", "target_type", "target_ref", "decision", "decided_by", "created_at"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "decision_id": { "$ref": "common.schema.json#/$defs/ValidationDecisionId" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "target_type": { "enum": ["business_dna", "brand_design", "content_item", "fact", "contradiction_group", "app_blueprint", "goodbarber_sync_plan"] },
+    "target_ref": {
+      "description": "ArtifactRef (ex. app_blueprint:v2) ou ID d'élément (fact_*, cnt_*, ctr_*).",
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": { "enum": ["approved", "rejected", "needs_changes", "deferred"] },
+    "decided_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["human", "auto_policy"] },
+        "reviewer": { "type": ["string", "null"] },
+        "policy_rule": { "description": "Règle de config/review_policy.json ayant décidé (mode auto).", "type": ["string", "null"] }
+      }
+    },
+    "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "comments": { "type": "array", "items": { "type": "string" } },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "path"],
+        "properties": {
+          "op": { "enum": ["add", "remove", "replace", "move", "copy", "test"] },
+          "path": { "type": "string", "pattern": "^(/.*)?$" },
+          "from": { "type": "string" },
+          "value": {}
+        }
+      }
+    },
+    "resulting_version": { "type": ["integer", "null"], "minimum": 1 },
+    "resume_node": { "description": "Nœud LangGraph vers lequel reprendre.", "type": ["string", "null"] }
+  },
+  "allOf": [
+    { "if": { "properties": { "decision": { "const": "needs_changes" } } }, "then": { "anyOf": [{ "required": ["patches"], "properties": { "patches": { "minItems": 1 } } }, { "required": ["comments"], "properties": { "comments": { "minItems": 1 } } }] } }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/mobile-strategy.schema.json",
+  "title": "Mobile Strategy",
+  "description": "Pourquoi cette app et pour qui. Aucune fonctionnalité sans besoin utilisateur et sans preuve (fact_refs). Les types de rubriques candidates sont les SectionType internes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "business_dna_ref", "objectives", "audience_journeys", "feature_recommendations", "open_questions"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "business_dna_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+    "app_archetype": {
+      "description": "Archétype d'usage mobile, sert à expliquer au jury pourquoi l'architecture diffère d'un cas à l'autre.",
+      "enum": ["discovery_and_booking", "products_and_loyalty", "community_and_events", "information_and_services", "content_and_media", "personal_brand", "other"]
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["objective_id", "objective", "priority", "origin", "evidence_refs", "rationale"],
+        "properties": {
+          "objective_id": { "$ref": "common.schema.json#/$defs/ObjectiveId" },
+          "objective": { "type": "string" },
+          "priority": { "enum": ["critical", "high", "medium", "low"] },
+          "origin": { "enum": ["observed", "inferred"] },
+          "audience_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AudienceId" } },
+          "evidence_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+          "success_indicator": { "type": ["string", "null"] },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "audience_journeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["audience_ref", "steps"],
+        "properties": {
+          "audience_ref": { "$ref": "common.schema.json#/$defs/AudienceId" },
+          "scenario": { "type": ["string", "null"] },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "user_need", "section_type_candidates"],
+              "properties": {
+                "step": { "type": "string" },
+                "user_need": { "type": "string" },
+                "section_type_candidates": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SectionType" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "feature_recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature_id", "feature", "user_need", "priority", "effort", "evidence_refs", "section_type_candidates"],
+        "properties": {
+          "feature_id": { "$ref": "common.schema.json#/$defs/FeatureId" },
+          "feature": { "type": "string" },
+          "user_need": { "type": "string" },
+          "business_value": { "type": ["string", "null"] },
+          "objective_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ObjectiveId" } },
+          "audience_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AudienceId" } },
+          "priority": { "enum": ["critical", "high", "medium", "low"] },
+          "effort": { "enum": ["low", "medium", "high", "unknown"] },
+          "content_available": { "enum": ["yes", "partial", "no"] },
+          "risk": { "type": ["string", "null"] },
+          "evidence_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+          "section_type_candidates": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/SectionType" } },
+          "uses_open_data": { "type": "boolean" }
+        }
+      }
+    },
+    "open_data_opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_ref", "use_case"],
+        "properties": {
+          "source_ref": { "$ref": "common.schema.json#/$defs/SourceId" },
+          "use_case": { "type": "string" },
+          "feature_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/FeatureId" }, { "type": "null" }] }
+        }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string" } }
+  }
+}

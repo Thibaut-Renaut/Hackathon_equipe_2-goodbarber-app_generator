@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/source-registry.schema.json",
+  "title": "Source Registry",
+  "description": "Sources candidates et qualifiées. Les résultats de recherche sont des candidats, pas des faits. Les sources rejetées restent listées avec leur motif.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "entity_resolution", "sources", "coverage"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "entity_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "primary_name"],
+      "properties": {
+        "status": { "enum": ["confirmed", "probable", "ambiguous", "unresolved"] },
+        "primary_name": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "homonyms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "reason"],
+            "properties": {
+              "label": { "type": "string" },
+              "url": { "type": ["string", "null"], "format": "uri" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "url", "domain", "source_type", "discovery_method", "status", "relevance", "relevance_reason"],
+        "properties": {
+          "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+          "url": { "type": "string", "format": "uri" },
+          "alternate_urls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+          "canonical_url": { "type": ["string", "null"], "format": "uri" },
+          "domain": { "type": "string" },
+          "display_name": { "type": ["string", "null"] },
+          "source_type": {
+            "enum": ["official_website", "social_profile", "directory", "press", "review_platform", "marketplace", "booking_platform", "open_data", "public_registry", "partner", "other"]
+          },
+          "discovery_method": {
+            "enum": ["user_input", "tavily", "exa", "firecrawl_search", "link_from_official_site", "open_data_portal", "manual", "other"]
+          },
+          "discovery_query": { "type": ["string", "null"] },
+          "officiality": { "enum": ["confirmed_official", "likely_official", "third_party", "unknown"] },
+          "officiality_evidence": {
+            "description": "Pourquoi la source est jugée officielle (ex. lien depuis le site officiel). Jamais sur le seul nom.",
+            "type": ["string", "null"]
+          },
+          "status": { "enum": ["discovered", "qualified", "queued", "crawled", "partially_crawled", "failed", "blocked", "rejected"] },
+          "relevance": { "type": "number", "minimum": 0, "maximum": 1 },
+          "relevance_reason": { "type": "string" },
+          "entity_match_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "crawl_priority": { "type": ["integer", "null"], "minimum": 1 },
+          "access_limitations": {
+            "type": "array",
+            "items": { "enum": ["robots_disallow", "login_required", "paywall", "captcha", "js_heavy", "rate_limited", "terms_restrict", "none_observed"] }
+          },
+          "open_data": {
+            "description": "Renseigné si source_type = open_data.",
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["portal", "dataset_id", "license"],
+            "properties": {
+              "portal": { "type": "string" },
+              "dataset_id": { "type": "string" },
+              "dataset_title": { "type": ["string", "null"] },
+              "license": { "type": ["string", "null"] },
+              "api_url": { "type": ["string", "null"], "format": "uri" },
+              "match_query": { "type": ["string", "null"] }
+            }
+          },
+          "last_seen_at": { "type": ["string", "null"], "format": "date-time" },
+          "notes": { "type": "array", "items": { "type": "string" } }
+        },
+        "allOf": [
+          { "if": { "properties": { "source_type": { "const": "open_data" } } }, "then": { "required": ["open_data"], "properties": { "open_data": { "type": "object" } } } }
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discovered", "qualified", "rejected", "crawled", "failed", "blocked", "queries_run"],
+      "properties": {
+        "discovered": { "type": "integer", "minimum": 0 },
+        "qualified": { "type": "integer", "minimum": 0 },
+        "rejected": { "type": "integer", "minimum": 0 },
+        "crawled": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 },
+        "queries_run": { "type": "integer", "minimum": 0 },
+        "source_types_missing": { "type": "array", "items": { "type": "string" } },
+        "next_suggested_queries": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

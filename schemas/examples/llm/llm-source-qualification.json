@@ -1,0 +1,8 @@
+{
+  "entity": { "primary_name": "Hôtel Les Jardins du Golfe", "aliases": [], "status": "confirmed", "organization_type": "tourism", "homonyms": [{ "label": "Jardins du Golfe (Paris)", "candidate_id": "c3", "reason": "autre ville" }] },
+  "candidates": [
+    { "candidate_id": "c1", "decision": "keep", "source_type": "official_website", "officiality": "confirmed_official", "officiality_evidence": "fourni par l'utilisateur", "relevance": 1, "relevance_reason": "site officiel", "entity_match_confidence": 1, "crawl_priority": 1 },
+    { "candidate_id": "c3", "decision": "reject", "source_type": "other", "officiality": "unknown", "officiality_evidence": null, "relevance": 0.05, "relevance_reason": "homonyme", "entity_match_confidence": 0.05, "crawl_priority": null }
+  ],
+  "next_suggested_queries": []
+}

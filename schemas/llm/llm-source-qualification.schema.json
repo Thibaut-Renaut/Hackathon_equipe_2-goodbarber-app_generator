@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-source-qualification.schema.json",
+  "title": "LLM output — Source qualification",
+  "description": "Le LLM qualifie des candidats déjà trouvés (il n'invente aucune URL). candidate_id renvoie à l'identifiant fourni en entrée ; le service ignore tout id inconnu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity", "candidates", "next_suggested_queries"],
+  "properties": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_name", "aliases", "status", "organization_type", "homonyms"],
+      "properties": {
+        "primary_name": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["confirmed", "probable", "ambiguous", "unresolved"] },
+        "organization_type": { "type": "string", "enum": ["business", "public_body", "association", "public_figure", "event", "tourism", "other", "unknown"] },
+        "homonyms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "candidate_id", "reason"],
+            "properties": {
+              "label": { "type": "string" },
+              "candidate_id": { "type": ["string", "null"] },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_id", "decision", "source_type", "officiality", "officiality_evidence", "relevance", "relevance_reason", "entity_match_confidence", "crawl_priority"],
+        "properties": {
+          "candidate_id": { "type": "string" },
+          "decision": { "type": "string", "enum": ["keep", "reject"] },
+          "source_type": { "type": "string", "enum": ["official_website", "social_profile", "directory", "press", "review_platform", "marketplace", "booking_platform", "open_data", "public_registry", "partner", "other"] },
+          "officiality": { "type": "string", "enum": ["confirmed_official", "likely_official", "third_party", "unknown"] },
+          "officiality_evidence": { "type": ["string", "null"] },
+          "relevance": { "type": "number" },
+          "relevance_reason": { "type": "string" },
+          "entity_match_confidence": { "type": "number" },
+          "crawl_priority": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "next_suggested_queries": { "type": "array", "items": { "type": "string" } }
+  }
+}

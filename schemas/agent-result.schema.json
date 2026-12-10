@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/agent-result.schema.json",
+  "title": "Agent / node result envelope",
+  "description": "Enveloppe commune de sortie d'un nœud. data est validé contre le schéma correspondant à output_type (discrimination stricte).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "run_id", "node_id", "output_type", "artifact_ref", "status", "created_at", "data", "warnings", "errors", "metrics"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
+    "node_id": { "type": "string" },
+    "output_type": {
+      "enum": ["project_intake", "source_registry", "crawl_report", "asset_inventory", "extraction_batch", "business_dna", "competitive_intelligence", "mobile_strategy", "brand_design", "content_package", "final_decision_package", "app_blueprint", "goodbarber_capabilities", "goodbarber_sync_plan", "validation_decision", "qa_report", "run_metrics"]
+    },
+    "artifact_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
+    "status": { "enum": ["completed", "completed_with_warnings", "failed", "needs_human_input"] },
+    "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "data": { "type": ["object", "null"] },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message", "retryable"],
+        "properties": {
+          "code": { "enum": ["timeout", "rate_limited", "quota_exceeded", "auth_error", "provider_error", "invalid_llm_output", "schema_validation", "policy_denied", "budget_exceeded", "blocked_by_site", "ssrf_blocked", "not_found", "ambiguous_remote_state", "internal"] },
+          "message": { "type": "string" },
+          "retryable": { "type": "boolean" },
+          "provider": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_ms", "llm_calls", "input_tokens", "output_tokens"],
+      "properties": {
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "llm_calls": { "type": "integer", "minimum": 0 },
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": ["number", "null"], "minimum": 0 }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "errors": { "minItems": 1 } } } },
+    { "if": { "properties": { "status": { "enum": ["completed", "completed_with_warnings"] } } }, "then": { "properties": { "data": { "type": "object" } } } },
+    { "if": { "properties": { "output_type": { "const": "project_intake" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "project-intake.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "source_registry" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "source-registry.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "crawl_report" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "crawl-report.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "asset_inventory" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "asset-inventory.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "extraction_batch" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "extraction-batch.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "business_dna" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "business-dna.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "competitive_intelligence" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "competitive-intelligence.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "mobile_strategy" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "mobile-strategy.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "brand_design" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "brand-design.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "content_package" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "content-package.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "final_decision_package" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "final-decision-package.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "app_blueprint" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "app-blueprint.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "goodbarber_capabilities" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "goodbarber-capabilities.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "goodbarber_sync_plan" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "goodbarber-sync-plan.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "validation_decision" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "validation-decision.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "qa_report" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "qa-report.schema.json" } } } },
+    { "if": { "properties": { "output_type": { "const": "run_metrics" }, "data": { "type": "object" } } }, "then": { "properties": { "data": { "$ref": "run-metrics.schema.json" } } } }
+  ]
+}

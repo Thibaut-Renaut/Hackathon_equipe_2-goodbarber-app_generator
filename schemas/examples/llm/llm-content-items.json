@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "content_type": "contact", "origin_type": "existing", "title": "Nous contacter", "summary": null, "body_markdown": null, "category_label": null, "fact_ids": ["fact_phone"], "source_document_ids": ["doc_home"], "asset_ids": [], "event": null, "offer": null, "place": { "address_formatted": "Porticcio, 20166", "lat": null, "lon": null }, "contact_points": [{ "kind": "phone", "value": "+33495000000" }], "generation_disclosure": null }
+  ],
+  "gaps": [{ "description": "Aucune actualité", "section_type": "news", "proposed_action": "leave_section_out" }]
+}

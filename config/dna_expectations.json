@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Champs attendus par module du Business DNA, pour calculer la complétude (champs remplis / champs attendus). À ajuster par type d'organisation.",
+  "default": {
+    "identity": ["name", "organization_type", "one_line_summary", "logo"],
+    "activity_and_offerings": ["main_activity", "offerings"],
+    "locations_and_contact": ["address", "phone", "email", "website"],
+    "audiences": ["primary_audience"],
+    "positioning_and_value_proposition": ["value_proposition", "differentiators"],
+    "brand_personality_and_voice": ["tone"],
+    "digital_presence": ["official_website", "social_profiles"],
+    "content_inventory": ["content_types"],
+    "history_and_events": ["events_or_news"],
+    "competitors_and_market": [],
+    "business_goals": [],
+    "operational_information": ["opening_hours"]
+  },
+  "overrides": {
+    "tourism": { "activity_and_offerings": ["main_activity", "offerings", "pricing", "booking"] },
+    "association": { "activity_and_offerings": ["mission", "activities", "membership"], "history_and_events": ["events"] },
+    "public_body": { "activity_and_offerings": ["services", "procedures"] }
+  }
+}

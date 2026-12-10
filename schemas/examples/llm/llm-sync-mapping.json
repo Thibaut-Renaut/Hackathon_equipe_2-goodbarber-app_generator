@@ -1,0 +1,5 @@
+{
+  "mappings": [{ "blueprint_element": "sec_contact", "mapping_status": "direct", "capability_ids": ["cap_fixture_list_sections"], "chosen_alternative": null, "rationale": "fixture" }],
+  "operations": [{ "order": 1, "capability_id": "cap_fixture_list_sections", "target_element": "app", "arguments_json": "{}", "depends_on_orders": [], "expected_effect": "lecture de l'état" }],
+  "manual_checklist": []
+}

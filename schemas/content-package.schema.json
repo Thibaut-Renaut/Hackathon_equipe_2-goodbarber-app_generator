@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/content-package.schema.json",
+  "title": "Content Package",
+  "description": "Contenus prêts à publier, STRUCTURÉS (dates d'événement, prix, adresse...) pour remplir les rubriques GoodBarber. existing/adapted ⇒ source obligatoire ; generated_proposal ⇒ toujours needs_review et marqué comme généré.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "items", "categories", "gaps"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["content_id", "content_type", "origin_type", "title", "status", "fact_refs", "source_document_refs"],
+        "properties": {
+          "content_id": { "$ref": "common.schema.json#/$defs/ContentId" },
+          "content_type": {
+            "enum": ["page", "article", "service", "product", "menu_item", "room", "event", "location", "faq", "testimonial", "promotion", "contact", "opening_hours", "team_member", "gallery", "video", "external_link", "open_data_record", "other"]
+          },
+          "origin_type": { "$ref": "common.schema.json#/$defs/ContentOrigin" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "summary": { "type": ["string", "null"], "maxLength": 400 },
+          "body": { "type": ["string", "null"] },
+          "body_format": { "enum": ["plain", "markdown", "html"] },
+          "language": { "type": ["string", "null"] },
+          "category_ref": { "type": ["string", "null"] },
+          "event": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["start"],
+            "properties": {
+              "start": { "type": "string", "format": "date-time" },
+              "end": { "type": ["string", "null"], "format": "date-time" },
+              "all_day": { "type": "boolean" },
+              "location_content_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ContentId" }, { "type": "null" }] },
+              "registration_url": { "type": ["string", "null"], "format": "uri" }
+            }
+          },
+          "offer": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "price": { "anyOf": [{ "$ref": "common.schema.json#/$defs/Money" }, { "type": "null" }] },
+              "price_label": { "type": ["string", "null"] },
+              "availability": { "type": ["string", "null"] },
+              "booking_url": { "type": ["string", "null"], "format": "uri" }
+            }
+          },
+          "place": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "address": { "anyOf": [{ "$ref": "common.schema.json#/$defs/Address" }, { "type": "null" }] },
+              "geo": { "anyOf": [{ "$ref": "common.schema.json#/$defs/GeoPoint" }, { "type": "null" }] },
+              "opening_hours": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/OpeningHoursSpec" } }
+            }
+          },
+          "contact_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "value"],
+              "properties": {
+                "kind": { "enum": ["phone", "email", "website", "facebook", "instagram", "linkedin", "x", "tiktok", "youtube", "whatsapp", "other"] },
+                "value": { "type": "string" },
+                "label": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "links": { "type": "array", "items": { "type": "string", "format": "uri" } },
+          "source_document_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/DocumentId" } },
+          "fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+          "asset_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AssetId" } },
+          "published_at": { "type": ["string", "null"], "format": "date-time" },
+          "valid_until": { "type": ["string", "null"], "format": "date-time" },
+          "status": { "enum": ["ready", "needs_review", "outdated", "rejected"] },
+          "generation_disclosure": {
+            "description": "Mention affichable dans l'app ou le back-office pour signaler un contenu généré/adapté par IA.",
+            "type": ["string", "null"]
+          },
+          "editorial_notes": { "type": "array", "items": { "type": "string" } }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "origin_type": { "enum": ["existing", "adapted"] } } },
+            "then": { "properties": { "source_document_refs": { "minItems": 1 }, "fact_refs": { "minItems": 1 } } }
+          },
+          {
+            "if": { "properties": { "origin_type": { "const": "generated_proposal" } } },
+            "then": {
+              "required": ["generation_disclosure"],
+              "properties": { "status": { "enum": ["needs_review", "rejected"] }, "generation_disclosure": { "type": "string", "minLength": 1 } }
+            }
+          },
+          {
+            "if": { "properties": { "content_type": { "const": "event" } } },
+            "then": { "required": ["event"], "properties": { "event": { "type": "object" } } }
+          }
+        ]
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category_id", "label"],
+        "properties": {
+          "category_id": { "type": "string" },
+          "label": { "type": "string" },
+          "content_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ContentId" } }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "proposed_action"],
+        "properties": {
+          "description": { "type": "string" },
+          "section_type": { "anyOf": [{ "$ref": "common.schema.json#/$defs/SectionType" }, { "type": "null" }] },
+          "proposed_action": { "enum": ["leave_section_out", "generated_proposal_for_review", "ask_user", "use_open_data", "targeted_search"] }
+        }
+      }
+    }
+  }
+}

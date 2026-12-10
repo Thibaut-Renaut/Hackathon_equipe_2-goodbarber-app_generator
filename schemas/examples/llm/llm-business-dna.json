@@ -1,0 +1,21 @@
+{
+  "entity": { "primary_name": "Hôtel Les Jardins du Golfe", "aliases": [], "organization_type": "tourism", "sector_labels": ["hôtellerie"], "one_line_summary": "Hôtel 3 étoiles à Porticcio.", "summary_fact_ids": ["fact_name", "fact_stars"] },
+  "audiences": [{ "label": "Familles", "needs": ["chambres familiales"], "origin": "observed", "reason": null, "fact_ids": ["fact_family_rooms"] }],
+  "modules": {
+    "identity": { "status": "complete", "observed": [{ "field": "name", "value_text": "Hôtel Les Jardins du Golfe", "fact_ids": ["fact_name"], "valid_from": null, "valid_to": null }], "inferred": [], "notes": [] },
+    "activity_and_offerings": { "status": "partial", "observed": [], "inferred": [], "notes": [] },
+    "locations_and_contact": { "status": "partial", "observed": [], "inferred": [], "notes": [] },
+    "audiences": { "status": "partial", "observed": [], "inferred": [{ "field": "couples", "value_text": "true", "reason": "vue mer mise en avant", "fact_ids": ["fact_sea_view"], "self_confidence": 0.6 }], "notes": [] },
+    "positioning_and_value_proposition": { "status": "unknown", "observed": [], "inferred": [], "notes": [] },
+    "brand_personality_and_voice": { "status": "unknown", "observed": [], "inferred": [], "notes": [] },
+    "digital_presence": { "status": "partial", "observed": [], "inferred": [], "notes": [] },
+    "content_inventory": { "status": "partial", "observed": [], "inferred": [], "notes": [] },
+    "history_and_events": { "status": "not_found", "observed": [], "inferred": [], "notes": [] },
+    "competitors_and_market": { "status": "not_applicable", "observed": [], "inferred": [], "notes": [] },
+    "business_goals": { "status": "unknown", "observed": [], "inferred": [], "notes": [] },
+    "operational_information": { "status": "unknown", "observed": [], "inferred": [], "notes": [] }
+  },
+  "contradictions": [],
+  "gaps": [{ "module": "history_and_events", "description": "rien trouvé", "recommended_action": "accept_gap", "suggested_query": null }],
+  "questions_for_user": []
+}

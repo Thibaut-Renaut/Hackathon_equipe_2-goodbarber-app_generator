@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/asset-inventory.schema.json",
+  "title": "Digital Asset Inventory",
+  "description": "Inventaire UNIQUE des médias (logos, photos, polices...). Le Brand Design et le contenu ne dupliquent pas les assets : ils les référencent par asset_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "assets", "coverage"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_id", "source_document_id", "source_url", "asset_type", "detected_metadata", "reuse_status", "download_status"],
+        "properties": {
+          "asset_id": { "$ref": "common.schema.json#/$defs/AssetId" },
+          "source_document_id": { "$ref": "common.schema.json#/$defs/DocumentId" },
+          "source_url": { "type": "string", "format": "uri" },
+          "local_path": { "type": ["string", "null"] },
+          "download_status": { "enum": ["downloaded", "referenced_only", "skipped", "failed"] },
+          "skip_reason": { "type": ["string", "null"] },
+          "asset_type": {
+            "enum": ["logo", "logo_variant", "favicon", "touch_icon", "photo", "product_image", "team_photo", "illustration", "icon", "background", "font", "video", "pdf", "other"]
+          },
+          "detection_context": {
+            "description": "Où et comment l'asset a été trouvé (indices pour le typer sans vision).",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "html_location": { "enum": ["header", "nav", "hero", "main", "footer", "meta_og", "link_icon", "manifest", "css_background", "json_ld", "other"] },
+              "css_selector": { "type": ["string", "null"] },
+              "alt": { "type": ["string", "null"] },
+              "filename": { "type": ["string", "null"] },
+              "linked_to_home": { "type": ["boolean", "null"] }
+            }
+          },
+          "detected_metadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mime_type": { "type": ["string", "null"] },
+              "format": { "type": ["string", "null"] },
+              "width": { "type": ["integer", "null"], "minimum": 0 },
+              "height": { "type": ["integer", "null"], "minimum": 0 },
+              "file_size": { "type": ["integer", "null"], "minimum": 0 },
+              "has_transparency": { "type": ["boolean", "null"] },
+              "is_vector": { "type": ["boolean", "null"] },
+              "dominant_colors": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/HexColor" } },
+              "content_hash": { "type": ["string", "null"] },
+              "perceptual_hash": { "type": ["string", "null"] }
+            }
+          },
+          "semantic_labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "method"],
+              "properties": {
+                "label": { "type": "string" },
+                "method": { "enum": ["html_context", "filename", "alt_text", "vision_inferred", "human_confirmed"] },
+                "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+              }
+            }
+          },
+          "duplicate_group_id": { "type": ["string", "null"] },
+          "quality_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "reuse_status": { "$ref": "common.schema.json#/$defs/ReuseStatus" },
+          "attribution": { "type": ["string", "null"] },
+          "license": { "type": ["string", "null"] },
+          "recommended_usage": {
+            "type": "array",
+            "items": { "enum": ["app_icon", "splash", "header_logo", "hero", "section_cover", "content_illustration", "gallery", "none"] }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assets_detected", "assets_downloaded", "assets_skipped"],
+      "properties": {
+        "assets_detected": { "type": "integer", "minimum": 0 },
+        "assets_downloaded": { "type": "integer", "minimum": 0 },
+        "assets_skipped": { "type": "integer", "minimum": 0 },
+        "vision_calls": { "type": "integer", "minimum": 0 },
+        "skip_reasons": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

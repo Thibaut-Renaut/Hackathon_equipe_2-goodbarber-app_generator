@@ -1,0 +1,8 @@
+{
+  "app_archetype": "discovery_and_booking",
+  "objectives": [{ "key": "o1", "objective": "Faciliter la réservation directe", "priority": "critical", "origin": "inferred", "audience_ids": ["aud_families"], "fact_ids": ["fact_booking_link"], "success_indicator": null, "rationale": "lien de réservation omniprésent" }],
+  "audience_journeys": [{ "audience_id": "aud_families", "scenario": null, "steps": [{ "step": "Choisir une chambre", "user_need": "Comparer", "section_type_candidates": ["rooms_accommodation"] }] }],
+  "feature_recommendations": [{ "key": "f1", "feature": "Catalogue des chambres", "user_need": "Comparer et réserver", "business_value": null, "objective_keys": ["o1"], "audience_ids": ["aud_families"], "priority": "critical", "effort": "low", "content_available": "yes", "risk": null, "fact_ids": ["fact_family_rooms"], "section_type_candidates": ["rooms_accommodation"], "uses_open_data": false }],
+  "open_data_opportunities": [],
+  "open_questions": []
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/final-decision-package.schema.json",
+  "title": "Final Decision Package",
+  "description": "Ce que le Final App Architect a retenu, écarté et laissé ouvert. Il lit les JSON complets des étapes précédentes (sélection de contexte déterministe), jamais de simples résumés.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "inputs", "selected_fact_refs", "excluded_facts", "unresolved_questions", "human_decisions_required", "app_blueprint_ref", "decision_summary"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["business_dna_ref", "mobile_strategy_ref", "brand_design_ref", "content_package_ref"],
+      "properties": {
+        "business_dna_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "mobile_strategy_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "brand_design_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "content_package_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "competitive_report_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
+        "capability_registry_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] }
+      }
+    },
+    "context_selection": {
+      "description": "Trace de la sélection déterministe de contexte envoyée au LLM (pour la reproductibilité).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts_available": { "type": "integer", "minimum": 0 },
+        "facts_sent": { "type": "integer", "minimum": 0 },
+        "selection_rule": { "type": "string" }
+      }
+    },
+    "selected_fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+    "excluded_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact_ref", "reason"],
+        "properties": {
+          "fact_ref": { "$ref": "common.schema.json#/$defs/FactId" },
+          "reason": { "enum": ["low_relevance", "outdated", "disputed", "duplicate", "sensitive", "not_mobile_relevant", "insufficient_evidence", "other"] },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "unresolved_questions": { "type": "array", "items": { "type": "string" } },
+    "human_decisions_required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "reason"],
+        "properties": {
+          "topic": { "type": "string" },
+          "reason": { "type": "string" },
+          "related_refs": { "type": "array", "items": { "type": "string" } },
+          "blocking": { "type": "boolean" }
+        }
+      }
+    },
+    "app_blueprint_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+    "decision_summary": { "type": "string", "minLength": 1 }
+  }
+}

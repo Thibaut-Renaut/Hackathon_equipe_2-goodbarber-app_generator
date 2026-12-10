@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/qa-report.schema.json",
+  "title": "Quality Assurance Report",
+  "description": "Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "run_id", "created_at", "overall_status", "checks", "coverage_summary", "blocking_issues", "recommended_actions"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
+    "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "blueprint_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
+    "sync_plan_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
+    "overall_status": { "enum": ["passed", "passed_with_warnings", "failed", "blocked"] },
+    "readiness_score": {
+      "description": "Score calculé = part pondérée des checks passés (formule dans config/qa_rules.json). Jamais inventé.",
+      "type": ["number", "null"], "minimum": 0, "maximum": 100
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "category", "method", "status", "severity", "message"],
+        "properties": {
+          "check_id": { "type": "string" },
+          "category": { "enum": ["schema", "provenance", "coverage", "content", "brand", "navigation", "asset_rights", "goodbarber_compatibility", "sync", "security", "preview", "open_data", "cost"] },
+          "method": { "enum": ["rule", "llm_review", "remote_read", "human"] },
+          "status": { "enum": ["passed", "warning", "failed", "not_run"] },
+          "severity": { "enum": ["critical", "high", "medium", "low"] },
+          "message": { "type": "string" },
+          "related_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "coverage_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "documents", "facts", "assets", "unprocessed_items"],
+      "properties": {
+        "sources": { "type": "integer", "minimum": 0 },
+        "documents": { "type": "integer", "minimum": 0 },
+        "facts": { "type": "integer", "minimum": 0 },
+        "facts_observed": { "type": "integer", "minimum": 0 },
+        "facts_inferred": { "type": "integer", "minimum": 0 },
+        "facts_without_verified_quote": { "type": "integer", "minimum": 0 },
+        "assets": { "type": "integer", "minimum": 0 },
+        "assets_unknown_rights_used": { "type": "integer", "minimum": 0 },
+        "generated_content_items": { "type": "integer", "minimum": 0 },
+        "unprocessed_items": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "blocking_issues": { "type": "array", "items": { "type": "string" } },
+    "recommended_actions": { "type": "array", "items": { "type": "string" } }
+  }
+}

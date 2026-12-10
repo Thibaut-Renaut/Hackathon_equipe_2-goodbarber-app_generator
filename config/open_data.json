@@ -1,0 +1,10 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Portails et jeux de données connus. Vérifié : data.corsica (Data Fair) le 2026-12-10. Compléter pendant le hackathon.",
+  "portals": [
+    { "id": "data_corsica", "label": "data.corsica", "platform": "data_fair", "base_url": "https://data.corsica/data-fair/api/v1", "catalog_endpoint": "/datasets", "lines_endpoint": "/datasets/{dataset_id}/lines", "verified_at": "2026-12-10" }
+  ],
+  "known_datasets": [
+    { "portal": "data_corsica", "dataset_id": "ghtwns803tm5tleerlhqnwdx", "title": "Hébergements collectifs classés en France", "license": "Licence Ouverte / Open Licence version 2.0", "useful_for": ["tourism", "business"], "usage": ["corroboration:star_rating", "context"] }
+  ]
+}

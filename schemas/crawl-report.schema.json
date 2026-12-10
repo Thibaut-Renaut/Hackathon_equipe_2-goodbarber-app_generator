@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/crawl-report.schema.json",
+  "title": "Crawl Report",
+  "description": "Résultat de collecte pour une source. Les pages échouées, bloquées ou ignorées sont des résultats à part entière (Coverage Ledger).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "source_id",
+    "started_at",
+    "crawler",
+    "pages",
+    "coverage",
+    "limits_hit",
+    "overall_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/SourceId"
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "crawler": {
+      "enum": [
+        "firecrawl",
+        "playwright",
+        "crawl4ai",
+        "httpx",
+        "open_data_api",
+        "cache_replay"
+      ]
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "status"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/DocumentId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "crawled",
+              "partial",
+              "failed",
+              "blocked",
+              "skipped",
+              "cached"
+            ]
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "priority_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "failed",
+                    "blocked",
+                    "skipped"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovered_urls",
+        "attempted_urls",
+        "stored_documents",
+        "failed_urls",
+        "blocked_urls",
+        "unvisited_urls"
+      ],
+      "properties": {
+        "discovered_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempted_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stored_documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unvisited_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unvisited_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limits_hit": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "max_pages_per_domain",
+          "max_total_pages",
+          "max_depth",
+          "timeout",
+          "max_document_bytes",
+          "provider_quota",
+          "cost_budget"
+        ]
+      }
+    },
+    "overall_status": {
+      "enum": [
+        "completed",
+        "completed_with_warnings",
+        "failed"
+      ]
+    }
+  }
+}

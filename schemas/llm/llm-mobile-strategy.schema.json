@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-mobile-strategy.schema.json",
+  "title": "LLM output — Mobile strategy",
+  "description": "Clés locales (key) pour relier objectifs et fonctionnalités dans la réponse ; le service les convertit en obj_* / feat_*. audience_ids et fact_ids doivent exister dans l'entrée.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["app_archetype", "objectives", "audience_journeys", "feature_recommendations", "open_data_opportunities", "open_questions"],
+  "properties": {
+    "app_archetype": { "type": "string", "enum": ["discovery_and_booking", "products_and_loyalty", "community_and_events", "information_and_services", "content_and_media", "personal_brand", "other"] },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "objective", "priority", "origin", "audience_ids", "fact_ids", "success_indicator", "rationale"],
+        "properties": {
+          "key": { "type": "string" },
+          "objective": { "type": "string" },
+          "priority": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+          "origin": { "type": "string", "enum": ["observed", "inferred"] },
+          "audience_ids": { "type": "array", "items": { "type": "string" } },
+          "fact_ids": { "type": "array", "items": { "type": "string" } },
+          "success_indicator": { "type": ["string", "null"] },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "audience_journeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["audience_id", "scenario", "steps"],
+        "properties": {
+          "audience_id": { "type": "string" },
+          "scenario": { "type": ["string", "null"] },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "user_need", "section_type_candidates"],
+              "properties": {
+                "step": { "type": "string" },
+                "user_need": { "type": "string" },
+                "section_type_candidates": { "type": "array", "items": { "$ref": "#/$defs/SectionType" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "feature_recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "feature", "user_need", "business_value", "objective_keys", "audience_ids", "priority", "effort", "content_available", "risk", "fact_ids", "section_type_candidates", "uses_open_data"],
+        "properties": {
+          "key": { "type": "string" },
+          "feature": { "type": "string" },
+          "user_need": { "type": "string" },
+          "business_value": { "type": ["string", "null"] },
+          "objective_keys": { "type": "array", "items": { "type": "string" } },
+          "audience_ids": { "type": "array", "items": { "type": "string" } },
+          "priority": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+          "effort": { "type": "string", "enum": ["low", "medium", "high", "unknown"] },
+          "content_available": { "type": "string", "enum": ["yes", "partial", "no"] },
+          "risk": { "type": ["string", "null"] },
+          "fact_ids": { "type": "array", "items": { "type": "string" } },
+          "section_type_candidates": { "type": "array", "items": { "$ref": "#/$defs/SectionType" } },
+          "uses_open_data": { "type": "boolean" }
+        }
+      }
+    },
+    "open_data_opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "use_case", "feature_key"],
+        "properties": {
+          "source_id": { "type": "string" },
+          "use_case": { "type": "string" },
+          "feature_key": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "SectionType": {
+      "type": "string",
+      "enum": ["home", "about", "news", "events", "products", "services", "menu", "rooms_accommodation", "gallery", "videos", "map_locations", "contact", "opening_hours", "team", "testimonials", "faq", "booking", "external_link", "social_links", "open_data_discovery", "form", "custom_page", "other"]
+    }
+  }
+}

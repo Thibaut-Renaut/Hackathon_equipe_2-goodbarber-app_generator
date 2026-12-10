@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/brand-design.schema.json",
+  "title": "Brand and Design System",
+  "description": "Charte observée (tokens sourcés, logos référencés dans l'AssetInventory) + thème mobile dérivé. Toute valeur indique comment elle a été obtenue (observation_type). Le thème mobile utilise des rôles INTERNES ; le mapping vers les réglages GoodBarber réels se fait dans le Sync Plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "logos", "design_tokens", "mobile_theme", "visual_observations", "proposals", "coverage"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "logos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_logo_ref", "status"],
+      "properties": {
+        "status": { "enum": ["found", "found_low_quality", "not_found", "generated_proposal"] },
+        "primary_logo_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "variant_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AssetId" } },
+        "favicon_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "app_icon_candidate_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "selection_reason": { "type": ["string", "null"] }
+      }
+    },
+    "design_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colors", "typography"],
+      "properties": {
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["token", "value", "observation_type", "source_refs"],
+            "properties": {
+              "token": { "type": "string" },
+              "value": { "$ref": "common.schema.json#/$defs/HexColor" },
+              "role": { "enum": ["primary", "secondary", "accent", "background", "surface", "text", "text_muted", "link", "button_bg", "button_text", "header_bg", "header_text", "footer_bg", "border", "unknown"] },
+              "observation_type": { "$ref": "common.schema.json#/$defs/ObservationType" },
+              "observed_on": { "type": "array", "items": { "type": "string" }, "description": "Éléments mesurés, ex. 'header', 'button.primary', 'h1'." },
+              "occurrences": { "type": ["integer", "null"], "minimum": 0 },
+              "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+            }
+          }
+        },
+        "typography": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "font_family", "observation_type", "source_refs"],
+            "properties": {
+              "role": { "enum": ["heading", "body", "button", "navigation", "accent", "unknown"] },
+              "font_family": { "type": "string" },
+              "fallbacks": { "type": "array", "items": { "type": "string" } },
+              "font_source": { "enum": ["google_fonts", "adobe_fonts", "self_hosted", "system", "unknown"] },
+              "font_asset_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+              "weight": { "type": ["string", "null"] },
+              "size": { "type": ["string", "null"] },
+              "line_height": { "type": ["string", "null"] },
+              "letter_spacing": { "type": ["string", "null"] },
+              "text_transform": { "type": ["string", "null"] },
+              "observation_type": { "$ref": "common.schema.json#/$defs/ObservationType" },
+              "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+            }
+          }
+        },
+        "spacing": { "type": "array", "items": { "$ref": "#/$defs/SimpleToken" } },
+        "radii": { "type": "array", "items": { "$ref": "#/$defs/SimpleToken" } },
+        "shadows": { "type": "array", "items": { "$ref": "#/$defs/SimpleToken" } },
+        "breakpoints": { "type": "array", "items": { "$ref": "#/$defs/SimpleToken" } }
+      }
+    },
+    "mobile_theme": {
+      "description": "Thème proposé pour l'app, dérivé de la charte. origin = observed si la valeur est reprise telle quelle d'un token observé.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colors", "fonts", "style_keywords"],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "background", "text"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/ThemeColor" },
+            "secondary": { "$ref": "#/$defs/ThemeColor" },
+            "accent": { "$ref": "#/$defs/ThemeColor" },
+            "background": { "$ref": "#/$defs/ThemeColor" },
+            "surface": { "$ref": "#/$defs/ThemeColor" },
+            "text": { "$ref": "#/$defs/ThemeColor" },
+            "text_on_primary": { "$ref": "#/$defs/ThemeColor" },
+            "navbar_bg": { "$ref": "#/$defs/ThemeColor" },
+            "navbar_text": { "$ref": "#/$defs/ThemeColor" }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "body"],
+          "properties": {
+            "heading": { "$ref": "#/$defs/ThemeFont" },
+            "body": { "$ref": "#/$defs/ThemeFont" }
+          }
+        },
+        "corner_style": { "enum": ["square", "slightly_rounded", "rounded", "pill", "unknown"] },
+        "photo_style": { "type": ["string", "null"] },
+        "style_keywords": { "type": "array", "items": { "type": "string" }, "maxItems": 8 },
+        "contrast_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["foreground", "background", "ratio", "passes_aa"],
+            "properties": {
+              "foreground": { "type": "string" },
+              "background": { "type": "string" },
+              "ratio": { "type": "number", "minimum": 1 },
+              "passes_aa": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "visual_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation", "observation_type", "evidence_refs"],
+        "properties": {
+          "observation": { "type": "string" },
+          "observation_type": { "$ref": "common.schema.json#/$defs/ObservationType" },
+          "evidence_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal", "rationale"],
+        "properties": {
+          "proposal": { "type": "string" },
+          "rationale": { "type": "string" },
+          "based_on_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pages_sampled", "logos_found", "screenshots_examined", "missing_items"],
+      "properties": {
+        "pages_sampled": { "type": "integer", "minimum": 0 },
+        "logos_found": { "type": "integer", "minimum": 0 },
+        "images_found": { "type": "integer", "minimum": 0 },
+        "elements_measured": { "type": "integer", "minimum": 0 },
+        "screenshots_examined": { "type": "integer", "minimum": 0 },
+        "vision_calls": { "type": "integer", "minimum": 0 },
+        "missing_items": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "SimpleToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "value", "observation_type", "source_refs"],
+      "properties": {
+        "token": { "type": "string" },
+        "value": { "type": "string" },
+        "observation_type": { "$ref": "common.schema.json#/$defs/ObservationType" },
+        "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/EvidenceSourceRef" } }
+      }
+    },
+    "ThemeColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "origin"],
+      "properties": {
+        "value": { "$ref": "common.schema.json#/$defs/HexColor" },
+        "origin": { "enum": ["observed", "adapted", "generated_proposal"] },
+        "based_on_token": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "ThemeFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "origin"],
+      "properties": {
+        "family": { "type": "string" },
+        "origin": { "enum": ["observed", "adapted", "generated_proposal"] },
+        "fallback": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

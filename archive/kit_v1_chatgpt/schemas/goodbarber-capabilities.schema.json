@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/goodbarber-capabilities.schema.json",
+  "title": "GoodBarber Capability Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observed_at",
+    "capabilities",
+    "manual_constraints"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "capability_id",
+          "tool_name",
+          "source",
+          "description",
+          "operation_type",
+          "verification_status"
+        ],
+        "properties": {
+          "capability_id": {
+            "type": "string"
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "api",
+              "mcp"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": "object"
+          },
+          "operation_type": {
+            "enum": [
+              "read",
+              "create",
+              "update",
+              "delete",
+              "publish",
+              "other"
+            ]
+          },
+          "required_permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "idempotency_strategy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verification_status": {
+            "enum": [
+              "schema_inspected",
+              "tested_sandbox",
+              "tested_live",
+              "unverified"
+            ]
+          },
+          "last_tested_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "manual_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task",
+          "reason"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

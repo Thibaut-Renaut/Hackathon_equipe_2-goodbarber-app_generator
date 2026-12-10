@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Final Decision Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "business_dna_ref",
+    "strategy_ref",
+    "brand_design_ref",
+    "content_package_ref",
+    "selected_fact_refs",
+    "excluded_fact_refs",
+    "unresolved_questions",
+    "app_blueprint_ref",
+    "decision_summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "business_dna_ref": {
+      "type": "string"
+    },
+    "strategy_ref": {
+      "type": "string"
+    },
+    "brand_design_ref": {
+      "type": "string"
+    },
+    "content_package_ref": {
+      "type": "string"
+    },
+    "competitive_report_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "selected_fact_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded_fact_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fact_ref",
+          "reason"
+        ],
+        "properties": {
+          "fact_ref": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unresolved_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "app_blueprint_ref": {
+      "type": "string"
+    },
+    "decision_summary": {
+      "type": "string"
+    }
+  }
+}

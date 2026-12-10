@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-content-items.schema.json",
+  "title": "LLM output — Content items",
+  "description": "Contenus structurés pour l'app. existing/adapted : fact_ids et source_document_ids obligatoires (vérifiés par le service). generated_proposal : jamais de fait nouveau (prix, date, nom propre) non présent dans les faits fournis ; generation_disclosure obligatoire.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "gaps"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["content_type", "origin_type", "title", "summary", "body_markdown", "category_label", "fact_ids", "source_document_ids", "asset_ids", "event", "offer", "place", "contact_points", "generation_disclosure"],
+        "properties": {
+          "content_type": { "type": "string", "enum": ["page", "article", "service", "product", "menu_item", "room", "event", "location", "faq", "testimonial", "promotion", "contact", "opening_hours", "team_member", "gallery", "video", "external_link", "open_data_record", "other"] },
+          "origin_type": { "type": "string", "enum": ["existing", "adapted", "generated_proposal"] },
+          "title": { "type": "string" },
+          "summary": { "type": ["string", "null"] },
+          "body_markdown": { "type": ["string", "null"] },
+          "category_label": { "type": ["string", "null"] },
+          "fact_ids": { "type": "array", "items": { "type": "string" } },
+          "source_document_ids": { "type": "array", "items": { "type": "string" } },
+          "asset_ids": { "type": "array", "items": { "type": "string" } },
+          "event": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["start", "end", "all_day", "registration_url"],
+                "properties": {
+                  "start": { "type": "string", "description": "ISO 8601" },
+                  "end": { "type": ["string", "null"] },
+                  "all_day": { "type": "boolean" },
+                  "registration_url": { "type": ["string", "null"] }
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["price_amount", "currency", "price_label", "booking_url"],
+                "properties": {
+                  "price_amount": { "type": ["number", "null"] },
+                  "currency": { "type": ["string", "null"] },
+                  "price_label": { "type": ["string", "null"] },
+                  "booking_url": { "type": ["string", "null"] }
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["address_formatted", "lat", "lon"],
+                "properties": {
+                  "address_formatted": { "type": ["string", "null"] },
+                  "lat": { "type": ["number", "null"] },
+                  "lon": { "type": ["number", "null"] }
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "contact_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "value"],
+              "properties": {
+                "kind": { "type": "string", "enum": ["phone", "email", "website", "facebook", "instagram", "linkedin", "x", "tiktok", "youtube", "whatsapp", "other"] },
+                "value": { "type": "string" }
+              }
+            }
+          },
+          "generation_disclosure": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "section_type", "proposed_action"],
+        "properties": {
+          "description": { "type": "string" },
+          "section_type": { "type": ["string", "null"] },
+          "proposed_action": { "type": "string", "enum": ["leave_section_out", "generated_proposal_for_review", "ask_user", "use_open_data", "targeted_search"] }
+        }
+      }
+    }
+  }
+}

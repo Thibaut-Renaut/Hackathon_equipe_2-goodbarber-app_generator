@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Fournisseur et modèle par rôle. Remplacer TO_FILL par des identifiants de modèles réellement disponibles pour l'équipe (vérifier sur la console du fournisseur). Aucun nom de modèle ne doit être codé en dur.",
+  "default_provider": "TO_FILL (openai | anthropic)",
+  "roles": {
+    "source_qualifier": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 },
+    "fact_extractor": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 },
+    "business_dna": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.2 },
+    "brand": { "provider": "default", "model": "TO_FILL_VISION_MODEL", "temperature": 0.2 },
+    "mobile_strategy": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.3 },
+    "content_architect": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.3 },
+    "app_architect": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0.2 },
+    "sync_mapper": { "provider": "default", "model": "TO_FILL_STRONG_MODEL", "temperature": 0 },
+    "qa_reviewer": { "provider": "default", "model": "TO_FILL_FAST_MODEL", "temperature": 0 }
+  }
+}

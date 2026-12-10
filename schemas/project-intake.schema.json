@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/project-intake.schema.json",
+  "title": "Project Intake",
+  "description": "Entrée du système : nom, description, lien(s) ou références. Au moins un nom ou une URL est requis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "created_at", "entity_name", "urls", "run_settings"],
+  "anyOf": [
+    { "properties": { "entity_name": { "type": "string", "minLength": 1 } } },
+    { "properties": { "urls": { "minItems": 1 } } }
+  ],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+    "entity_name": { "type": ["string", "null"] },
+    "description": { "type": ["string", "null"], "maxLength": 4000 },
+    "urls": { "type": "array", "items": { "type": "string", "format": "uri" }, "maxItems": 20 },
+    "references": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": { "enum": ["url", "text", "social_handle", "open_data_dataset", "file_path"] },
+          "value": { "type": "string", "minLength": 1 },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "organization_type_hint": {
+      "enum": ["business", "public_body", "association", "public_figure", "event", "tourism", "other", "unknown"]
+    },
+    "location_hint": { "type": ["string", "null"] },
+    "country": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+    "language": { "type": ["string", "null"] },
+    "run_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "autonomy", "limits_profile"],
+      "properties": {
+        "mode": {
+          "description": "live = vrais appels ; replay = rejoue un run enregistré (démo sur scène).",
+          "enum": ["live", "replay"]
+        },
+        "replay_run_id": { "anyOf": [{ "$ref": "common.schema.json#/$defs/RunId" }, { "type": "null" }] },
+        "autonomy": {
+          "description": "auto = aucune pause sauf seuils non atteints ; review_before_sync = une seule validation avant écriture GoodBarber (défaut) ; review_each_stage = pauses DNA + Blueprint + Sync.",
+          "enum": ["auto", "review_before_sync", "review_each_stage"]
+        },
+        "limits_profile": { "enum": ["demo", "full"] },
+        "max_cost_usd": { "type": ["number", "null"], "minimum": 0 },
+        "goodbarber_app_ref": {
+          "description": "Identifiant de l'app/template GoodBarber créé manuellement (format observé lors du spike P01).",
+          "type": ["string", "null"]
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "const": "replay" } } }, "then": { "required": ["replay_run_id"], "properties": { "replay_run_id": { "$ref": "common.schema.json#/$defs/RunId" } } } }
+      ]
+    }
+  }
+}

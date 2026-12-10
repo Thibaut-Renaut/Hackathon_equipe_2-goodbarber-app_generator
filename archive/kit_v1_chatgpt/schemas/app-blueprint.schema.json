@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/app-blueprint.schema.json",
+  "title": "GoodBarber App Blueprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "version",
+    "status",
+    "app_identity",
+    "strategy",
+    "brand",
+    "navigation",
+    "sections",
+    "content_refs",
+    "asset_refs",
+    "goodbarber_mapping",
+    "decision_log"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "sync_planned",
+        "partially_synced",
+        "synced",
+        "qa_failed",
+        "ready"
+      ]
+    },
+    "app_identity": {
+      "type": "object",
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "icon_asset_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "strategy": {
+      "type": "object",
+      "properties": {
+        "primary_objectives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audiences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "user_journeys": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "feature_recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "design_system_ref": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "object"
+        },
+        "typography": {
+          "type": "object"
+        },
+        "visual_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "navigation_id",
+              "label",
+              "section_ref",
+              "order"
+            ],
+            "properties": {
+              "navigation_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "section_ref": {
+                "type": "string"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "icon_suggestion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "section_id",
+          "name",
+          "purpose",
+          "section_intent",
+          "content_refs",
+          "priority"
+        ],
+        "properties": {
+          "section_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "section_intent": {
+            "type": "string"
+          },
+          "preferred_goodbarber_capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "fact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "content_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "goodbarber_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "blueprint_ref",
+          "mapping_status"
+        ],
+        "properties": {
+          "blueprint_ref": {
+            "type": "string"
+          },
+          "capability_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mapping_status": {
+            "enum": [
+              "direct",
+              "approximate",
+              "manual_required",
+              "unsupported",
+              "not_mapped"
+            ]
+          },
+          "goodbarber_object_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "decision_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision",
+          "rationale"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "alternatives_considered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

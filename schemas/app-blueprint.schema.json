@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/app-blueprint.schema.json",
+  "title": "App Blueprint",
+  "description": "Source de vérité produit, INDÉPENDANTE de GoodBarber : aucune référence à un outil ou endpoint GoodBarber ici. Le mapping vers les capacités réelles est dans goodbarber-sync-plan. Toute modification crée une nouvelle version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "status", "inputs", "app_identity", "strategy", "theme", "navigation", "home", "sections", "decision_log"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "parent_version": { "type": ["integer", "null"], "minimum": 1 },
+    "status": { "enum": ["draft", "in_review", "approved", "superseded"] },
+    "inputs": {
+      "description": "Artefacts versionnés utilisés pour produire ce blueprint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["business_dna_ref", "mobile_strategy_ref", "brand_design_ref", "content_package_ref"],
+      "properties": {
+        "business_dna_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "mobile_strategy_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "brand_design_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "content_package_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "capability_registry_ref": {
+          "description": "Si présent, le Final App Architect a pu tenir compte des capacités GoodBarber réelles pour choisir les section_type.",
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }]
+        }
+      }
+    },
+    "app_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "short_description", "language"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "short_description": { "type": "string", "maxLength": 300 },
+        "language": { "type": "string" },
+        "icon_asset_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "logo_asset_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } }
+      }
+    },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archetype", "objective_refs", "audience_refs"],
+      "properties": {
+        "archetype": { "type": "string" },
+        "objective_refs": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/ObjectiveId" } },
+        "audience_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AudienceId" } },
+        "feature_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FeatureId" } },
+        "pitch": { "description": "1 à 3 phrases expliquant pourquoi cette architecture pour cette organisation (affichée dans le Studio).", "type": ["string", "null"] }
+      }
+    },
+    "theme": {
+      "description": "Copie figée du mobile_theme retenu (pour que le blueprint soit autoportant), avec référence à sa source.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brand_design_ref", "colors", "fonts"],
+      "properties": {
+        "brand_design_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+        "colors": {
+          "type": "object",
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/HexColor" },
+          "required": ["primary", "background", "text"]
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "body"],
+          "properties": { "heading": { "type": "string" }, "body": { "type": "string" } }
+        },
+        "corner_style": { "type": ["string", "null"] }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "items"],
+      "properties": {
+        "pattern": { "enum": ["tab_bar", "side_menu", "grid_home", "tab_bar_with_more", "unknown"] },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "section_ref", "order"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+              "section_ref": { "$ref": "common.schema.json#/$defs/SectionId" },
+              "order": { "type": "integer", "minimum": 1 },
+              "icon_keyword": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hero_asset_ref", "headline", "highlight_section_refs"],
+      "properties": {
+        "hero_asset_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/AssetId" }, { "type": "null" }] },
+        "headline": { "type": "string", "maxLength": 120 },
+        "headline_origin": { "$ref": "common.schema.json#/$defs/ContentOrigin" },
+        "subheadline": { "type": ["string", "null"], "maxLength": 200 },
+        "highlight_section_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SectionId" } },
+        "primary_cta": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["label", "target"],
+          "properties": {
+            "label": { "type": "string", "maxLength": 30 },
+            "target": { "type": "string", "description": "sec_* ou URL" }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section_id", "section_type", "title", "purpose", "data_source", "content_refs", "priority", "rationale"],
+        "properties": {
+          "section_id": { "$ref": "common.schema.json#/$defs/SectionId" },
+          "section_type": { "$ref": "common.schema.json#/$defs/SectionType" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "purpose": { "type": "string" },
+          "layout_hint": { "enum": ["list", "cards", "grid", "carousel", "map", "calendar", "detail_page", "form", "webview", "unknown"] },
+          "data_source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "enum": ["static_content", "content_items", "open_data", "external_url", "rss_feed", "form", "none"] },
+              "url": { "type": ["string", "null"], "format": "uri" },
+              "open_data_source_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/SourceId" }, { "type": "null" }] }
+            }
+          },
+          "content_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ContentId" } },
+          "asset_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/AssetId" } },
+          "feature_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FeatureId" } },
+          "fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+          "priority": { "type": "integer", "minimum": 1 },
+          "rationale": { "type": "string", "minLength": 1 },
+          "contains_generated_content": { "type": "boolean" },
+          "fallback_section_types": {
+            "description": "Alternatives acceptables si le type n'est pas supporté par GoodBarber.",
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/SectionType" }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "data_source": { "properties": { "kind": { "const": "content_items" } } } } },
+            "then": { "properties": { "content_refs": { "minItems": 1 } } }
+          }
+        ]
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "final_decision_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] }
+      }
+    },
+    "decision_log": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "rationale"],
+        "properties": {
+          "decision": { "type": "string" },
+          "rationale": { "type": "string" },
+          "fact_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/FactId" } },
+          "alternatives_considered": { "type": "array", "items": { "type": "string" } },
+          "decided_by": { "enum": ["agent", "human", "rule"] }
+        }
+      }
+    }
+  }
+}

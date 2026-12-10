@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Prix saisis par l'équipe depuis les pages tarifaires officielles, avec date et source. null = coût non calculé (affiché comme tel, jamais estimé au hasard).",
+  "version": "TO_FILL_DATE",
+  "llm_per_million_tokens_usd": {
+    "TO_FILL_FAST_MODEL": {
+      "input": null,
+      "output": null,
+      "source_url": null
+    },
+    "TO_FILL_STRONG_MODEL": {
+      "input": null,
+      "output": null,
+      "source_url": null
+    },
+    "TO_FILL_VISION_MODEL": {
+      "input": null,
+      "output": null,
+      "source_url": null
+    }
+  },
+  "providers_per_call_usd": {
+    "exa_search": {
+      "price": null,
+      "source_url": null
+    },
+    "exa_find_similar": {
+      "price": null,
+      "source_url": null
+    },
+    "tavily_search": {
+      "price": null,
+      "source_url": null
+    },
+    "firecrawl_scrape": {
+      "price": null,
+      "source_url": null
+    },
+    "firecrawl_map": {
+      "price": null,
+      "source_url": null
+    },
+    "firecrawl_search": {
+      "price": null,
+      "source_url": null
+    }
+  }
+}

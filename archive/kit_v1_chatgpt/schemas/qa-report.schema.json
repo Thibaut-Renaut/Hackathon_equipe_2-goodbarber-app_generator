@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quality Assurance Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "overall_status",
+    "checks",
+    "blocking_issues",
+    "recommended_actions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "overall_status": {
+      "enum": [
+        "passed",
+        "passed_with_warnings",
+        "failed",
+        "blocked"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "category",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "schema",
+              "provenance",
+              "coverage",
+              "content",
+              "brand",
+              "navigation",
+              "asset_rights",
+              "goodbarber_compatibility",
+              "sync",
+              "security",
+              "preview"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "warning",
+              "failed",
+              "not_run"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "related_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        }
+      }
+    },
+    "coverage_summary": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "integer"
+        },
+        "documents": {
+          "type": "integer"
+        },
+        "facts": {
+          "type": "integer"
+        },
+        "assets": {
+          "type": "integer"
+        },
+        "unprocessed_items": {
+          "type": "integer"
+        }
+      }
+    },
+    "blocking_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Profils de limites. Le profil est choisi dans project-intake.run_settings.limits_profile. Valeurs à ajuster après mesure (run-metrics).",
+  "profiles": {
+    "demo": {
+      "discovery": {
+        "max_sources": 12,
+        "min_source_relevance": 0.35,
+        "open_data_max_datasets": 3,
+        "max_queries_per_provider": {
+          "exa": 4,
+          "tavily": 4,
+          "firecrawl_search": 2
+        },
+        "exa_find_similar": true
+      },
+      "crawling": {
+        "max_pages_official_site": 15,
+        "max_pages_third_party": 5,
+        "max_depth": 2,
+        "max_concurrency": 4,
+        "request_timeout_seconds": 25,
+        "max_document_bytes": 3000000,
+        "playwright_pages": 3,
+        "max_assets_per_page": 30,
+        "crawl4ai_fallback": true
+      },
+      "extraction": {
+        "max_chunk_chars": 6000,
+        "chunk_overlap_chars": 300,
+        "max_parallel_llm_calls": 6,
+        "max_repair_attempts": 1,
+        "require_verified_quote": true
+      },
+      "gap_filler": {
+        "enabled": true,
+        "max_passes": 1,
+        "max_queries": 3
+      },
+      "assets": {
+        "max_download_mb": 15,
+        "vision_calls_max": 2,
+        "generate_images": false
+      },
+      "run": {
+        "max_cost_usd": 3.0,
+        "max_duration_seconds": 600
+      }
+    },
+    "full": {
+      "discovery": {
+        "max_sources": 40,
+        "min_source_relevance": 0.3,
+        "open_data_max_datasets": 6,
+        "max_queries_per_provider": {
+          "exa": 8,
+          "tavily": 8,
+          "firecrawl_search": 4
+        },
+        "exa_find_similar": true
+      },
+      "crawling": {
+        "max_pages_official_site": 60,
+        "max_pages_third_party": 20,
+        "max_depth": 3,
+        "max_concurrency": 4,
+        "request_timeout_seconds": 25,
+        "max_document_bytes": 5000000,
+        "playwright_pages": 6,
+        "max_assets_per_page": 40,
+        "crawl4ai_fallback": true
+      },
+      "extraction": {
+        "max_chunk_chars": 8000,
+        "chunk_overlap_chars": 400,
+        "max_parallel_llm_calls": 6,
+        "max_repair_attempts": 1,
+        "require_verified_quote": true
+      },
+      "gap_filler": {
+        "enabled": true,
+        "max_passes": 2,
+        "max_queries": 6
+      },
+      "assets": {
+        "max_download_mb": 40,
+        "vision_calls_max": 4,
+        "generate_images": false
+      },
+      "run": {
+        "max_cost_usd": 10.0,
+        "max_duration_seconds": 2400
+      }
+    }
+  },
+  "security": {
+    "respect_robots_and_site_terms": true,
+    "allow_private_networks": false,
+    "allowed_schemes": [
+      "http",
+      "https"
+    ]
+  },
+  "goodbarber": {
+    "dry_run_by_default": true,
+    "require_human_approval_for_writes": true,
+    "allow_delete": false,
+    "allow_publish": false,
+    "require_post_sync_verification": true,
+    "abort_on_ambiguous_state": true
+  }
+}

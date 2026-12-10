@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/goodbarber-sync-plan.schema.json",
+  "title": "GoodBarber Sync Plan",
+  "description": "Mapping blueprint → capacités GoodBarber réelles + liste ordonnée d'opérations (dry-run, diff, approbation, exécution, vérification). Seul artefact contenant des noms d'outils GoodBarber.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "version", "blueprint_ref", "capability_registry_ref", "status", "mappings", "operations", "manual_checklist"],
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "blueprint_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+    "capability_registry_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
+    "status": { "enum": ["draft", "dry_run_ok", "dry_run_failed", "awaiting_approval", "approved", "executing", "partially_synced", "synced", "verified", "failed", "aborted_ambiguous_state"] },
+    "remote_state_snapshot_path": { "description": "Lecture de l'état distant avant planification (évite les doublons).", "type": ["string", "null"] },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blueprint_element", "mapping_status", "rationale"],
+        "properties": {
+          "blueprint_element": {
+            "description": "sec_* pour une rubrique, ou 'theme.colors.primary', 'navigation', 'app_identity.icon'...",
+            "type": "string"
+          },
+          "mapping_status": { "enum": ["direct", "approximate", "manual_required", "unsupported", "not_mapped"] },
+          "capability_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CapabilityId" } },
+          "chosen_alternative": { "type": ["string", "null"] },
+          "rationale": { "type": "string" },
+          "decided_by": { "enum": ["rule", "agent", "human"] }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op_id", "order", "capability_ref", "tool_name", "operation_type", "arguments", "idempotency_key", "target_element", "expected_effect", "status"],
+        "properties": {
+          "op_id": { "$ref": "common.schema.json#/$defs/SyncOperationId" },
+          "order": { "type": "integer", "minimum": 1 },
+          "depends_on": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SyncOperationId" } },
+          "capability_ref": { "$ref": "common.schema.json#/$defs/CapabilityId" },
+          "tool_name": { "type": "string" },
+          "operation_type": { "enum": ["read", "create", "update", "upload_asset", "other"] },
+          "arguments": { "description": "Validés contre capability.input_schema avant exécution.", "type": "object" },
+          "arguments_valid": { "type": ["boolean", "null"] },
+          "idempotency_key": { "type": "string", "minLength": 1 },
+          "target_element": { "type": "string" },
+          "expected_effect": { "type": "string" },
+          "status": { "enum": ["planned", "approved", "executing", "executed", "verified", "failed", "skipped", "rolled_back_manually"] },
+          "result": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "remote_id": { "type": ["string", "null"] },
+              "response_path": { "type": ["string", "null"] },
+              "error_code": { "type": ["string", "null"] },
+              "error_message": { "type": ["string", "null"] },
+              "executed_at": { "type": ["string", "null"], "format": "date-time" },
+              "verified_at": { "type": ["string", "null"], "format": "date-time" },
+              "verification_note": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "remote_id_map": {
+      "description": "blueprint_element → identifiant GoodBarber retourné.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "manual_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "reason", "done"],
+        "properties": {
+          "task": { "type": "string" },
+          "reason": { "type": "string" },
+          "blueprint_element": { "type": ["string", "null"] },
+          "done": { "type": "boolean" },
+          "estimated_minutes": { "type": ["number", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["validation_decision_ref"],
+      "properties": {
+        "validation_decision_ref": { "$ref": "common.schema.json#/$defs/ValidationDecisionId" }
+      }
+    },
+    "preview": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "preview_url": { "type": ["string", "null"], "format": "uri" },
+        "screenshot_paths": { "type": "array", "items": { "type": "string" } },
+        "captured_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["approved", "executing", "partially_synced", "synced", "verified"] } } },
+      "then": { "required": ["approval"], "properties": { "approval": { "type": "object" } } }
+    }
+  ]
+}

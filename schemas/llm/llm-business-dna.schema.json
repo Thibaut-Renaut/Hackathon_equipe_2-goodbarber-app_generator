@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/llm/llm-business-dna.schema.json",
+  "title": "LLM output — Business DNA",
+  "description": "Le LLM consolide des faits fournis (avec leurs fact_id). Toute valeur observée cite des fact_ids existants ; toute inférence donne sa raison. Le service rejette les fact_ids inconnus et calcule la complétude.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity", "audiences", "modules", "contradictions", "gaps", "questions_for_user"],
+  "properties": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_name", "aliases", "organization_type", "sector_labels", "one_line_summary", "summary_fact_ids"],
+      "properties": {
+        "primary_name": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "organization_type": { "type": "string", "enum": ["business", "public_body", "association", "public_figure", "event", "tourism", "other", "unknown"] },
+        "sector_labels": { "type": "array", "items": { "type": "string" } },
+        "one_line_summary": { "type": ["string", "null"] },
+        "summary_fact_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "audiences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "needs", "origin", "reason", "fact_ids"],
+        "properties": {
+          "label": { "type": "string" },
+          "needs": { "type": "array", "items": { "type": "string" } },
+          "origin": { "type": "string", "enum": ["observed", "inferred"] },
+          "reason": { "type": ["string", "null"] },
+          "fact_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "activity_and_offerings", "locations_and_contact", "audiences", "positioning_and_value_proposition", "brand_personality_and_voice", "digital_presence", "content_inventory", "history_and_events", "competitors_and_market", "business_goals", "operational_information"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/Module" },
+        "activity_and_offerings": { "$ref": "#/$defs/Module" },
+        "locations_and_contact": { "$ref": "#/$defs/Module" },
+        "audiences": { "$ref": "#/$defs/Module" },
+        "positioning_and_value_proposition": { "$ref": "#/$defs/Module" },
+        "brand_personality_and_voice": { "$ref": "#/$defs/Module" },
+        "digital_presence": { "$ref": "#/$defs/Module" },
+        "content_inventory": { "$ref": "#/$defs/Module" },
+        "history_and_events": { "$ref": "#/$defs/Module" },
+        "competitors_and_market": { "$ref": "#/$defs/Module" },
+        "business_goals": { "$ref": "#/$defs/Module" },
+        "operational_information": { "$ref": "#/$defs/Module" }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact_ids", "description", "proposed_rule"],
+        "properties": {
+          "fact_ids": { "type": "array", "items": { "type": "string" } },
+          "description": { "type": "string" },
+          "proposed_rule": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "description", "recommended_action", "suggested_query"],
+        "properties": {
+          "module": { "type": "string" },
+          "description": { "type": "string" },
+          "recommended_action": { "type": "string", "enum": ["targeted_search", "crawl_more_pages", "ask_user", "open_data_lookup", "accept_gap"] },
+          "suggested_query": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "questions_for_user": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "Module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "observed", "inferred", "notes"],
+      "properties": {
+        "status": { "type": "string", "enum": ["complete", "partial", "not_found", "not_accessible", "not_applicable", "unknown"] },
+        "observed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "value_text", "fact_ids", "valid_from", "valid_to"],
+            "properties": {
+              "field": { "type": "string" },
+              "value_text": { "type": "string" },
+              "fact_ids": { "type": "array", "items": { "type": "string" } },
+              "valid_from": { "type": ["string", "null"] },
+              "valid_to": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "inferred": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "value_text", "reason", "fact_ids", "self_confidence"],
+            "properties": {
+              "field": { "type": "string" },
+              "value_text": { "type": "string" },
+              "reason": { "type": "string" },
+              "fact_ids": { "type": "array", "items": { "type": "string" } },
+              "self_confidence": { "type": "number" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
