@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '../ui/cn'
+import { useGbRootClass } from './useGbRootClass'
 import './gb-create.css'
 
 /** État d'une étape de la barre (styles de la référence : active = contour corail, done = pastille corail cochée). */
@@ -16,13 +17,7 @@ export interface GbStep {
  * Pas de navigation du Studio.
  */
 export function GbPage({ steps, phone, footer, children }: { steps: GbStep[]; phone: ReactNode; footer?: ReactNode; children: ReactNode }) {
-  // Neutralise l'échelle rem du Studio (agrandie sur écran de projection) et son fond papier, le temps de la page.
-  useEffect(() => {
-    const root = document.documentElement
-    root.classList.add('gb-create-html')
-    return () => root.classList.remove('gb-create-html')
-  }, [])
-
+  useGbRootClass()
   return (
     <div className="gb-create">
       <GbHeader steps={steps} />
@@ -39,8 +34,12 @@ export function GbPage({ steps, phone, footer, children }: { steps: GbStep[]; ph
   )
 }
 
-function GbHeader({ steps }: { steps: GbStep[] }) {
-  const currentIndex = Math.max(0, steps.findIndex((step) => step.state === 'active'))
+/**
+ * En-tête fixe : logo, barre d'étapes (page /) et zone de droite libre.
+ * Sans `steps` (page /generate, P10E) : pas de barre d'étapes, la scène porte son propre indicateur.
+ */
+export function GbHeader({ steps, right }: { steps?: GbStep[]; right?: ReactNode }) {
+  const currentIndex = steps ? Math.max(0, steps.findIndex((step) => step.state === 'active')) : 0
   return (
     <header className="gb-header">
       <div className="gb-header-inner">
@@ -49,31 +48,33 @@ function GbHeader({ steps }: { steps: GbStep[] }) {
             <img src="/gb-create/logo-goodbarber.svg" alt="GoodBarber" width={177} height={38} />
           </a>
         </div>
-        <div className="gb-steps-wrapper">
-          <ol className="gb-steps" aria-label="Steps">
-            {steps.map((step, index) => (
-              <li
-                key={step.label}
-                className={cn('gb-step', step.state === 'active' && 'is-active', step.state === 'done' && 'is-done')}
-                aria-current={step.state === 'active' ? 'step' : undefined}
-              >
-                <StepNumber number={index + 1} />
-                <span className="gb-step-label">
-                  {step.label}
-                  {step.state === 'done' && <span className="sr-only"> (done)</span>}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="gb-steps-legend" aria-hidden="true">
-            <span className="gb-steps-legend-count">
-              Step {currentIndex + 1} of {steps.length}
-            </span>
-            <span>·</span>
-            <span className="gb-steps-legend-name">{steps[currentIndex]?.label}</span>
+        {steps && (
+          <div className="gb-steps-wrapper">
+            <ol className="gb-steps" aria-label="Steps">
+              {steps.map((step, index) => (
+                <li
+                  key={step.label}
+                  className={cn('gb-step', step.state === 'active' && 'is-active', step.state === 'done' && 'is-done')}
+                  aria-current={step.state === 'active' ? 'step' : undefined}
+                >
+                  <StepNumber number={index + 1} />
+                  <span className="gb-step-label">
+                    {step.label}
+                    {step.state === 'done' && <span className="sr-only"> (done)</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="gb-steps-legend" aria-hidden="true">
+              <span className="gb-steps-legend-count">
+                Step {currentIndex + 1} of {steps.length}
+              </span>
+              <span>·</span>
+              <span className="gb-steps-legend-name">{steps[currentIndex]?.label}</span>
+            </div>
           </div>
-        </div>
-        <div className="gb-header-right" />
+        )}
+        <div className="gb-header-right">{right}</div>
       </div>
     </header>
   )

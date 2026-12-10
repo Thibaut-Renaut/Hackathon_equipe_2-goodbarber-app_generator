@@ -67,7 +67,7 @@ export function normalizeUrl(raw: string): string | null {
   return url.href
 }
 
-const INVALID_URL = 'Enter a valid web address, for example https://www.example.com'
+const INVALID_URL = 'Enter a valid web address.'
 
 /** Erreurs du formulaire (aucune clé `form`, `description`, `website` et références vides si tout est valable). */
 export function validateIntake(form: IntakeForm): IntakeErrors {
@@ -94,7 +94,7 @@ export function validateIntake(form: IntakeForm): IntakeErrors {
   }
 
   const hasLink = Boolean(website) || form.references.some((raw) => raw.trim())
-  if (!form.name.trim() && !hasLink) errors.form = 'Fill in at least your name, your website or one other link.'
+  if (!form.name.trim() && !hasLink) errors.form = 'Add at least a name, a website or a link.'
 
   return errors
 }

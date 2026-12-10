@@ -87,3 +87,5 @@ Statuts : **Adopté**, **Remplacé** (par l'ADR indiqué), **À valider** (dépe
 ## Règle
 
 Toute nouvelle décision structurante = nouvelle ligne ici (ID, statut, motif) avant implémentation. Une modification de schéma incrémente `schema_version`, met à jour exemples et `invalid_cases.json`, et doit passer `tools/validate_kit.py`.
+
+| ADR-073 | P10E : /generate = formulaire sur un seul écran + scène animée. Dépendance `motion` validée (LazyMotion + domMax, chargée avec la seule page /generate ; chunk 5,5 → 60,8 kB gzip). Fond Aurora Hero (Vengeance UI, MIT) adapté en CSS (transform seulement, effet cannelé réservé à Chromium, repli flouté ailleurs). Barre d’\étapes retirée de /generate seulement ; la file d’ffichage (1,5 s par phrase) est visuelle, la logique du run est inchangée. |

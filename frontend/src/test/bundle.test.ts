@@ -29,4 +29,16 @@ describe('découpage du bundle', () => {
       expect(staticImports(read(file)).filter((source) => source.endsWith('/BlueprintPhone')), file).toEqual([])
     }
   })
+
+  it('motion n’est importé que par la page /generate et sa scène (rien pour / ni le Studio)', () => {
+    const files = (dir: string): string[] =>
+      readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? files(path.join(dir, entry.name)) : /\.tsx?$/.test(entry.name) && !dir.startsWith('test') ? [path.join(dir, entry.name).replaceAll('\\', '/')] : [],
+      )
+    const all = files('.').map((file) => file.replace(/^\.\//, ''))
+    const usesMotion = all.filter((file) => staticImports(read(file)).some((source) => source === 'motion' || source.startsWith('motion/')))
+    expect(usesMotion.sort()).toEqual(['components/create/GenerationScene.tsx', 'pages/Generate.tsx'])
+    const importsScene = all.filter((file) => staticImports(read(file)).some((source) => source.endsWith('/GenerationScene')))
+    expect(importsScene).toEqual(['pages/Generate.tsx'])
+  })
 })

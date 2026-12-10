@@ -40,7 +40,7 @@ describe('formulaire → project-intake', () => {
 
   it('aucun champ rempli : erreur « au moins un nom ou un lien »', () => {
     const errors = validateIntake(EMPTY_FORM)
-    expect(errors.form).toMatch(/at least your name, your website or one other link/)
+    expect(errors.form).toMatch(/at least a name, a website or a link/)
     expect(hasErrors(errors)).toBe(true)
   })
 

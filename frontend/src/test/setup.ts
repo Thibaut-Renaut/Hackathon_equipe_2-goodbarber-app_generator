@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { MotionGlobalConfig } from 'motion/react'
 import { afterEach, beforeEach, vi } from 'vitest'
+
+// motion (scène de /generate) : animations terminées immédiatement en test (sorties comprises).
+MotionGlobalConfig.skipAnimations = true
 
 /** Largeur d'écran simulée pour les media queries (jsdom n'implémente pas matchMedia). */
 let viewportWidth = 1920
