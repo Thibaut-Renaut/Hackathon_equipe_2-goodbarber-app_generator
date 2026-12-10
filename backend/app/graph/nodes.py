@@ -18,11 +18,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from langgraph.types import interrupt
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.agents.base import load_prompt, run_agent, untrusted
+from app.agents.brand import BrandAgent, BrandInputs
 from app.contracts.schema_registry import schema_version, validate
 from app.core.config import get_settings
 from app.core.costs import CostTracker
@@ -37,6 +39,7 @@ from app.providers.goodbarber.gateway import GoodBarberGateway
 from app.providers.llm import LLMClient
 from app.services import context_builder as cb
 from app.services import converters
+from app.services.assets import AssetInventoryService, AssetPage
 from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
 from app.services.capability_registry import CapabilityRegistry
@@ -58,6 +61,7 @@ from app.services.mechanical import extract as mechanical_extract
 from app.services.opendata import OpenDataService, records_document
 from app.services.qa_rules import run_qa
 from app.services.report import markdown_report, run_metrics
+from app.services.style_sampler import ComputedStyleSampler, SamplePage
 from app.services.sync_executor import SyncExecutor
 from app.services.sync_planner import SyncPlanner
 from app.storage.artifacts import ArtifactStore
@@ -84,6 +88,9 @@ class PipelineDeps:
     # P05 : moteurs de recherche ({"exa": …, "tavily": …, "firecrawl_search": …}) et client open data
     searchers: dict[str, Any] = field(default_factory=dict)
     open_data: Any | None = None
+    # P07 : charte par l'agent brand (mesures ComputedStyleSampler + médias téléchargés + vision).
+    # False (tests du graphe) : charte déterministe minimale de P04 seulement.
+    brand_agent: bool = False
 
     def __post_init__(self) -> None:
         self.facts = FactRepository(self.sessions)
@@ -1062,6 +1069,10 @@ class PipelineNodes:
             paths = self._paths(state["project_id"])
             documents = self._documents(state, official_only=True)  # charte : site officiel seul
             inventory = self._load(state, "asset_inventory")
+            if self.d.brand_agent and documents:
+                agent_out = await self._brand_with_agent(state, documents, inventory)
+                if agent_out is not None:
+                    return agent_out
             renderer_dir = paths.shots
             async with self.d.renderer_factory(renderer_dir) as renderer:
                 outcome = await extract_brand_minimal(
@@ -1082,6 +1093,113 @@ class PipelineNodes:
             )
 
         return await self._node(state, "brand_extraction", body)
+
+    async def _brand_with_agent(
+        self, state: PipelineState, documents: list[dict[str, Any]], inventory: dict[str, Any]
+    ) -> NodeOutput | None:
+        """Charte P07 (Ylan) : styles calculés sur les pages clés, médias téléchargés et analysés,
+        agent `brand` (vision) qui n'attribue que des rôles aux valeurs mesurées. None ⇒ repli sur la
+        charte minimale (rendu refusé, aucune mesure, ou aucune couleur principale observée : le secours
+        Firecrawl s'en charge)."""
+        import httpx
+
+        from app.core.security import UrlSafety
+
+        paths = self._paths(state["project_id"])
+        profile = self._profile_name(state)
+        ctx = self._ctx(state, "brand_extraction")
+        intake = self._load(state, "project_intake")
+        registry = self._load(state, "source_registry")
+        entity = intake.get("entity_name") or registry["entity_resolution"]["primary_name"]
+        settings = get_settings()
+        max_pages = settings.config["brand"]["pipeline"]["sample_pages"].get(profile, 1)
+        pages = [SamplePage(d["url"], d["document_id"]) for d in documents if d.get("url")][:max_pages]
+        async with self.d.renderer_factory(paths.shots) as renderer:
+            sampler = ComputedStyleSampler(renderer, paths=paths, settings=settings, profile=profile)
+            sample = await sampler.sample(pages, ctx)
+        if not sample.measures:
+            await self._warn(
+                state,
+                "brand_extraction",
+                AppError(
+                    ErrorCode.provider_error, "Agent brand : aucune page mesurée, charte minimale", True
+                ),
+            )
+            return None
+        tokens = sampler.derive_design_tokens(sample)
+        by_doc = {d["document_id"]: d for d in documents}
+        asset_pages = []
+        for measure in sample.measures:
+            doc = by_doc.get(measure.document_id)
+            html = read_text(paths, doc["storage"]["html_path"]) if doc else None
+            if html:
+                asset_pages.append(
+                    AssetPage(
+                        measure.final_url, measure.document_id, html, [f["url"] for f in tokens.font_files]
+                    )
+                )
+        domains = {
+            src["domain"]
+            for src in registry["sources"]
+            if src.get("officiality") in ("confirmed_official", "likely_official")
+        } or {urlsplit(documents[0]["url"]).hostname or ""}
+        async with httpx.AsyncClient() as client:
+            assets = await AssetInventoryService(
+                paths=paths,
+                official_domains=domains,
+                client=client,
+                settings=settings,
+                url_safety=UrlSafety(),
+                profile=profile,
+            ).build(asset_pages, ctx, entity_name=entity)
+        font_ids = {
+            a["source_url"]: a["asset_id"] for a in assets.inventory["assets"] if a["asset_type"] == "font"
+        }
+        tokens = sampler.derive_design_tokens(sample, font_asset_ids=font_ids)
+        agent = BrandAgent(self.d.llm, settings=settings, profile=profile)
+        pipeline_cfg = settings.config["brand"]["pipeline"]
+        agent.vision_calls_max = min(agent.vision_calls_max, pipeline_cfg["vision_calls"].get(profile, 1))
+        result = await agent.run(
+            BrandInputs(state["project_id"], entity, intake.get("organization_type"), sample, tokens, assets),
+            ctx,
+            version=self._next_version(state["project_id"], "brand_design"),
+        )
+        design = result.brand_design
+        primary = design["mobile_theme"]["colors"].get("primary") or {}
+        if primary.get("origin") != "observed" and self._branding(state) is not None:
+            await self._warn(
+                state,
+                "brand_extraction",
+                AppError(
+                    ErrorCode.provider_error,
+                    "Agent brand : aucune couleur principale observée, charte minimale (secours Firecrawl)",
+                    True,
+                ),
+            )
+            return None
+        # inventaire enrichi : médias téléchargés et analysés (P07) + ceux de l'extraction mécanique non revus
+        seen = {a["source_url"] for a in assets.inventory["assets"]}
+        merged = {
+            **assets.inventory,
+            "assets": assets.inventory["assets"]
+            + [a for a in inventory["assets"] if a["source_url"] not in seen],
+        }
+        for asset in assets.inventory["assets"]:
+            self.d.assets.upsert(state["project_id"], asset)
+        inventory_ref = self._save(state, "asset_inventory", merged)
+        ref = self._save(state, "brand_design", design)
+        warnings = [f"correction du service : {c}" for c in result.corrections[:10]]
+        if result.fallback_used:
+            warnings.append("charte produite sans IA (repli déterministe de l'agent brand)")
+        warnings += [f"agent brand : {e.get('message')}" for e in result.errors[:3]]
+        warnings += [f"média : {e.get('message')}" for e in assets.errors[:5]]
+        return NodeOutput(
+            "brand_design",
+            ref,
+            design,
+            warnings=warnings,
+            refs={"asset_inventory": inventory_ref},
+        )
 
     async def mobile_strategy(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:

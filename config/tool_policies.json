@@ -68,12 +68,14 @@
         "firecrawl_scrape",
         "llm_vision",
         "llm_structured",
-        "filesystem_read"
+        "filesystem_read",
+        "http_get",
+        "filesystem_write_project"
       ],
       "allowed_domains": [
         "registry"
       ],
-      "max_calls": 8,
+      "max_calls": 60,
       "timeout_seconds": 60,
       "max_retries": 1,
       "max_input_tokens_per_call": 30000,

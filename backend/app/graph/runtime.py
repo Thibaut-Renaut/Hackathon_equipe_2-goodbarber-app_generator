@@ -64,6 +64,7 @@ async def live_runner() -> AsyncIterator[PipelineRunner]:
         data_dir=settings.data_dir,
         searchers={"exa": exa, "tavily": tavily, "firecrawl_search": crawler},
         open_data=open_data,
+        brand_agent=True,  # P07 : mesure fine + médias téléchargés + agent brand (vision)
     )
     checkpoint_path().parent.mkdir(parents=True, exist_ok=True)
     try:

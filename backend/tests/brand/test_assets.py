@@ -238,10 +238,10 @@ async def test_non_media_and_corrupt_files(local_site, paths, settings, client):
 
 
 async def test_node_policy_is_applied(local_site, paths, settings, client):
-    """Le nœud brand_extraction n'a pas `http_get` dans config/tool_policies.json : rien n'est téléchargé,
-    chaque refus est tracé (le nœud qui télécharge les médias reste à décider, voir rapport P07)."""
+    """Un nœud sans `http_get` dans config/tool_policies.json (ici `source_discovery`) ne télécharge rien :
+    chaque refus est tracé. (`brand_extraction` a reçu `http_get` : ADR-062.)"""
     result = await service(paths, settings, client).build(
-        [page_of(local_site, "hotel.html", "doc_HOTEL")], make_ctx("brand_extraction")
+        [page_of(local_site, "hotel.html", "doc_HOTEL")], make_ctx("source_discovery")
     )
     network = [a for a in result.inventory["assets"] if "#inline" not in a["source_url"]]
     assert all(a["download_status"] == "skipped" for a in network)
