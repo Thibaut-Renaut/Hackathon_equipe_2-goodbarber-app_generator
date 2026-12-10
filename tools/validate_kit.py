@@ -20,6 +20,8 @@ SCHEMAS = ROOT / "schemas"
 EXAMPLES = SCHEMAS / "examples"
 BASE_URI = "https://example.local/schemas/"
 SCHEMA_VERSION = "2.0.0"
+# Schémas dont la version a évolué depuis 2.0.0 (une ligne par évolution, voir docs/DECISIONS.md).
+SCHEMA_VERSIONS = {"agent-result": "2.1.0"}  # ADR-043 : output_type « none »
 
 # Exemples qui ne sont pas dans examples/valid (le fichier de config fait office d'exemple).
 EXAMPLE_OVERRIDES = {"tool-policy": ROOT / "config" / "tool_policies.json"}
@@ -145,8 +147,9 @@ def main() -> int:
         is_llm = name.startswith("llm/")
         if name != "common" and not is_llm:
             sv = s.get("properties", {}).get("schema_version", {})
-            if "schema_version" not in s.get("required", []) or sv.get("const") != SCHEMA_VERSION:
-                fail(f"[version] {name}: schema_version requise avec const {SCHEMA_VERSION}")
+            expected_version = SCHEMA_VERSIONS.get(name, SCHEMA_VERSION)
+            if "schema_version" not in s.get("required", []) or sv.get("const") != expected_version:
+                fail(f"[version] {name}: schema_version requise avec const {expected_version}")
             else:
                 ok()
         if is_llm:

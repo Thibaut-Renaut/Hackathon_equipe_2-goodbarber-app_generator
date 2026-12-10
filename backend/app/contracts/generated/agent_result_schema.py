@@ -29,6 +29,7 @@ class OutputType(Enum):
     validation_decision = 'validation_decision'
     qa_report = 'qa_report'
     run_metrics = 'run_metrics'
+    none = 'none'
 
 
 class Status(Enum):
@@ -80,7 +81,7 @@ class AgentNodeResultEnvelope(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    schema_version: Literal['2.0.0']
+    schema_version: Literal['2.1.0']
     project_id: common_schema.ProjectId
     run_id: common_schema.RunId
     node_id: str

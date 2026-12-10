@@ -38,6 +38,11 @@ def schema_names() -> list[str]:
     return sorted(_load()[1])
 
 
+def schema_version(name: str) -> str:
+    """Valeur imposée de `schema_version` pour un schéma canonique (lue dans le fichier, jamais recopiée)."""
+    return _load()[1][name]["properties"]["schema_version"]["const"]
+
+
 @lru_cache
 def _validator(name: str) -> Draft202012Validator:
     registry, by_name = _load()

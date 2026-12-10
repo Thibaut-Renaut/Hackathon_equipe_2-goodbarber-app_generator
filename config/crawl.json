@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Priorisation déterministe des pages du site officiel (CrawlPlanner). Version minimale P04 : l'accueil d'abord, puis les pages dont l'URL ou le titre contient un mot-clé (poids le plus fort retenu), puis les autres. P05 enrichit ces règles. max_pages_minimal : nombre de pages scrapées par la tranche verticale (mission P04 : 5).",
+  "max_pages_minimal": 5,
+  "home_score": 1.0,
+  "default_score": 0.3,
+  "excluded_extensions": [".xml", ".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico", ".zip", ".mp3", ".mp4", ".css", ".js", ".json", ".txt"],
+  "excluded_path_keywords": ["wp-admin", "wp-login", "/feed", "/tag/", "/author/", "/cart", "/panier", "/checkout", "/login", "/account", "/mon-compte", "?replytocom", "/wp-json"],
+  "priority_keywords": [
+    { "weight": 0.9, "keywords": ["a-propos", "apropos", "about", "qui-sommes", "presentation", "notre-histoire", "histoire", "equipe"] },
+    { "weight": 0.85, "keywords": ["contact", "acces", "horaires", "hours", "infos-pratiques", "informations-pratiques", "nous-trouver"] },
+    { "weight": 0.8, "keywords": ["services", "offres", "offre", "produits", "products", "chambres", "rooms", "menu", "carte", "tarifs", "prix", "pricing", "activites", "prestations"] },
+    { "weight": 0.7, "keywords": ["actualites", "actualite", "news", "blog", "evenements", "evenement", "events", "agenda"] },
+    { "weight": 0.6, "keywords": ["faq", "questions"] }
+  ]
+}

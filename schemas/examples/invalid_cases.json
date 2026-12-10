@@ -29,7 +29,10 @@
     { "id": "validation.needs_changes_empty", "schema": "validation-decision", "patch": [{ "op": "replace", "path": "/decision", "value": "needs_changes" }, { "op": "replace", "path": "/comments", "value": [] }], "rule": "needs_changes ⇒ patch ou commentaire" },
     { "id": "agent_result.data_mismatch", "schema": "agent-result", "patch": [{ "op": "replace", "path": "/output_type", "value": "business_dna" }], "rule": "data validé selon output_type" },
     { "id": "agent_result.failed_without_error", "schema": "agent-result", "patch": [{ "op": "replace", "path": "/status", "value": "failed" }], "rule": "failed ⇒ au moins une erreur" },
-    { "id": "policy.write_tool_without_write_access", "schema": "tool-policy", "patch": [{ "op": "replace", "path": "/policies/11/write_access", "value": false }], "rule": "goodbarber_write ⇒ write_access" },
+    { "id": "agent_result.none_with_data", "schema": "agent-result", "patch": [{ "op": "replace", "path": "/output_type", "value": "none" }, { "op": "replace", "path": "/artifact_ref", "value": null }], "rule": "output_type none ⇒ data null" },
+    { "id": "agent_result.none_with_artifact_ref", "schema": "agent-result", "patch": [{ "op": "replace", "path": "/output_type", "value": "none" }, { "op": "replace", "path": "/data", "value": null }], "rule": "output_type none ⇒ artifact_ref null" },
+    { "id": "agent_result.old_schema_version", "schema": "agent-result", "patch": [{ "op": "replace", "path": "/schema_version", "value": "2.0.0" }], "rule": "agent-result est en 2.1.0" },
+    { "id": "policy.write_tool_without_write_access", "schema": "tool-policy", "patch": [{ "op": "replace", "path": "/policies/12/write_access", "value": false }], "rule": "goodbarber_write ⇒ write_access" },
     { "id": "llm_fact.missing_quote", "schema": "llm/llm-fact-extraction", "patch": [{ "op": "remove", "path": "/facts/0/quote" }], "rule": "chaque fait LLM porte une citation" },
     { "id": "llm_fact.inferred_kind_not_allowed", "schema": "llm/llm-fact-extraction", "patch": [{ "op": "add", "path": "/facts/0/fact_kind", "value": "inferred" }], "rule": "l'extracteur n'émet que des observations" }
   ]
