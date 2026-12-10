@@ -1,0 +1,1 @@
+# Hackathon_equipe_2-goodbarber-app_generator
