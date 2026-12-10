@@ -3,7 +3,7 @@
  * Ce ne sont que des traductions de codes : aucun texte de décision ou de source n'est écrit ici.
  * Une valeur inconnue s'affiche telle quelle (le schéma peut évoluer avant le Studio).
  */
-import type { SourceRegistry, WorkflowEvent } from '../../types/generated'
+import type { GoodbarberSyncPlan, SourceRegistry, WorkflowEvent } from '../../types/generated'
 import type { StepStatus } from './derive'
 
 type Source = SourceRegistry['sources'][number]
@@ -101,4 +101,19 @@ export const ENTITY_STATUS_LABELS: Record<SourceRegistry['entity_resolution']['s
 export function labelOf(labels: Record<string, string>, value: string | null | undefined): string | undefined {
   if (value === null || value === undefined) return undefined
   return labels[value] ?? value
+}
+
+/** Statuts du plan de synchronisation GoodBarber (goodbarber-sync-plan.status). */
+export const SYNC_STATUS_LABELS: Record<GoodbarberSyncPlan['status'], string> = {
+  draft: 'plan en brouillon',
+  dry_run_ok: 'dry-run réussi',
+  dry_run_failed: 'dry-run en échec',
+  awaiting_approval: 'en attente de validation',
+  approved: 'plan approuvé',
+  executing: 'synchronisation en cours',
+  partially_synced: 'synchronisé en partie',
+  synced: 'synchronisé',
+  verified: 'synchronisé et vérifié',
+  failed: 'synchronisation en échec',
+  aborted_ambiguous_state: 'arrêtée (état ambigu)',
 }

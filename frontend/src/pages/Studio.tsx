@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { parseReplaySpeed, useRunEvents } from '../api/events'
-import { useArtifact, useArtifactRef } from '../api/hooks'
+import { useArtifactRef } from '../api/hooks'
 import { CostTimeCard } from '../components/studio/CostTimeCard'
 import { DecisionsFeed } from '../components/studio/DecisionsFeed'
 import { RunControls } from '../components/studio/RunControls'
@@ -11,43 +11,11 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { useRunContext } from '../data/runContext'
 import { applyRunMetrics } from '../features/run/derive'
 import type { RunMetrics, SourceRegistry } from '../types/generated'
-import { OriginBadge } from '../components/OriginBadge'
 import { PageHeader } from '../components/PageHeader'
-import { ResourceView } from '../components/ResourceView'
-import { StudioLayout, type StudioColumn } from '../components/StudioLayout'
-import { Badge } from '../components/ui/Badge'
-
-function AppColumn() {
-  const blueprint = useArtifact('app_blueprint')
-  return (
-    <ResourceView resource={blueprint}>
-      {(data) => (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-display text-xl font-semibold">{data.app_identity.name}</span>
-            <Badge tone="accent">{data.status}</Badge>
-          </div>
-          {data.home.headline && (
-            <p className="flex flex-wrap items-center gap-2">
-              <span>« {data.home.headline} »</span>
-              {data.home.headline_origin && <OriginBadge origin={data.home.headline_origin} />}
-            </p>
-          )}
-          <div>
-            <p className="mb-1 text-2xs font-medium tracking-wide text-ink-faint uppercase">Navigation</p>
-            <ol className="flex flex-wrap gap-2">
-              {data.navigation.items.map((item) => (
-                <li key={item.order} className="rounded-sm border border-line px-2 py-1 text-sm">
-                  {item.label}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      )}
-    </ResourceView>
-  )
-}
+import { AppColumn } from '../components/studio/AppColumn'
+import { RunSummaryBar } from '../components/studio/RunSummaryBar'
+import { STUDIO_COLUMNS_QUERY, StudioLayout, type StudioColumn } from '../components/StudioLayout'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 export default function StudioPage() {
   const { runId } = useRunContext()
@@ -58,6 +26,8 @@ export default function StudioPage() {
   const registry = useArtifactRef<SourceRegistry>(live.derived.latestArtifacts.source_registry ?? null)
   const metrics = useArtifactRef<RunMetrics>(live.derived.latestArtifacts.run_metrics ?? null)
   const run = useMemo(() => applyRunMetrics(live.derived, metrics.data), [live.derived, metrics.data])
+  // tablette (< 1024 px) : frise et carte temps/coût repliées sur une ligne, pour que les colonnes restent visibles
+  const wide = useMediaQuery(STUDIO_COLUMNS_QUERY)
 
   const columns: StudioColumn[] = [
     {
@@ -84,7 +54,7 @@ export default function StudioPage() {
       id: 'app',
       title: 'App',
       description: 'Aperçu du blueprint, puis prévisualisation GoodBarber réelle.',
-      content: <AppColumn />,
+      content: <AppColumn events={live.events} latestArtifacts={live.derived.latestArtifacts} />,
     },
   ]
 
@@ -112,10 +82,17 @@ export default function StudioPage() {
               ignored={live.ignored}
               replay={live.replay}
             />
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] projector:grid-cols-[minmax(0,1fr)_28rem] projector:gap-8">
-              <RunTimeline run={run} status={live.status} />
-              <CostTimeCard run={run} metrics={metrics.data} />
-            </div>
+            {wide ? (
+              <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] projector:grid-cols-[minmax(0,1fr)_28rem] projector:gap-8">
+                <RunTimeline run={run} status={live.status} />
+                <CostTimeCard run={run} metrics={metrics.data} />
+              </div>
+            ) : (
+              <RunSummaryBar run={run} metrics={metrics.data}>
+                <RunTimeline run={run} status={live.status} />
+                <CostTimeCard run={run} metrics={metrics.data} />
+              </RunSummaryBar>
+            )}
           </>
         )}
         <StudioLayout columns={columns} />

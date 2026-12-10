@@ -6,12 +6,12 @@ import { renderApp } from './render'
 describe('sélecteur de source', () => {
   it('« Exemples » par défaut, avec le bandeau', async () => {
     renderApp('/studio', { source: undefined })
-    expect(screen.getByRole('radio', { name: 'Exemples' })).toBeChecked()
+    expect(await screen.findByRole('radio', { name: 'Exemples' })).toBeChecked()
     expect(screen.getByRole('note', { name: "Données d'exemple" })).toBeVisible()
   })
 
   it('bascule de l’API vers les fixtures : bandeau et données d’exemple apparaissent', async () => {
-    renderApp('/studio', { source: 'api' })
+    renderApp('/studio?replay=instant', { source: 'api' })
     expect(screen.getByRole('radio', { name: 'API' })).toBeChecked()
     expect(screen.queryByRole('note', { name: "Données d'exemple" })).not.toBeInTheDocument()
     // en mode API sans projet choisi : état vide explicite, aucune donnée inventée
@@ -21,7 +21,7 @@ describe('sélecteur de source', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Exemples' }))
 
     expect(screen.getByRole('note', { name: "Données d'exemple" })).toBeVisible()
-    expect(await screen.findByText('Jardins du Golfe')).toBeInTheDocument()
+    expect((await screen.findAllByText('Jardins du Golfe')).length).toBeGreaterThan(0)
     expect(window.localStorage.getItem(DATA_SOURCE_STORAGE_KEY)).toBe('fixtures')
   })
 

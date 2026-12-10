@@ -1,13 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
-import BrandPage from '../pages/Brand'
-import BusinessDnaPage from '../pages/BusinessDna'
-import NewProjectPage from '../pages/NewProject'
-import NotFoundPage from '../pages/NotFound'
-import ReportPage from '../pages/Report'
-import ReviewSyncPage from '../pages/ReviewSync'
-import StudioPage from '../pages/Studio'
-import UiShowcasePage from '../pages/UiShowcase'
 import { AppShell } from './AppShell'
+import { BrandPage, BusinessDnaPage, NewProjectPage, NotFoundPage, ReportPage, ReviewSyncPage, StudioPage, UiShowcasePage } from './lazyPages'
 
 /** Routes de l'application (partagées entre le navigateur et les tests). */
 export const routes: RouteObject[] = [

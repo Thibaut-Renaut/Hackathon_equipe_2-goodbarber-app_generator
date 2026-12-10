@@ -5,6 +5,11 @@ export interface TabItem {
   id: string
   label: ReactNode
   content: ReactNode
+  /**
+   * Onglet indisponible : reste visible et lisible par les lecteurs d'écran (aria-disabled), mais ne
+   * s'active ni au clic ni au clavier (les flèches le sautent).
+   */
+  disabled?: boolean
 }
 
 export interface TabsProps {
@@ -16,23 +21,37 @@ export interface TabsProps {
   className?: string
 }
 
-/** Onglets contrôlés (motif ARIA tabs) : flèches gauche/droite, Début/Fin, activation automatique. */
+/** Onglets contrôlés (motif ARIA tabs) : flèches gauche/droite, Début/Fin, activation automatique ; onglets désactivés sautés. */
 export function Tabs({ label, items, value, onValueChange, className }: TabsProps) {
   const baseId = useId()
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const activeIndex = Math.max(0, items.findIndex((item) => item.id === value))
 
+  /** Premier onglet actif à partir de `index`, dans la direction `step` (±1). */
+  const enabledFrom = (index: number, step: number) => {
+    for (let i = 0; i < items.length; i += 1) {
+      const candidate = (((index + i * step) % items.length) + items.length) % items.length
+      if (!items[candidate].disabled) return candidate
+    }
+    return activeIndex
+  }
+
   const focusTab = (index: number) => {
-    const next = (index + items.length) % items.length
-    onValueChange(items[next].id)
-    refs.current[next]?.focus()
+    onValueChange(items[index].id)
+    refs.current[index]?.focus()
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const keys: Record<string, number> = { ArrowRight: activeIndex + 1, ArrowLeft: activeIndex - 1, Home: 0, End: items.length - 1 }
+    const keys: Record<string, [number, number]> = {
+      ArrowRight: [activeIndex + 1, 1],
+      ArrowLeft: [activeIndex - 1, -1],
+      Home: [0, 1],
+      End: [items.length - 1, -1],
+    }
     if (event.key in keys) {
       event.preventDefault()
-      focusTab(keys[event.key])
+      const [start, step] = keys[event.key]
+      focusTab(enabledFrom(start, step))
     }
   }
 
@@ -52,12 +71,16 @@ export function Tabs({ label, items, value, onValueChange, className }: TabsProp
               role="tab"
               id={`${baseId}-tab-${item.id}`}
               aria-selected={selected}
+              aria-disabled={item.disabled || undefined}
               aria-controls={`${baseId}-panel-${item.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => onValueChange(item.id)}
+              onClick={() => {
+                if (!item.disabled) onValueChange(item.id)
+              }}
               className={cn(
                 '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                 selected ? 'border-accent text-ink' : 'border-transparent text-ink-muted hover:text-ink',
+                item.disabled && 'cursor-not-allowed text-ink-faint opacity-60 hover:text-ink-faint',
               )}
             >
               {item.label}

@@ -5,7 +5,8 @@ import { renderApp } from './render'
 
 const PAGES = [
   { path: '/nouveau', title: 'Nouveau projet', fixtureText: /Jardins du Golfe/ },
-  { path: '/studio', title: 'Studio', fixtureText: /Face au golfe d'Ajaccio/ },
+  // rejeu instantané : la colonne App n'affiche le blueprint qu'une fois annoncé par le run
+  { path: '/studio?replay=instant', title: 'Studio', fixtureText: /Face au golfe d'Ajaccio/ },
   { path: '/business-dna', title: 'Business DNA', fixtureText: /Familles en vacances/ },
   { path: '/charte', title: 'Charte', fixtureText: /#1F5E4B/ },
   { path: '/review', title: 'Review & Sync', fixtureText: /approved/ },
@@ -42,9 +43,9 @@ describe('pages sur fixtures', () => {
     expect(screen.queryByRole('note', { name: "Données d'exemple" })).not.toBeInTheDocument()
   })
 
-  it('une route inconnue affiche « Page introuvable »', () => {
+  it('une route inconnue affiche « Page introuvable »', async () => {
     renderApp('/nimporte-quoi')
-    expect(screen.getByText('Page introuvable')).toBeInTheDocument()
+    expect(await screen.findByText('Page introuvable')).toBeInTheDocument()
   })
 })
 

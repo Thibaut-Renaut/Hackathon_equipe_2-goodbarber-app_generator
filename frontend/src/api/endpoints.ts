@@ -27,4 +27,20 @@ export const endpoints = {
    */
   runEvents: (runId: string, lastSeq = 0) =>
     `/api/runs/${seg(runId)}/events${lastSeq > 0 ? `?last_seq=${lastSeq}` : ''}`,
+
+  /**
+   * Fichier d'un asset téléchargé (`asset-inventory.assets[].local_path`), servi par le backend : images de
+   * l'aperçu conçu et polices (`asset_type: font`). PROVISOIRE (P10C). Jamais l'URL d'origine (`source_url`).
+   */
+  asset: (projectId: string, assetId: string) => `/api/projects/${seg(projectId)}/assets/${seg(assetId)}`,
+
+  /**
+   * Capture n° `index` (0…n-1) de `goodbarber-sync-plan.preview.screenshot_paths`, servie par le backend
+   * (le schéma ne contient que des chemins de fichiers). PROVISOIRE (P10C).
+   */
+  syncPlanScreenshot: (projectId: string, version: number, index: number) =>
+    `/api/projects/${seg(projectId)}/artifacts/goodbarber_sync_plan/v${version}/screenshots/${index}`,
+
+  /** Un fait (`knowledge-fact`) par son identifiant, pour ouvrir une preuve `fact_*`. PROVISOIRE (P10C). */
+  fact: (projectId: string, factId: string) => `/api/projects/${seg(projectId)}/facts/${seg(factId)}`,
 }

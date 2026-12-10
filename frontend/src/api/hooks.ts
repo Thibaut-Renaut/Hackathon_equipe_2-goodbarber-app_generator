@@ -1,7 +1,8 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { useDataSource, type DataSource } from '../data/DataSourceContext'
 import { useRunContext } from '../data/runContext'
-import type { WorkflowEvent } from '../types/generated'
+import { fixtures } from '../fixtures'
+import type { KnowledgeFact, WorkflowEvent } from '../types/generated'
 import { FIXTURE_ARTIFACTS, FIXTURE_EVENTS, type ArtifactKind, type ArtifactTypes } from './artifacts'
 import { parseArtifactRef, FIXTURE_BY_REF_KIND, type ParsedArtifactRef } from './artifactRefs'
 import { ApiError, apiGet, shouldRetry } from './client'
@@ -79,4 +80,29 @@ export function useArtifactRef<T = unknown>(ref: string | null | undefined): Res
     staleTime: Infinity,
   })
   return Object.assign(query, { source, missingContext, parsed })
+}
+
+/**
+ * Un fait (`knowledge-fact`) par son identifiant. En mode Exemples : seule la fixture knowledge-fact existe ;
+ * un autre identifiant est « introuvable dans les données d'exemple » (jamais inventé).
+ */
+export function useFact(factId: string | null): ResourceResult<KnowledgeFact> {
+  const { source } = useDataSource()
+  const { projectId } = useRunContext()
+  const missingContext: 'project' | null = source === 'api' && !projectId ? 'project' : null
+  const query = useQuery({
+    queryKey: ['fact', source, projectId, factId],
+    queryFn: ({ signal }) => {
+      if (source === 'fixtures') {
+        return fixtures.knowledgeFact.fact_id === factId
+          ? Promise.resolve(fixtures.knowledgeFact)
+          : Promise.reject(new ApiError('not_found', `Fait ${factId} introuvable dans les données d’exemple.`))
+      }
+      return apiGet<KnowledgeFact>(endpoints.fact(projectId!, factId!), { signal })
+    },
+    enabled: missingContext === null && Boolean(factId),
+    retry: shouldRetry,
+    staleTime: Infinity,
+  })
+  return Object.assign(query, { source, missingContext })
 }

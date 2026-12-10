@@ -152,6 +152,14 @@ const steps: ScenarioEvent[] = [
     data: { cost_usd: 0.02, llm_calls: 3, input_tokens: 4200, output_tokens: 900 },
   },
   { ts: at('09:02:40'), type: 'artifact_created', node: 'crawl', message: 'Rapport de collecte : 3 documents, 0 échec', artifact_ref: 'crawl_report:v1' },
+  {
+    ts: at('09:02:40'),
+    type: 'artifact_created',
+    node: 'crawl',
+    message: 'Inventaire des médias : 23 détectés, 12 téléchargés, 11 écartés',
+    artifact_ref: 'asset_inventory:v1',
+    data: { assets_detected: 23, assets_downloaded: 12, assets_skipped: 11 },
+  },
   { ts: at('09:02:40'), type: 'node_completed', node: 'crawl', message: 'Collecte terminée', data: { duration_ms: 40000, llm_calls: 0, cost_usd: 0.02 } },
 
   // — branche parallèle : charte / extraction —
@@ -222,6 +230,13 @@ const steps: ScenarioEvent[] = [
     type: 'decision_explained',
     node: 'app_architect',
     message: 'Pas de rubrique Actualités : aucune actualité trouvée dans les sources, rien n’est inventé.',
+  },
+  {
+    ts: at('09:04:46'),
+    type: 'artifact_created',
+    node: 'app_architect',
+    message: 'Contenus de l’app prêts : 3 contenus, dont 1 généré à valider',
+    artifact_ref: 'content_package:v1',
   },
   { ts: at('09:04:48'), type: 'artifact_created', node: 'app_architect', message: 'Blueprint de l’app prêt (brouillon)', artifact_ref: 'app_blueprint:v1' },
   {

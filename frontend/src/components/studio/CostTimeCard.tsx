@@ -1,6 +1,7 @@
 import { CoinsIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
-import { metricsHumanWaitMs, type DerivedRunState } from '../../features/run/derive'
+import type { DerivedRunState } from '../../features/run/derive'
+import { runFigures } from '../../features/run/figures'
 import { formatCount, formatDuration, formatUsd, NOT_PROVIDED } from '../../features/run/format'
 import type { RunMetrics } from '../../types/generated'
 import { Badge } from '../ui/Badge'
@@ -12,63 +13,6 @@ export interface CostTimeCardProps {
   metrics: RunMetrics | undefined
 }
 
-interface Figures {
-  durationMs: number | null | undefined
-  machineMs: number | null | undefined
-  humanWaitMs: number | null | undefined
-  /** Validations encore en attente (en direct) : leur attente n'est pas encore mesurable. */
-  waitingCount: number
-  interventions: number | null | undefined
-  llmCalls: number | null | undefined
-  inputTokens: number | null | undefined
-  outputTokens: number | null | undefined
-  costUsd: number | null | undefined
-  breakdown: Record<string, number | undefined> | undefined
-  pricingRef: string | undefined
-}
-
-function sum(values: Array<number | null>): number | null {
-  return values.some((value) => value === null) ? null : values.reduce<number>((total, value) => total + (value ?? 0), 0)
-}
-
-function liveFigures(run: DerivedRunState): Figures {
-  const durationMs = run.startedAt && run.clock ? new Date(run.clock).getTime() - new Date(run.startedAt).getTime() : null
-  // seules les attentes terminées sont comptées : pendant l'attente, aucun événement ne fait avancer l'horloge du run
-  const resolved = run.interventions.filter((intervention) => intervention.status === 'resolved')
-  const humanWaitMs = sum(resolved.map((intervention) => intervention.waitMs))
-  return {
-    durationMs,
-    machineMs: durationMs !== null && humanWaitMs !== null ? Math.max(durationMs - humanWaitMs, 0) : null,
-    humanWaitMs,
-    waitingCount: run.interventions.length - resolved.length,
-    interventions: run.interventions.length,
-    llmCalls: run.lastCost?.llmCalls,
-    inputTokens: run.lastCost?.inputTokens,
-    outputTokens: run.lastCost?.outputTokens,
-    // aucun cost_update reçu : information absente (« non communiqué ») ; coût null : « non calculé »
-    costUsd: run.lastCost ? run.lastCost.costUsd : undefined,
-    breakdown: undefined,
-    pricingRef: undefined,
-  }
-}
-
-function finalFigures(metrics: RunMetrics): Figures {
-  const totals = metrics.totals
-  return {
-    durationMs: totals.duration_ms,
-    machineMs: totals.machine_duration_ms,
-    humanWaitMs: metricsHumanWaitMs(metrics),
-    waitingCount: 0,
-    interventions: totals.human_interventions,
-    llmCalls: totals.llm_calls,
-    inputTokens: totals.input_tokens,
-    outputTokens: totals.output_tokens,
-    costUsd: totals.cost_usd,
-    breakdown: totals.cost_breakdown ?? {},
-    pricingRef: metrics.pricing_ref,
-  }
-}
-
 /** Carte « temps et coût » : valeurs provisoires en direct, finales dès que run-metrics existe. */
 export function CostTimeCard({ run, metrics }: CostTimeCardProps) {
   if (!metrics && run.status === 'idle') {
@@ -78,7 +22,7 @@ export function CostTimeCard({ run, metrics }: CostTimeCardProps) {
       </Shell>
     )
   }
-  const figures = metrics ? finalFigures(metrics) : liveFigures(run)
+  const figures = runFigures(run, metrics)
   // Le schéma n'a pas d'attente humaine totale : on somme les étapes. On signale tout écart avec durée − durée machine.
   const unexplainedWaitMs = metrics ? metrics.totals.duration_ms - metrics.totals.machine_duration_ms - (figures.humanWaitMs ?? 0) : 0
 

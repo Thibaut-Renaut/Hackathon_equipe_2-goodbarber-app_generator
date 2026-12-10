@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Skeleton } from '../components/ui/Skeleton'
 import { ApiStatus } from '../components/ApiStatus'
 import { DataSourceSwitch } from '../components/DataSourceSwitch'
 import { SampleDataBanner } from '../components/SampleDataBanner'
@@ -52,7 +54,10 @@ export function AppShell() {
       </header>
       {showSampleBanner && <SampleDataBanner onUseApi={() => setSource('api')} />}
       <main id="contenu" tabIndex={-1} className="flex-1 px-6 py-8 projector:px-10">
-        <Outlet />
+        {/* clé = chemin : le squelette s'affiche pendant le chargement du chunk de la page suivante */}
+        <Suspense key={pathname} fallback={<Skeleton lines={6} label="Chargement de la page…" className="max-w-3xl" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

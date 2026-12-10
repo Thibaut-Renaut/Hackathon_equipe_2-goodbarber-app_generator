@@ -1,4 +1,4 @@
-# Contrat des événements attendu par le Studio (P10B)
+# Contrat des événements attendu par le Studio (P10B, complété en P10C)
 
 > Destinataires : équipe backend (P04 `runs.py`, EventBus de P02, nœuds P05–P12).
 > Statut : **provisoire** (ADR-043). Rien ici ne modifie `schemas/workflow-event.schema.json` : ce document précise uniquement ce que le schéma laisse libre (format SSE et clés de `data`).
@@ -66,7 +66,7 @@ Le schéma impose un `data` plat : uniquement des chaînes, nombres, booléens o
 | `facts_extracted` | `facts` | integer ≥ 0 | `9` | compteur « faits extraits » |
 | | `quotes_rejected` | integer ≥ 0 | `1` | compteur « citations rejetées » |
 | | `document_id` | string | `"doc_home"` | |
-| `artifact_created` | *(pas de clé : `artifact_ref` obligatoire en pratique)* | | `artifact_ref: "source_registry:v1"` | le Studio ne lit un artefact **qu'après** cet événement, à la version annoncée |
+| `artifact_created` | *(pas de clé : `artifact_ref` obligatoire en pratique)* | | `artifact_ref: "source_registry:v1"` | le Studio ne lit un artefact **qu'après** cet événement, à la version annoncée. P10C : `asset_inventory` doit aussi être annoncé (le blueprint ne le référence pas) |
 | `review_required` / `review_resolved` | `review_id` | string, identique sur les deux | `"rev_sync1"` | apparie demande et validation (sinon : même `node`, ordre FIFO) |
 | `review_resolved` | `decision` | string (`approved`, `rejected`, `needs_changes`, `deferred`) | `"approved"` | détail de l'intervention |
 | `cost_update` | `cost_usd` | number ≥ 0 \| null | `0.02` / `null` | coût **cumulé du run** (provisoire) |
@@ -74,7 +74,8 @@ Le schéma impose un `data` plat : uniquement des chaînes, nombres, booléens o
 | | `input_tokens` | integer ≥ 0 | `60000` | tokens d'entrée cumulés |
 | | `output_tokens` | integer ≥ 0 | `15000` | tokens de sortie cumulés |
 | `sync_operation` | `operation_id`, `action`, `status` | string | `"op_1"`, `"create"`, `"verified"` | (information ; P10C / P11) |
-| `preview_updated` | `preview_url` | string | `"https://…"` | (P10C) |
+| `preview_updated` | `preview_url` | string, **https** uniquement | `"https://…"` | active l'onglet « App GoodBarber » ; lien « Ouvrir dans GoodBarber » (jamais affiché en clair) |
+| | *`artifact_ref` (hors `data`, facultatif)* | `goodbarber_sync_plan:vN` | `"goodbarber_sync_plan:v2"` | version du plan qui porte `preview.screenshot_paths` ; sinon, dernier plan annoncé |
 | `warning` | `code` | string | `"coverage_gap"` | (information) |
 | `decision_explained`, `run_completed`, `run_failed` | — | | | le `message` est affiché tel quel |
 
@@ -99,3 +100,6 @@ Quand l'artefact `run_metrics` est annoncé (`artifact_created`), ses valeurs fo
 - `GET /api/projects/{project_id}/artifacts/{type}/latest`
 - `GET /api/projects/{project_id}/artifacts/{type}/v{n}` : version exacte, nouvelle en P10B (ouverture d'une preuve, lecture du registre et des métriques annoncés)
 - `GET /api/runs/{run_id}/events/history`
+- `GET /api/projects/{project_id}/assets/{asset_id}` : fichier d'un asset téléchargé (`local_path`), images et polices de l'aperçu conçu (P10C) ; type MIME du fichier ; 404 si non téléchargé ; jamais un renvoi vers `source_url`
+- `GET /api/projects/{project_id}/artifacts/goodbarber_sync_plan/v{n}/screenshots/{i}` : capture n° `i` (0…n-1) de `preview.screenshot_paths` (P10C)
+- `GET /api/projects/{project_id}/facts/{fact_id}` : un `knowledge-fact`, pour ouvrir une preuve `fact_*` (P10C)

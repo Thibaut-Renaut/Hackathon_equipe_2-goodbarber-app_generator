@@ -10,7 +10,7 @@ describe('StudioLayout', () => {
     for (const name of ['Sources & couverture', 'Décisions', 'App']) {
       expect(await screen.findByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: 'Colonnes du Studio' })).not.toBeInTheDocument()
     expect(screen.getByTestId('studio-columns')).toBeInTheDocument()
   })
 
@@ -30,6 +30,6 @@ describe('StudioLayout', () => {
     fireEvent.keyDown(tablist, { key: 'ArrowRight' })
     expect(screen.getByRole('tab', { name: 'App' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'App' })).toHaveFocus()
-    expect(await screen.findByText('Jardins du Golfe')).toBeInTheDocument()
+    expect((await screen.findAllByText('Jardins du Golfe')).length).toBeGreaterThan(0)
   })
 })
