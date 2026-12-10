@@ -100,12 +100,12 @@
 
 /*
  * Colonne centrée : seuls le titre (zone de 2 lignes) et le champ comptent dans sa hauteur ; tout ce qui est dessous
- * (message, pastilles, navigation, récapitulatif) est posé en absolu avec une place réservée. Le padding du bas
+ * (message, navigation, pastilles, récapitulatif) est posé en absolu avec une place réservée. Le padding du bas
  * (hauteur de cette zone) garde l'ensemble visuellement centré. Rien ne bouge d'une étape à l'autre.
  */
 .gb-create.gb-gen .gb-onestep-center {
   --field-h: 64px;
-  --under-h: 164px;
+  --under-h: 120px;
   --title-size: clamp(30px, 3.4vw, 48px);
   position: relative;
   z-index: 1;
@@ -152,7 +152,7 @@
 .gb-create.gb-gen .gb-onestep-recap {
   top: 0;
 }
-/* place des pastilles, réservée à chaque étape (défilement interne au-delà de deux lignes) */
+/* pastilles des liens, sous la navigation : place réservée (défilement interne au-delà de deux lignes) */
 .gb-create.gb-gen .gb-onestep-tags-slot {
   width: 100%;
   height: 84px;
@@ -262,7 +262,7 @@
 .gb-create.gb-gen .gb-onestep-msg {
   width: 100%;
   height: 22px;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -385,7 +385,7 @@
   gap: 16px;
   width: 100%;
   height: 40px;
-  margin-top: 8px;
+  margin-top: 2px;
 }
 .gb-create.gb-gen .gb-onestep-nav-side {
   display: flex;

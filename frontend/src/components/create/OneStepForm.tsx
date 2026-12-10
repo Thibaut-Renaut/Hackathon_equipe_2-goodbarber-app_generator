@@ -224,6 +224,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
                 <p className={['gb-onestep-msg', error ? 'is-error' : ''].filter(Boolean).join(' ')} id={messageId}>
                   {error ? <span role="alert">{error}</span> : message}
                 </p>
+                {nav}
                 <div className="gb-onestep-tags-slot">
                   {current.multiple && (
                     <span id={hintId} className="sr-only">
@@ -253,7 +254,6 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
                     </ul>
                   )}
                 </div>
-                {nav}
               </div>
             </>
           ) : (
