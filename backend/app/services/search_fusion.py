@@ -12,7 +12,21 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from app.providers.base import SearchHit
 
-_TRACKING_PARAMS = {"gclid", "fbclid", "msclkid", "mc_cid", "mc_eid", "ref", "ref_src", "igshid", "_ga"}
+# hl, _t, _r : langue d'affichage / partage (Instagram, TikTok) — même page
+_TRACKING_PARAMS = {
+    "gclid",
+    "fbclid",
+    "msclkid",
+    "mc_cid",
+    "mc_eid",
+    "ref",
+    "ref_src",
+    "igshid",
+    "_ga",
+    "hl",
+    "_t",
+    "_r",
+}
 
 
 def normalize_url(url: str) -> str:

@@ -1,0 +1,3124 @@
+{
+ "schema_version": "2.0.0",
+ "version": 2,
+ "observed_at": "2026-12-10T12:48:33Z",
+ "environment": {
+  "access_method": "mcp_and_api",
+  "mcp_server": "https://mcp.goodbarber.dev/v2/{app_id}/mcp",
+  "api_base_url": "https://classic.goodbarber.dev/myappapi/v1/apps/{app_id}",
+  "app_ref": "GOODBARBER_APP_ID (.env)",
+  "template_description": "Fixture de test (extrait du registre v2 réel)",
+  "raw_catalog_path": "data/goodbarber/catalog_raw.json",
+  "documentation_refs": [
+   "https://classic.goodbarber.dev/myappapi/latest/documentation/",
+   "https://classic.goodbarber.dev/publicapi/latest/documentation/",
+   "https://www.goodbarber.com/mcp-complete-guide/"
+  ]
+ },
+ "capabilities": [
+  {
+   "capability_id": "cap_content_add_section",
+   "tool_name": "content.add_section",
+   "source": "api",
+   "description": "Add a section to the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Add a section to the app",
+    "description": "Options of `content.add_section`.",
+    "properties": {
+     "type": {
+      "title": "Type",
+      "type": "string",
+      "enum": [
+       "GBModuleTypeArticle",
+       "GBModuleTypeVideo",
+       "GBModuleTypeAgenda",
+       "GBModuleTypeSound",
+       "GBModuleTypePhoto",
+       "GBModuleTypeMaps",
+       "GBModuleTypeAbout",
+       "GBModuleTypeForm",
+       "GBModuleTypeNode",
+       "GBModuleTypeSettings",
+       "GBModuleTypeQrcode",
+       "GBModuleTypeContact",
+       "GBModuleTypeBookmark",
+       "GBModuleTypeCustom",
+       "GBModuleTypeClickto",
+       "GBModuleTypeSubmit",
+       "GBModuleTypeSearch",
+       "GBModuleTypeFacebook",
+       "GBModuleTypeInstagram",
+       "GBModuleTypeTwitter",
+       "GBModuleTypeFakeclickto",
+       "GBModuleTypeLive",
+       "GBModuleTypeUserslist",
+       "GBModuleTypeChat",
+       "GBModuleTypeLoyalty",
+       "GBModuleTypeCouponing",
+       "GBModuleTypeShop",
+       "GBModuleTypePlugin",
+       "GBModuleTypeCommercecollectionslist",
+       "GBModuleTypeCommercesearch",
+       "GBModuleTypeCommerceprofile",
+       "GBModuleTypeCommercebag"
+      ],
+      "description": "Type of the new section. Section type: `GBModuleTypeArticle` (articles; source `mcms` (default); source `wordpress`: opt"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "Title of the new section, as shown in the app. Text: text of 1 to 32 characters (spaces at both ends not counted)."
+     },
+     "published": {
+      "title": "Published",
+      "type": "boolean",
+      "description": "Whether the new section is published (visible in the app); true when absent, as in the add form. The add form has no sta"
+     }
+    },
+    "required": [
+     "type",
+     "title"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "create",
+   "target_object": "section",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)",
+    "published=false : rubrique masquée, absente de content_get MCP (même any_source) ⇒ aucune catégorie, contenu impossible (p04_write_tests.json)",
+    "published=true : rubrique listée par content_get avec une « Catégorie principale » (p04_visible_tests.json)"
+   ],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/write_add_section.json",
+   "last_tested_at": "2026-12-10T11:31:10Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_content_set_section_icon",
+   "tool_name": "content.set_section_icon",
+   "source": "api",
+   "description": "Change the icon of a section",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Change the icon of a section",
+    "description": "Options of `content.set_section_icon`.",
+    "properties": {
+     "section_id": {
+      "title": "Section",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Section of the app, by its identifier. Section ID: ID (integer) of another section of the app."
+     },
+     "icon": {
+      "title": "Icon",
+      "type": "object",
+      "required": [
+       "collection",
+       "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "collection": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,40}$",
+        "description": "Collection of the back-office icons (v1, v2, v3, generic, materialicons-outlined, materialicons-round, materialicons-sha"
+       },
+       "id": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Number of the icon in the collection."
+       }
+      },
+      "description": "Icon of the section, from a collection of the back office, as {\"collection\": \"v2\", \"id\": 100}; the icon file must exist."
+     }
+    },
+    "required": [
+     "section_id",
+     "icon"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "section icon",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_content_set_section_status",
+   "tool_name": "content.set_section_status",
+   "source": "api",
+   "description": "Publish or unpublish a section",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Publish or unpublish a section",
+    "description": "Options of `content.set_section_status`.",
+    "properties": {
+     "section_id": {
+      "title": "Section",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Section of the app, by its identifier. Section ID: ID (integer) of another section of the app."
+     },
+     "published": {
+      "title": "Published",
+      "type": "boolean",
+      "description": "Whether the section is published (true) or in stock, hidden from the app (false). Boolean: `true` or `false`."
+     }
+    },
+    "required": [
+     "section_id",
+     "published"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "publish",
+   "target_object": "section status",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_content_move_section",
+   "tool_name": "content.move_section",
+   "source": "api",
+   "description": "Move a section",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Move a section",
+    "description": "Options of `content.move_section`.",
+    "properties": {
+     "section_id": {
+      "title": "Section",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Section of the app, by its identifier. Section ID: ID (integer) of another section of the app."
+     },
+     "folder": {
+      "title": "Folder",
+      "type": "integer",
+      "minimum": 0,
+      "description": "Folder section (Folder type) that contains the section; 0 for the first level of the app. When absent, the section stays"
+     },
+     "position": {
+      "title": "Position",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Rank of the section among the sections of its level, 1 for the first. When absent, the section keeps its rank if it stay"
+     },
+     "in_menu": {
+      "title": "In the menu",
+      "type": "boolean",
+      "description": "For a first-level section: whether it is shown in the menu of the app (true) or among the other sections (false, only in"
+     }
+    },
+    "required": [
+     "section_id"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "section order",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_content_delete_section",
+   "tool_name": "content.delete_section",
+   "source": "api",
+   "description": "Delete a section",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Delete a section",
+    "description": "Options of `content.delete_section`.",
+    "properties": {
+     "section_id": {
+      "title": "Section",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Section of the app, by its identifier. Section ID: ID (integer) of another section of the app."
+     },
+     "with_children": {
+      "title": "With its children",
+      "type": "boolean",
+      "description": "For a folder: whether the sections it contains are deleted with it; true when absent. Boolean: `true` or `false`."
+     }
+    },
+    "required": [
+     "section_id"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "delete",
+   "target_object": "section",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_content_delete_demo_content",
+   "tool_name": "content.delete_demo_content",
+   "source": "api",
+   "description": "Delete the demo content of the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Delete the demo content of the app",
+    "description": "Options of `content.delete_demo_content`.",
+    "additionalProperties": false
+   },
+   "operation_type": "delete",
+   "target_object": "demo content",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_colors_create_palette",
+   "tool_name": "colors.create_palette",
+   "source": "api",
+   "description": "Create a custom color palette",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Create a custom color palette",
+    "description": "Options of `colors.create_palette`.",
+    "properties": {
+     "palette.name": {
+      "title": "Palette name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "Name of the new custom palette, shown in the carousel of palettes of the Colors panel (at most 30 characters). Custom pa"
+     },
+     "palette.apply": {
+      "title": "Apply the palette",
+      "type": "boolean",
+      "description": "Applies the new palette to the app right away, as Apply now in the panel: it becomes the palette of the app and its colo"
+     },
+     "header.title_color": {
+      "title": "Header title and icons",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Header title and icons color of the new palette. When it is not passed, the new palette takes the color of the current p"
+     },
+     "header.background_color": {
+      "title": "Header background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Header background color of the new palette. When it is not passed, the new palette takes the color of the current palett"
+     },
+     "main.color_1": {
+      "title": "Main color 1",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Main color 1 color of the new palette. When it is not passed, the new palette takes the color of the current palette of "
+     }
+    },
+    "additionalProperties": false
+   },
+   "operation_type": "create",
+   "target_object": "color palette",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)",
+    "palette.apply=true : palette appliquée, header recoloré dans l'aperçu"
+   ],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/write_p04_create_palette_apply.json",
+   "last_tested_at": "2026-12-10T12:41:13Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_colors_apply_palette",
+   "tool_name": "colors.apply_palette",
+   "source": "api",
+   "description": "Apply a color palette to the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Apply a color palette to the app",
+    "description": "Options of `colors.apply_palette`. All are optional; at least one is expected.",
+    "properties": {
+     "header.title_color": {
+      "title": "Header title and icons",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Color of the title and icons of the header bar of the app. The value read is the current setting of the app, or the colo"
+     },
+     "header.background_color": {
+      "title": "Header background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Background color of the header bar of the app. The value read is the current setting of the app, or the color of the pal"
+     },
+     "main.color_1": {
+      "title": "Main color 1",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "First main color of the palette, shown on the palette card. The value read is the color of the palette, which can differ"
+     },
+     "main.color_2": {
+      "title": "Main color 2",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Second main color of the palette, shown on the palette card. The value read is the color of the palette, which can diffe"
+     },
+     "main.color_3": {
+      "title": "Main color 3",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Third main color of the palette, shown on the palette card. The value read is the color of the palette, which can differ"
+     },
+     "main.color_4": {
+      "title": "Main color 4",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Fourth main color of the palette, shown on the palette card. The value read is the color of the palette, which can diffe"
+     },
+     "basic.color_1": {
+      "title": "Basic color 1",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "First basic color of the palette (texts). The value read is the color of the palette, which can differ from the current "
+     },
+     "basic.color_2": {
+      "title": "Basic color 2",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Second basic color of the palette (accents). The value read is the color of the palette, which can differ from the curre"
+     },
+     "app.background_color": {
+      "title": "App background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Default background color of the screens of the app. The value read is the current setting of the app, or the color of th"
+     },
+     "menu.background_color": {
+      "title": "Menu background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Background color of the menu of the app. The value read is the current setting of the app, or the color of the palette w"
+     },
+     "menu.enabled_color": {
+      "title": "Enabled menu",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Color of the selected item of the menu. The value read is the current setting of the app, or the color of the palette wh"
+     },
+     "menu.disabled_color": {
+      "title": "Disabled menu",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Color of the items of the menu that are not selected. The value read is the current setting of the app, or the color of "
+     },
+     "list.separator_color": {
+      "title": "List separator",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Color of the separator lines between the items of lists. The value read is the current setting of the app, or the color "
+     },
+     "buttons.level1_text_color": {
+      "title": "Level 1 text",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Text color of the level 1 buttons. The value read is the color of the palette, which can differ from the current setting"
+     },
+     "buttons.level1_background_color": {
+      "title": "Level 1 background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Background color of the level 1 buttons. The value read is the color of the palette, which can differ from the current s"
+     },
+     "buttons.level2_text_color": {
+      "title": "Level 2 text",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Text color of the level 2 buttons. The value read is the color of the palette, which can differ from the current setting"
+     },
+     "buttons.level2_background_color": {
+      "title": "Level 2 background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Background color of the level 2 buttons. The value read is the color of the palette, which can differ from the current s"
+     },
+     "buttons.level3_text_color": {
+      "title": "Level 3 text",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Text color of the level 3 buttons (text links). The value read is the color of the palette, which can differ from the cu"
+     },
+     "button.text_color": {
+      "title": "Button text",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Text color of the action buttons. The value read is the color of the palette, which can differ from the current setting "
+     },
+     "button.background_color": {
+      "title": "Button background",
+      "type": "string",
+      "pattern": "^(#[0-9A-Fa-f]{6}|transparent)$",
+      "description": "Background color of the action buttons. The value read is the color of the palette, which can differ from the current se"
+     }
+    },
+    "minProperties": 1,
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "color palette",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_fonts_apply_palette",
+   "tool_name": "fonts.apply_palette",
+   "source": "api",
+   "description": "Apply a font palette to the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Apply a font palette to the app",
+    "description": "Options of `fonts.apply_palette`. All are optional; at least one is expected.",
+    "properties": {
+     "palette.text_size": {
+      "title": "Text size",
+      "type": "integer",
+      "minimum": 24,
+      "maximum": 38,
+      "description": "Main text size of the font palette (slider of the panel, 24 to 38). Changing it shifts the size on phones of every font "
+     },
+     "main_title.font": {
+      "title": "Main title font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of the main title of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the "
+     },
+     "main_title.line_height": {
+      "title": "Main title line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of the main title of the palette, as a multiple of the font size. When passed, it is saved in the palette an"
+     },
+     "main_title.letter_spacing": {
+      "title": "Main title letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of the main title of the palette, in px. When passed, it is saved in the palette and written"
+     },
+     "heading_1.font": {
+      "title": "Heading 1 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 1 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_1.line_height": {
+      "title": "Heading 1 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 1 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_1.letter_spacing": {
+      "title": "Heading 1 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 1 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "heading_2.font": {
+      "title": "Heading 2 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 2 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_2.line_height": {
+      "title": "Heading 2 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 2 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_2.letter_spacing": {
+      "title": "Heading 2 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 2 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "heading_3.font": {
+      "title": "Heading 3 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 3 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_3.line_height": {
+      "title": "Heading 3 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 3 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_3.letter_spacing": {
+      "title": "Heading 3 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 3 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "heading_4.font": {
+      "title": "Heading 4 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 4 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_4.line_height": {
+      "title": "Heading 4 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 4 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_4.letter_spacing": {
+      "title": "Heading 4 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 4 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "heading_5.font": {
+      "title": "Heading 5 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 5 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_5.line_height": {
+      "title": "Heading 5 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 5 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_5.letter_spacing": {
+      "title": "Heading 5 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 5 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "heading_6.font": {
+      "title": "Heading 6 font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of heading 6 of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app. "
+     },
+     "heading_6.line_height": {
+      "title": "Heading 6 line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of heading 6 of the palette, as a multiple of the font size. When passed, it is saved in the palette and wri"
+     },
+     "heading_6.letter_spacing": {
+      "title": "Heading 6 letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of heading 6 of the palette, in px. When passed, it is saved in the palette and written in e"
+     },
+     "normal_text.font": {
+      "title": "Normal text font",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 +\\-]*(:[0-9]{3}(italic)?)?$",
+      "description": "Font of normal text of the palette: \"Family\" or \"Family:weight\" (e.g. \"Poppins:600\"), a Google font or a font of the app"
+     },
+     "normal_text.line_height": {
+      "title": "Normal text line height",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3,
+      "description": "Line height of normal text of the palette, as a multiple of the font size. When passed, it is saved in the palette and w"
+     },
+     "normal_text.letter_spacing": {
+      "title": "Normal text letter spacing",
+      "type": "integer",
+      "minimum": -2,
+      "maximum": 5,
+      "description": "Spacing between the letters of normal text of the palette, in px. When passed, it is saved in the palette and written in"
+     }
+    },
+    "minProperties": 1,
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "font palette",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_general_update_design",
+   "tool_name": "general.update_design",
+   "source": "api",
+   "description": "Update the design of the app header",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Update the design of the app header",
+    "description": "Options of `general.update_design`. All are optional: only the options sent are written, the others keep their value; at",
+    "properties": {
+     "title.text": {
+      "title": "Title text",
+      "type": "string",
+      "maxLength": 30,
+      "description": "Text shown in the header when it shows the logo as text (title.enabled), at most 30 characters. As the panel does, the s"
+     },
+     "title.enabled": {
+      "title": "Show title text",
+      "type": "boolean",
+      "description": "Shows the title text (true) or the logo image (false) where the header shows the logo. When the panel opens, it sets it "
+     }
+    },
+    "minProperties": 1,
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "app header design",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)",
+    "title.text (≤ 30 car.) : titre affiché dans le header (vérifié dans l'aperçu)"
+   ],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/write_p04_update_design_title.json",
+   "last_tested_at": "2026-12-10T12:47:35Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_preview_icon_update_name",
+   "tool_name": "preview_icon.update_name",
+   "source": "api",
+   "description": "Rename the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Rename the app",
+    "description": "Options of `preview_icon.update_name`. All are optional: only the options sent are written, the others keep their value;",
+    "properties": {
+     "app.name": {
+      "title": "Name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[^@\\#]*$",
+      "description": "Name of the app, as typed in the field “Enter the app name” of the App icon panel: 1 to 32 characters, without @ or #, s"
+     }
+    },
+    "minProperties": 1,
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "app name",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)",
+    "nom sous l'icône et dans le back office ; PAS le titre du header"
+   ],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/write_p04_update_name.json",
+   "last_tested_at": "2026-12-10T12:41:13Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_home_add_widget",
+   "tool_name": "home.add_widget",
+   "source": "api",
+   "description": "Add a widget to the home",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Add a widget to the home",
+    "description": "Options of `home.add_widget`.",
+    "properties": {
+     "widget_type": {
+      "title": "Type",
+      "type": "string",
+      "enum": [
+       "content",
+       "navigation",
+       "custom",
+       "ads",
+       "newsletter",
+       "separator",
+       "social",
+       "commercepromo",
+       "commercelegal",
+       "legal",
+       "promosubscription",
+       "about",
+       "custom-countdown",
+       "custom-quotes"
+      ],
+      "description": "Type of the widget: \"content\" for a widget that shows a section (then source_section is required), or the type of a widg"
+     },
+     "source_section": {
+      "title": "Source section",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Section shown by a content widget (see GET /sections): a page of a type that the add menu of the panel offers as a sourc"
+     },
+     "source_category": {
+      "title": "Category",
+      "type": "integer",
+      "minimum": 0,
+      "description": "Category of the source section shown by a content widget (0 for the first); all categories by default. Category index: i"
+     },
+     "position": {
+      "title": "Position",
+      "type": "integer",
+      "minimum": 1,
+      "description": "Position of the new widget in the home, 1 for the first; at the end by default. Position: position among the objects of "
+     }
+    },
+    "required": [
+     "widget_type"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "create",
+   "target_object": "home widget",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_home_reorder_widgets",
+   "tool_name": "home.reorder_widgets",
+   "source": "api",
+   "description": "Reorder the widgets of the home",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Reorder the widgets of the home",
+    "description": "Options of `home.reorder_widgets`.",
+    "properties": {
+     "widgets.order": {
+      "title": "Order",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Identifiers of all the widgets of the home, in the new order. List of widget IDs: every widget ID of the home (integers)"
+     }
+    },
+    "required": [
+     "widgets.order"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "home widgets order",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_navigation_change_mode",
+   "tool_name": "navigation.change_mode",
+   "source": "api",
+   "description": "Change the navigation mode",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Change the navigation mode",
+    "description": "Options of `navigation.change_mode`.",
+    "properties": {
+     "mode": {
+      "title": "Navigation mode",
+      "type": "string",
+      "enum": [
+       "GBRootControllerTypeTabBarSolidStretch",
+       "GBRootControllerTypeTabBarMinimalFit",
+       "GBRootControllerTypeTabBarCleanStretch",
+       "GBRootControllerTypeFloatingTabBar",
+       "GBRootControllerTypeSwipe",
+       "GBRootControllerTypeSlate",
+       "GBRootControllerTypeTabBar",
+       "GBRootControllerTypeGrid",
+       "GBRootControllerTypeLittleSwipe",
+       "GBRootControllerTypeScratch",
+       "GBRootControllerTypeGhost"
+      ],
+      "description": "Navigation mode of the app, among the modes that the carousel of the Navigation menu panel offers to the app. Navigation"
+     }
+    },
+    "required": [
+     "mode"
+    ],
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "navigation mode",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_design_buttons_update_design",
+   "tool_name": "design_buttons.update_design",
+   "source": "api",
+   "description": "Update the shape of the buttons of the app",
+   "input_schema": {
+    "type": "object",
+    "title": "Options: Update the shape of the buttons of the app",
+    "description": "Options of `design_buttons.update_design`. All are optional: only the options sent are written, the others keep their va",
+    "properties": {
+     "buttons.shape": {
+      "title": "Buttons style",
+      "type": "string",
+      "enum": [
+       "sharp",
+       "rounded",
+       "round"
+      ],
+      "description": "Shape of the buttons of the app: square (sharp corners), rounded (rounded corners) or round (fully round ends). Setting "
+     }
+    },
+    "minProperties": 1,
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "buttons design",
+   "side_effects": [
+    "étape du journal GoodBarber (annulable sauf suppression définitive)"
+   ],
+   "required_permissions": [
+    "clé API module myapp, droit Read and write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "POST avec Idempotency-Key",
+    "60 écritures/min/app (doc, rate_limited)"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_content_get",
+   "tool_name": "content_get",
+   "source": "mcp",
+   "description": "Find and read the content of your app: articles, events, map places, gallery photos, videos and sounds (audio tracks, podcast episodes), and the sections that hold them",
+   "input_schema": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "article",
+       "event",
+       "map",
+       "photo",
+       "video",
+       "sound",
+       "section",
+       "page"
+      ],
+      "description": "What to read: a content type, or section for the sections and categories of one content type (with section_type). sound "
+     },
+     "content_id": {
+      "type": "integer",
+      "description": "Id of one item of that type, as given by a list. Returns the item and its body; with_blocks adds its blocks. Not with ty",
+      "minimum": 1
+     },
+     "block_id": {
+      "type": "integer",
+      "description": "With content_id: read only this block of the item. Not for photo, which has no blocks.",
+      "minimum": 1
+     },
+     "with_blocks": {
+      "type": "boolean",
+      "description": "With content_id: also list the item's blocks with their block_id, needed to change or delete one block."
+     },
+     "section_type": {
+      "type": "string",
+      "enum": [
+       "article",
+       "event",
+       "map",
+       "photo",
+       "video",
+       "sound"
+      ],
+      "description": "With type section, required: the content type whose sections to list."
+     },
+     "any_source": {
+      "type": "boolean",
+      "description": "With type section: true also lists the sections of that type fed by an external source; their items cannot be read or ch"
+     },
+     "category_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "List filter for article, event, map, video and sound: keep the items filed in at least one of these categories (ids read",
+      "minItems": 1
+     },
+     "section_id": {
+      "type": "integer",
+      "description": "List filter for photo only: the gallery section (id read with type section, section_type photo). Omit for every gallery.",
+      "minimum": 1
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "published",
+       "draft",
+       "stock",
+       "scheduled"
+      ],
+      "description": "List filter on the publication status. stock: set aside, not published; scheduled: waiting for its publication date; dra"
+     },
+     "search": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "List filter: words or phrases to find in the title; an item must contain every one of them. When the exact title is unsu",
+      "minItems": 1
+     },
+     "content_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "List filter: keep only the items with these ids.",
+      "minItems": 1
+     },
+     "sort": {
+      "type": "string",
+      "enum": [
+       "recent",
+       "alpha"
+      ],
+      "description": "List order: recent (by date) or alpha (by title)."
+     },
+     "sort_order": {
+      "type": "string",
+      "enum": [
+       "ASC",
+       "DESC"
+      ],
+      "description": "Direction of sort: ASC (ascending) or DESC (descending)."
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page of the list, starting at 1.",
+      "minimum": 1
+     },
+     "per_page": {
+      "type": "integer",
+      "description": "Items per page, 1 to 100. Default 20, 24 for photos.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "read",
+   "target_object": "content item / content section",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "none_known",
+   "constraints": [],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/mcp_content_articles.json",
+   "last_tested_at": "2026-12-10T11:57:35Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_mcp_content_add",
+   "tool_name": "content_add",
+   "source": "mcp",
+   "description": "Add content to your app",
+   "input_schema": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "article",
+       "event",
+       "map",
+       "photo",
+       "video",
+       "sound",
+       "page"
+      ],
+      "description": "The content type. article, event, map and video are created here; photo adds photos to a gallery; sound only receives bl"
+     },
+     "content_id": {
+      "type": "integer",
+      "description": "Add the blocks to this existing item instead of creating a new one. Article, event, map place, video and sound. For type",
+      "minimum": 1
+     },
+     "title": {
+      "type": "string",
+      "description": "Title of the item, 250 characters at most. Required to create an article, an event, a map place or a video; the title of"
+     },
+     "category_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Ids of the categories the item is filed in, at least one, all of its own content type (read with content_get, type secti",
+      "minItems": 1
+     },
+     "summary": {
+      "type": "string",
+      "description": "Short summary shown with the title, plain text (read back as leadin). Article, event, map place and video."
+     },
+     "author": {
+      "type": "string",
+      "description": "Author name shown on the item. Article, video. Default: the name of the account holder.",
+      "maxLength": 255
+     },
+     "pinned": {
+      "type": "boolean",
+      "description": "true pins the item at the top of its category. Article, video."
+     },
+     "date": {
+      "type": "string",
+      "description": "Date shown on the item, RFC 3339 with offset, for example 2026-11-02T10:00:00+01:00. Article, event, video."
+     },
+     "slug": {
+      "type": "string",
+      "description": "Last part of the item's web address; the server may normalise it. Not for photo."
+     },
+     "seo_title": {
+      "type": "string",
+      "description": "Title for search engines. Not for photo.",
+      "maxLength": 250
+     },
+     "seo_description": {
+      "type": "string",
+      "description": "Description for search engines. Not for photo."
+     },
+     "comments_enabled": {
+      "type": "boolean",
+      "description": "Whether app users may comment on the item. Not for photo."
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "published",
+       "draft",
+       "stock"
+      ],
+      "description": "Publication status: published (default), draft (unfinished, not visible) or stock (set aside, not visible, to publish la"
+     },
+     "publish_at": {
+      "type": "string",
+      "description": "Future date and time at which a stock item publishes itself, RFC 3339 with offset. Only with status stock. Not for photo"
+     },
+     "unpublish_at": {
+      "type": "string",
+      "description": "Future date and time at which the item stops being shown, RFC 3339 with offset. Not for photo."
+     },
+     "access": {
+      "type": "string",
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "description": "premium puts the item behind the paid access of the app (apps that sell access); free leaves it open. Not for photo."
+     },
+     "free_blocks": {
+      "type": "integer",
+      "description": "Article only, with access premium: number of blocks readable before the paywall, 0 to 5.",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "show_summary_in_list": {
+      "type": "boolean",
+      "description": "Article only: show the summary in lists. Only when free_blocks is 0."
+     },
+     "address": {
+      "type": "string",
+      "description": "Postal address. Map place (required) and event."
+     },
+     "latitude": {
+      "type": "number",
+      "description": "Latitude in decimal degrees. Map place (required) and event. Never make coordinates up: ask the user when they are unkno"
+     },
+     "longitude": {
+      "type": "number",
+      "description": "Longitude in decimal degrees. Map place (required) and event."
+     },
+     "email": {
+      "type": "string",
+      "description": "Contact email. Map place and event."
+     },
+     "phone": {
+      "type": "string",
+      "description": "Contact phone number. Map place and event."
+     },
+     "website": {
+      "type": "string",
+      "description": "Map place only: web address of the place."
+     },
+     "pin_icon": {
+      "type": "string",
+      "description": "Map place only: its pin on the map: 1 marker (default), 2 flag, 3 star, 4 pushpin, 5 circle, or a custom image as a publ"
+     },
+     "pin_color": {
+      "type": "string",
+      "description": "Map place only: tint of the pin, #RGB or #RRGGBB. An empty string removes the tint.",
+      "pattern": "^(?:#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)?$"
+     },
+     "starts_at": {
+      "type": "string",
+      "description": "Event only, required: start, RFC 3339 with offset, for example 2026-12-12T20:00:00+01:00 (read back as sortDate)."
+     },
+     "ends_at": {
+      "type": "string",
+      "description": "Event only, required: end, same format, after starts_at (the same day or later when all_day is true)."
+     },
+     "all_day": {
+      "type": "boolean",
+      "description": "Event only: true when the event lasts the whole day."
+     },
+     "tickets_url": {
+      "type": "string",
+      "description": "Event only: web address where tickets are sold."
+     },
+     "event_url": {
+      "type": "string",
+      "description": "Event only: web address of the event's own page."
+     },
+     "recurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "rrule": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "frequency": {
+          "type": "string",
+          "enum": [
+           "daily",
+           "weekly",
+           "monthly"
+          ],
+          "description": "Required. No yearly series."
+         },
+         "interval": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Every N days, weeks or months. Default 1."
+         },
+         "byday": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+           ]
+          },
+          "description": "Always a list. weekly: one or more days (default: sortDate's day). monthly: exactly one day, with bysetpos. Not on daily"
+         },
+         "bysetpos": {
+          "type": "integer",
+          "enum": [
+           1,
+           2,
+           3,
+           4,
+           -1
+          ],
+          "description": "monthly with one byday only: the 1st to 4th such day of the month, or -1 for the last."
+         },
+         "bymonthday": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "description": "monthly without byday only: this day of each month; a month without it is skipped."
+         },
+         "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999,
+          "description": "Number of dates counted from the first, skipped dates included. Not with until."
+         },
+         "until": {
+          "type": "string",
+          "format": "date",
+          "description": "Last local day of the series, included, YYYY-MM-DD. Not with count. Neither count nor until: the series never ends."
+         }
+        },
+        "required": [
+         "frequency"
+        ]
+       },
+       "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "IANA time zone of the series, for example America/New_York."
+       },
+       "showOnlyNextDate": {
+        "type": "boolean",
+        "description": "true: the apps list the series once, at its next date. Default false."
+       }
+      },
+      "required": [
+       "rrule"
+      ],
+      "description": "Event only: makes the event a series that repeats on a rule, one item under one id. rrule: the rule as an object, all va"
+     },
+     "skipped_dates": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Event only, series only: local days of the series (YYYY-MM-DD) that do not take place, 500 at most."
+     },
+     "player_embed": {
+      "type": "string",
+      "description": "Video only, required: the video player, as iframe HTML or embed code from the video host, with an explicit width and hei"
+     },
+     "thumbnail_as_pin": {
+      "type": "boolean",
+      "description": "Map place only: true shows the thumbnail of the place as its pin (the thumbnail is a photo block with is_thumbnail)."
+     },
+     "blocks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "type": "string",
+         "enum": [
+          "text",
+          "photo",
+          "quote",
+          "embed"
+         ],
+         "description": "Kind of block. A video item takes no embed block: its player is player_embed."
+        },
+        "text": {
+         "type": "string",
+         "description": "Text block: its text, in HTML as the back-office editor writes it: one <p> per paragraph, <strong>, <em>, <a href>, <ul>"
+        },
+        "image": {
+         "type": "string",
+         "description": "Photo block: the image, as a public URL, a data URI or base64."
+        },
+        "caption": {
+         "type": "string",
+         "description": "Photo block: caption shown under the image. An empty string removes it on a change."
+        },
+        "alt_text": {
+         "type": "string",
+         "maxLength": 500,
+         "description": "Photo block: alternative text of the image, read by screen readers and search engines, never shown, 500 characters at mo"
+        },
+        "is_thumbnail": {
+         "type": "boolean",
+         "description": "Photo block: true makes this image the thumbnail of the item."
+        },
+        "embed": {
+         "type": "string",
+         "description": "Embed block: iframe HTML or embed code of the external content (a video, a player, a map). A video shown inside an artic"
+        }
+       },
+       "required": [
+        "kind"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Body blocks to write, in reading order, 10 at most. Text and quote take text; photo takes image; embed takes embed.",
+      "minItems": 1,
+      "maxItems": 10
+     },
+     "insert_at": {
+      "type": "integer",
+      "description": "With content_id: place of the first added block, 1 being the top; the next ones follow it. Omit to add at the end. Witho",
+      "minimum": 1
+     },
+     "section_id": {
+      "type": "integer",
+      "description": "Photo only, required: the gallery section that receives the photos (id read with content_get, type section, section_type",
+      "minimum": 1
+     },
+     "photos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "image": {
+         "type": "string",
+         "description": "The image, as a public URL, a data URI or base64.",
+         "minLength": 1
+        },
+        "title": {
+         "type": "string",
+         "description": "Title of the photo."
+        },
+        "description": {
+         "type": "string",
+         "description": "Description or caption of the photo."
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "published",
+          "stock"
+         ],
+         "description": "Status of this photo; default: the status of the call, else published."
+        }
+       },
+       "required": [
+        "image"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Photo only, required: 1 to 10 photos to add to the gallery.",
+      "minItems": 1,
+      "maxItems": 10
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "create",
+   "target_object": "article, event, map place, photo, video, page blocks",
+   "side_effects": [
+    "contenu publié visible immédiatement (status draft pour ne rien montrer)"
+   ],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture",
+    "réponse de forme variable (item/id) : vérifier par relecture de la catégorie",
+    "category_ids obligatoires : la rubrique doit être visible (published=true)"
+   ],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/mcp_p04_content_add_published.json",
+   "last_tested_at": "2026-12-10T12:46:23Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_mcp_content_change",
+   "tool_name": "content_change",
+   "source": "mcp",
+   "description": "Change one existing item, given by type and content_id: its fields (title, categories, summary, status, dates and the fields of its type), its body blocks or their order",
+   "input_schema": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "article",
+       "event",
+       "map",
+       "photo",
+       "video",
+       "sound",
+       "page"
+      ],
+      "description": "The content type the item was read under. page is the body of an About or Form page, given by its page id: its title, it"
+     },
+     "content_id": {
+      "type": "integer",
+      "description": "Id of the item to change, read with content_get.",
+      "minimum": 1
+     },
+     "title": {
+      "type": "string",
+      "description": "Title of the item, 250 characters at most."
+     },
+     "category_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Ids of the categories the item is filed in, at least one, all of its own content type (read with content_get, type secti",
+      "minItems": 1
+     },
+     "summary": {
+      "type": "string",
+      "description": "Short summary shown with the title, plain text (read back as leadin). Article, event, map place and video."
+     },
+     "author": {
+      "type": "string",
+      "description": "Author name shown on the item. Article, video and sound. Default: the name of the account holder.",
+      "maxLength": 255
+     },
+     "pinned": {
+      "type": "boolean",
+      "description": "true pins the item at the top of its category. Article, video and sound."
+     },
+     "date": {
+      "type": "string",
+      "description": "Date shown on the item, RFC 3339 with offset, for example 2026-11-02T10:00:00+01:00. Article, event, video and sound."
+     },
+     "slug": {
+      "type": "string",
+      "description": "Last part of the item's web address; the server may normalise it. Not for photo."
+     },
+     "seo_title": {
+      "type": "string",
+      "description": "Title for search engines. Not for photo.",
+      "maxLength": 250
+     },
+     "seo_description": {
+      "type": "string",
+      "description": "Description for search engines. Not for photo."
+     },
+     "comments_enabled": {
+      "type": "boolean",
+      "description": "Whether app users may comment on the item. Not for photo."
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "published",
+       "draft",
+       "stock"
+      ],
+      "description": "Publication status: published, draft (unfinished, not visible) or stock (set aside, not visible, to publish later). A ph"
+     },
+     "publish_at": {
+      "type": "string",
+      "description": "Future date and time at which a stock item publishes itself, RFC 3339 with offset. Only with status stock. Not for photo"
+     },
+     "unpublish_at": {
+      "type": "string",
+      "description": "Future date and time at which the item stops being shown, RFC 3339 with offset. An empty string removes it. Not for phot"
+     },
+     "access": {
+      "type": "string",
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "description": "premium puts the item behind the paid access of the app (apps that sell access); free leaves it open. Not for photo."
+     },
+     "free_blocks": {
+      "type": "integer",
+      "description": "Article only, with access premium: number of blocks readable before the paywall, 0 to 5.",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "show_summary_in_list": {
+      "type": "boolean",
+      "description": "Article only: show the summary in lists. Only when free_blocks is 0."
+     },
+     "address": {
+      "type": "string",
+      "description": "Postal address. Map place and event."
+     },
+     "latitude": {
+      "type": "number",
+      "description": "Latitude in decimal degrees. Map place and event. Never make coordinates up: ask the user when they are unknown."
+     },
+     "longitude": {
+      "type": "number",
+      "description": "Longitude in decimal degrees. Map place and event."
+     },
+     "email": {
+      "type": "string",
+      "description": "Contact email. Map place and event."
+     },
+     "phone": {
+      "type": "string",
+      "description": "Contact phone number. Map place and event."
+     },
+     "website": {
+      "type": "string",
+      "description": "Map place only: web address of the place."
+     },
+     "pin_icon": {
+      "type": "string",
+      "description": "Map place only: its pin on the map: 1 marker (default), 2 flag, 3 star, 4 pushpin, 5 circle, or a custom image as a publ"
+     },
+     "pin_color": {
+      "type": "string",
+      "description": "Map place only: tint of the pin, #RGB or #RRGGBB. An empty string removes the tint.",
+      "pattern": "^(?:#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)?$"
+     },
+     "starts_at": {
+      "type": "string",
+      "description": "Event only: start, RFC 3339 with offset, for example 2026-12-12T20:00:00+01:00 (read back as sortDate)."
+     },
+     "ends_at": {
+      "type": "string",
+      "description": "Event only: end, same format, after starts_at (the same day or later when all_day is true)."
+     },
+     "all_day": {
+      "type": "boolean",
+      "description": "Event only: true when the event lasts the whole day."
+     },
+     "tickets_url": {
+      "type": "string",
+      "description": "Event only: web address where tickets are sold."
+     },
+     "event_url": {
+      "type": "string",
+      "description": "Event only: web address of the event's own page."
+     },
+     "recurrence": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "rrule": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "frequency": {
+            "type": "string",
+            "enum": [
+             "daily",
+             "weekly",
+             "monthly"
+            ],
+            "description": "Required. No yearly series."
+           },
+           "interval": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "Every N days, weeks or months. Default 1."
+           },
+           "byday": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 7,
+            "uniqueItems": true,
+            "items": {
+             "type": "string",
+             "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+             ]
+            },
+            "description": "Always a list. weekly: one or more days (default: sortDate's day). monthly: exactly one day, with bysetpos. Not on daily"
+           },
+           "bysetpos": {
+            "type": "integer",
+            "enum": [
+             1,
+             2,
+             3,
+             4,
+             -1
+            ],
+            "description": "monthly with one byday only: the 1st to 4th such day of the month, or -1 for the last."
+           },
+           "bymonthday": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "monthly without byday only: this day of each month; a month without it is skipped."
+           },
+           "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "description": "Number of dates counted from the first, skipped dates included. Not with until."
+           },
+           "until": {
+            "type": "string",
+            "format": "date",
+            "description": "Last local day of the series, included, YYYY-MM-DD. Not with count. Neither count nor until: the series never ends."
+           }
+          },
+          "required": [
+           "frequency"
+          ]
+         },
+         "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA time zone of the series, for example America/New_York."
+         },
+         "showOnlyNextDate": {
+          "type": "boolean",
+          "description": "true: the apps list the series once, at its next date. Default false."
+         }
+        }
+       },
+       {
+        "type": "string",
+        "enum": [
+         ""
+        ]
+       }
+      ],
+      "description": "Event only: makes the event a series or changes it. The keys sent replace their own, the others are kept; rrule is repla"
+     },
+     "skipped_dates": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Event only, series only: the whole set of skipped dates (YYYY-MM-DD, local days of the series), 500 at most; dates not l"
+     },
+     "player_embed": {
+      "type": "string",
+      "description": "Video only: the video player, as iframe HTML or embed code from the video host, with an explicit width and height (for e"
+     },
+     "thumbnail_as_pin": {
+      "type": "boolean",
+      "description": "Map place only: true shows the thumbnail of the place as its pin (the thumbnail is a photo block with is_thumbnail)."
+     },
+     "purchase_url": {
+      "type": "string",
+      "description": "Sound only: web address where the track is bought."
+     },
+     "purchase_url_android": {
+      "type": "string",
+      "description": "Sound only: web address where the track is bought on Android."
+     },
+     "description": {
+      "type": "string",
+      "description": "Photo only: description or caption of the photo."
+     },
+     "blocks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "block_id": {
+         "type": "integer",
+         "description": "Id of the block to change, read with content_get (with_blocks).",
+         "minimum": 1
+        },
+        "text": {
+         "type": "string",
+         "description": "Text block: its text, in HTML as the back-office editor writes it: one <p> per paragraph, <strong>, <em>, <a href>, <ul>"
+        },
+        "image": {
+         "type": "string",
+         "description": "Photo block: the image, as a public URL, a data URI or base64. On an embed block of a video: its poster image."
+        },
+        "caption": {
+         "type": "string",
+         "description": "Photo block: caption shown under the image. An empty string removes it on a change."
+        },
+        "alt_text": {
+         "type": "string",
+         "maxLength": 500,
+         "description": "Photo block: alternative text of the image, read by screen readers and search engines, never shown, 500 characters at mo"
+        },
+        "is_thumbnail": {
+         "type": "boolean",
+         "description": "Photo block: true makes this image the thumbnail of the item."
+        },
+        "embed": {
+         "type": "string",
+         "description": "Embed block: iframe HTML or embed code of the external content (a video, a player, a map). A video shown inside an artic"
+        }
+       },
+       "required": [
+        "block_id"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Blocks of the item to change, 10 at most, each with its block_id and only the fields to change. Not for photo. To add a ",
+      "minItems": 1,
+      "maxItems": 10
+     },
+     "block_order": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "New order of the blocks: every block id of the item, once each. On a video or a sound the first block (the player) stays",
+      "minItems": 1
+     }
+    },
+    "required": [
+     "type",
+     "content_id"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "content item",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_content_remove",
+   "tool_name": "content_remove",
+   "source": "mcp",
+   "description": "Delete one item of content (an article, an event, a map place, a photo, a video or a sound) with target item, or one body block of an item with target block and block_id",
+   "input_schema": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "article",
+       "event",
+       "map",
+       "photo",
+       "video",
+       "sound",
+       "page"
+      ],
+      "description": "The content type the item was read under. page is the body of an About or Form page: only one of its blocks is deleted h"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "item",
+       "block"
+      ],
+      "description": "What to delete: item (the whole item with all its blocks) or block (one block, given by block_id; the item stays)."
+     },
+     "content_id": {
+      "type": "integer",
+      "description": "Id of the item to delete, or of the item that holds the block to delete.",
+      "minimum": 1
+     },
+     "block_id": {
+      "type": "integer",
+      "description": "With target block, required: the block to delete, read with content_get (with_blocks); the item stays. Not for photo.",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "type",
+     "target",
+     "content_id"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "delete",
+   "target_object": "content item",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_myapp_get_app",
+   "tool_name": "myapp_get_app",
+   "source": "mcp",
+   "description": "Read an app: data, not a picture (to show the app to the user, call myapp_get_preview rather than drawing a mockup)",
+   "input_schema": {
+    "properties": {
+     "target": {
+      "type": "object",
+      "description": "Where the change applies, with names read with myapp_get_app.",
+      "properties": {
+       "scope": {
+        "type": "string",
+        "enum": [
+         "app",
+         "page",
+         "home_block",
+         "menu",
+         "menu_item",
+         "screen"
+        ],
+        "description": "app: the whole app. page: one page. home_block: one block of the home. menu: the menu. menu_item: one item of the menu. "
+       },
+       "page": {
+        "type": "string",
+        "description": "Name or id of the page, as read with myapp_get_app. Required when scope is page, and taken by no other scope: a home blo"
+       },
+       "item": {
+        "type": "string",
+        "description": "Name or id of the home block or of the menu item, or name of the screen (walkthrough, cart…, listed under screens by mya"
+       },
+       "part": {
+        "type": "string",
+        "enum": [
+         "list",
+         "item_page",
+         "header",
+         "category_bar",
+         "comments",
+         "search",
+         "settings",
+         "block",
+         "menu",
+         "menu_header",
+         "menu_main",
+         "menu_body",
+         "menu_footer",
+         "menu_other",
+         "menu_button",
+         "more_button",
+         "palette",
+         "typography",
+         "background",
+         "buttons",
+         "fields",
+         "floating_button",
+         "haptics",
+         "icon_set",
+         "login_screen",
+         "spacing",
+         "thumbnails",
+         "home",
+         "app_name"
+        ],
+        "description": "Not for a screen: a screen (walkthrough, cart…) is named by target.item, not by part. Part of the target: list (the list"
+       },
+       "element": {
+        "type": "string",
+        "description": "A sub-element of the part, as kind:name or kind:id read with myapp_get_app; kind is action, link, category, child, step "
+       }
+      },
+      "required": [
+       "scope"
+      ],
+      "additionalProperties": false
+     },
+     "intent": {
+      "type": "string",
+      "enum": [
+       "colors",
+       "fonts",
+       "layout",
+       "style",
+       "visibility",
+       "images",
+       "logo",
+       "icons",
+       "texts",
+       "link",
+       "copy_design",
+       "app_style",
+       "order",
+       "menu_type",
+       "page_settings",
+       "name"
+      ],
+      "description": "With a target only: keeps the addresses of one kind of change, as named by myapp_change. app_style is whether the target"
+     },
+     "include": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "enum": [
+        "structure",
+        "options",
+        "history",
+        "status",
+        "templates",
+        "icons",
+        "fonts",
+        "gradients",
+        "time_zones"
+       ]
+      }
+     },
+     "query": {
+      "type": "string",
+      "description": "Words to find icons, fonts, gradients or time zones by name."
+     }
+    },
+    "required": [],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "read",
+   "target_object": "app (pages, menu, design)",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "none_known",
+   "constraints": [],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_myapp_get_preview",
+   "tool_name": "myapp_get_preview",
+   "source": "mcp",
+   "description": "Show the app to the user: call it whenever the user asks to see, show, display or preview the app or one of its pages",
+   "input_schema": {
+    "properties": {
+     "page": {
+      "type": "string",
+      "description": "A page id or a page name, as read with myapp_get_app or named by a write's result, not a screen (the walkthrough is in n"
+     },
+     "device": {
+      "type": "string",
+      "enum": [
+       "phone",
+       "tablet"
+      ],
+      "description": "phone (default) or tablet."
+     },
+     "pending": {
+      "type": "string",
+      "minLength": 22,
+      "maxLength": 22,
+      "description": "The pending id of a confirmation, as given by myapp_remove or myapp_undo."
+     }
+    },
+    "required": [],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "read",
+   "target_object": "draft preview link (1 h)",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "none_known",
+   "constraints": [],
+   "verification_status": "tested_live",
+   "test_evidence_path": "data/goodbarber/tests/mcp_preview_phone.json",
+   "last_tested_at": "2026-12-10T11:57:36Z",
+   "allowed_in_sync": true
+  },
+  {
+   "capability_id": "cap_mcp_myapp_change",
+   "tool_name": "myapp_change",
+   "source": "mcp",
+   "description": "Change what exists in the app, as a draft that can be undone: colors, fonts, layout (template), style, visibility, images, logo, icons, texts, links, copying the design of another page, following the ",
+   "input_schema": {
+    "properties": {
+     "target": {
+      "type": "object",
+      "description": "Where the change applies, with names read with myapp_get_app.",
+      "properties": {
+       "scope": {
+        "type": "string",
+        "enum": [
+         "app",
+         "page",
+         "home_block",
+         "menu",
+         "menu_item",
+         "screen"
+        ],
+        "description": "app: the whole app. page: one page. home_block: one block of the home. menu: the menu. menu_item: one item of the menu. "
+       },
+       "page": {
+        "type": "string",
+        "description": "Name or id of the page, as read with myapp_get_app. Required when scope is page, and taken by no other scope: a home blo"
+       },
+       "item": {
+        "type": "string",
+        "description": "Name or id of the home block or of the menu item, or name of the screen (walkthrough, cart…, listed under screens by mya"
+       },
+       "part": {
+        "type": "string",
+        "enum": [
+         "list",
+         "item_page",
+         "header",
+         "category_bar",
+         "comments",
+         "search",
+         "settings",
+         "block",
+         "menu",
+         "menu_header",
+         "menu_main",
+         "menu_body",
+         "menu_footer",
+         "menu_other",
+         "menu_button",
+         "more_button",
+         "palette",
+         "typography",
+         "background",
+         "buttons",
+         "fields",
+         "floating_button",
+         "haptics",
+         "icon_set",
+         "login_screen",
+         "spacing",
+         "thumbnails",
+         "home",
+         "app_name"
+        ],
+        "description": "Not for a screen: a screen (walkthrough, cart…) is named by target.item, not by part. Part of the target: list (the list"
+       },
+       "element": {
+        "type": "string",
+        "description": "A sub-element of the part, as kind:name or kind:id read with myapp_get_app; kind is action, link, category, child, step "
+       }
+      },
+      "required": [
+       "scope"
+      ],
+      "additionalProperties": false
+     },
+     "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+       "type": "object",
+       "properties": {
+        "intent": {
+         "type": "string",
+         "enum": [
+          "colors",
+          "fonts",
+          "layout",
+          "style",
+          "visibility",
+          "images",
+          "logo",
+          "icons",
+          "texts",
+          "link",
+          "copy_design",
+          "app_style",
+          "order",
+          "menu_type",
+          "page_settings",
+          "name",
+          "look"
+         ],
+         "description": "The kind of change, as read with myapp_get_app; look on a draft only: value {theme, menu_type, name}."
+        },
+        "role": {
+         "type": "string",
+         "enum": [
+          "image_effects",
+          "active_state",
+          "buttons",
+          "icons",
+          "borders",
+          "pagination",
+          "titles",
+          "texts",
+          "backgrounds",
+          "info",
+          "buttons_links",
+          "alignment",
+          "image_shape",
+          "shadow_blur",
+          "effects",
+          "spacing",
+          "fullscreen",
+          "element_style"
+         ]
+        },
+        "item": {
+         "type": "string",
+         "description": "Named element of the target, as read with myapp_get_app. A change has no element: a setting read with element belongs to"
+        },
+        "detail": {
+         "type": "string",
+         "description": "colors: color, opacity or gradient; fonts: family, size, tablet_size, desktop_size, line_height, letter_spacing or upper"
+        },
+        "value": {
+         "type": [
+          "string",
+          "number",
+          "boolean",
+          "object",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "intent",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "target",
+     "changes"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "update",
+   "target_object": "app design / page settings (draft)",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_myapp_add",
+   "tool_name": "myapp_add",
+   "source": "mcp",
+   "description": "Add a page, a block of the home, an item of the menu, an action of a header, a link of a home block, a category of a page, a step of the walkthrough or a collection of the shop, or copy a page or a ho",
+   "input_schema": {
+    "properties": {
+     "add": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "page",
+         "home_block",
+         "menu_item",
+         "header_action",
+         "block_link",
+         "category",
+         "walkthrough_step",
+         "collection",
+         "page_copy",
+         "block_copy"
+        ],
+        "description": "What to add; page, home_block and menu_item need a type."
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "articles",
+         "videos",
+         "events",
+         "podcasts",
+         "photo_galleries",
+         "map",
+         "about_page",
+         "form",
+         "folder",
+         "settings",
+         "qr_code",
+         "contact",
+         "bookmarks",
+         "web_page",
+         "link",
+         "submission_form",
+         "search",
+         "facebook_link",
+         "instagram_link",
+         "x_link",
+         "tiktok_link",
+         "threads_link",
+         "reddit_link",
+         "whatsapp_link",
+         "snapchat_link",
+         "discord_link",
+         "live_radio",
+         "live_video",
+         "live_plus",
+         "members",
+         "chat",
+         "loyalty_card",
+         "coupons",
+         "shopify_store",
+         "amazon_store",
+         "etsy_store",
+         "custom_code",
+         "ai_section",
+         "rag_chatbot",
+         "chatgpt_chatbot",
+         "booking",
+         "bmi_calculator",
+         "currency_converter",
+         "ai_todo_list",
+         "ai_breathing_coach",
+         "ai_calculator",
+         "ai_color_palette_generator",
+         "ai_countdown_timer",
+         "ai_crypto_watchlist",
+         "ai_currency_converter",
+         "ai_faq_accordion",
+         "ai_gratitude_journal",
+         "ai_habit_tracker",
+         "ai_historical_travel_time",
+         "ai_image_carousel",
+         "ai_mood_tracker",
+         "ai_parking_memory",
+         "ai_personal_notes",
+         "ai_pomodoro_timer",
+         "ai_recipe_card",
+         "ai_testimonial_carousel",
+         "ai_weather_widget",
+         "shop_collections",
+         "shop_search",
+         "customer_account",
+         "shopping_bag",
+         "content",
+         "navigation",
+         "ads",
+         "newsletter",
+         "separator",
+         "social",
+         "shop_promo",
+         "shop_legal",
+         "legal",
+         "subscription_promo",
+         "about",
+         "countdown",
+         "quotes",
+         "login_button",
+         "logo",
+         "shortcuts",
+         "title_break",
+         "copyright"
+        ],
+        "description": "Type of the new page, home block or menu item."
+       },
+       "name": {
+        "type": "string"
+       },
+       "in": {
+        "type": "string",
+        "description": "The page that receives a header action or a category, or the home block that receives a link; no value for an action of "
+       },
+       "copy_of": {
+        "type": "string",
+        "description": "The page or the home block to copy, for page_copy and block_copy."
+       },
+       "where": {
+        "type": "object",
+        "properties": {
+         "after": {
+          "type": "string"
+         },
+         "in_menu": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       },
+       "source": {
+        "type": "string",
+        "description": "A name or an id read with myapp_get_app: the page a content block shows; the page a menu item, a header action or a link"
+       }
+      },
+      "required": [
+       "kind"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "add"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "create",
+   "target_object": "page, home block, menu item, category",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_myapp_remove",
+   "tool_name": "myapp_remove",
+   "source": "mcp",
+   "description": "Remove a page, a block of the home or an item of the menu",
+   "input_schema": {
+    "properties": {
+     "target": {
+      "type": "object",
+      "description": "Where the change applies, with names read with myapp_get_app.",
+      "properties": {
+       "scope": {
+        "type": "string",
+        "enum": [
+         "app",
+         "page",
+         "home_block",
+         "menu",
+         "menu_item",
+         "screen"
+        ],
+        "description": "app: the whole app. page: one page. home_block: one block of the home. menu: the menu. menu_item: one item of the menu. "
+       },
+       "page": {
+        "type": "string",
+        "description": "Name or id of the page, as read with myapp_get_app. Required when scope is page, and taken by no other scope: a home blo"
+       },
+       "item": {
+        "type": "string",
+        "description": "Name or id of the home block or of the menu item, or name of the screen (walkthrough, cart…, listed under screens by mya"
+       },
+       "part": {
+        "type": "string",
+        "enum": [
+         "list",
+         "item_page",
+         "header",
+         "category_bar",
+         "comments",
+         "search",
+         "settings",
+         "block",
+         "menu",
+         "menu_header",
+         "menu_main",
+         "menu_body",
+         "menu_footer",
+         "menu_other",
+         "menu_button",
+         "more_button",
+         "palette",
+         "typography",
+         "background",
+         "buttons",
+         "fields",
+         "floating_button",
+         "haptics",
+         "icon_set",
+         "login_screen",
+         "spacing",
+         "thumbnails",
+         "home",
+         "app_name"
+        ],
+        "description": "Not for a screen: a screen (walkthrough, cart…) is named by target.item, not by part. Part of the target: list (the list"
+       },
+       "element": {
+        "type": "string",
+        "description": "A sub-element of the part, as kind:name or kind:id read with myapp_get_app; kind is action, link, category, child, step "
+       }
+      },
+      "required": [
+       "scope"
+      ],
+      "additionalProperties": false
+     },
+     "with_children": {
+      "type": "boolean",
+      "description": "Also remove the pages of a folder."
+     }
+    },
+    "required": [
+     "target"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "delete",
+   "target_object": "page, home block, menu item",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_myapp_undo",
+   "tool_name": "myapp_undo",
+   "source": "mcp",
+   "description": "Undo a change, or redo it with redo set to true",
+   "input_schema": {
+    "properties": {
+     "change_id": {
+      "type": "string",
+      "description": "Id of the change, as the answer of the change or myapp_get_app gives it: digits for an app, s_ and 12 hexadecimal digits"
+     },
+     "redo": {
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "other",
+   "target_object": "change journal",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  },
+  {
+   "capability_id": "cap_mcp_push_send",
+   "tool_name": "push_send",
+   "source": "mcp",
+   "description": "Send a push notification to the people who installed your app",
+   "input_schema": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "Text of the notification, 255 characters at most.",
+      "maxLength": 255
+     },
+     "audience": {
+      "type": "string",
+      "enum": [
+       "everyone",
+       "groups",
+       "users"
+      ],
+      "description": "Who receives the notification. everyone: every person who installed the app; groups: the members of the groups in group_"
+     },
+     "group_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "With audience groups, required: ids of the groups, read with members_get (type group).",
+      "minItems": 1
+     },
+     "user_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "With audience users, required: ids of the people, read with members_get (type user).",
+      "minItems": 1
+     },
+     "push_platforms": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "ios",
+        "android",
+        "pwa"
+       ]
+      },
+      "description": "Keep only these platforms: ios, android, pwa (the web app). Omit for all of them.",
+      "minItems": 1,
+      "maxItems": 3
+     },
+     "filter_language": {
+      "type": "string",
+      "enum": [
+       "ar",
+       "de",
+       "en",
+       "es",
+       "fr",
+       "hi",
+       "it",
+       "nb",
+       "nl",
+       "pl",
+       "pt",
+       "sv",
+       "zh"
+      ],
+      "description": "Keep only the devices set to this language."
+     },
+     "filter_launches": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": "Keep only the people who opened the app a number of times within this range over the last 30 days, as [minimum, maximum]",
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "filter_never_notified": {
+      "type": "boolean",
+      "description": "true keeps only the people who never received a notification. iOS and Android only: push_platforms must leave pwa out."
+     },
+     "filter_zones": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "latitude": {
+         "type": "number",
+         "description": "Latitude of the center, in decimal degrees."
+        },
+        "longitude": {
+         "type": "number",
+         "description": "Longitude of the center, in decimal degrees."
+        },
+        "radius_m": {
+         "type": "number",
+         "description": "Radius in meters."
+        }
+       },
+       "required": [
+        "latitude",
+        "longitude",
+        "radius_m"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Keep only the devices located in one of these zones. iOS and Android only: push_platforms must leave pwa out.",
+      "minItems": 1
+     },
+     "send": {
+      "type": "string",
+      "enum": [
+       "now",
+       "at"
+      ],
+      "description": "When the notification leaves. now: at once. at: later, at send_at. Always written out; there is no default."
+     },
+     "send_at": {
+      "type": "string",
+      "description": "With send at, required: the time to send, with the user's UTC offset: YYYY-MM-DDTHH:MM+HH:MM, for example 2026-11-03T09:",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$"
+     },
+     "use_local_time": {
+      "type": "boolean",
+      "description": "With send at: true delivers at the clock time of send_at in each person's own time zone, instead of at one instant for a"
+     },
+     "on_tap": {
+      "type": "string",
+      "enum": [
+       "open_app",
+       "open_link",
+       "open_section"
+      ],
+      "description": "What opens when the notification is tapped: open_app (default), open_link (with link_url), open_section (with section_id"
+     },
+     "link_url": {
+      "type": "string",
+      "description": "With on_tap open_link: the web address to open."
+     },
+     "section_id": {
+      "type": "integer",
+      "description": "With on_tap open_section: id of the section to open, read with content_get (type section; any_source true when the secti",
+      "minimum": 1
+     },
+     "item_id": {
+      "type": "integer",
+      "description": "With on_tap open_section: the content_id of one item to open in that section. Only for a section listed by content_get w",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "message",
+     "audience",
+     "send"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "operation_type": "publish",
+   "target_object": "push notification",
+   "side_effects": [],
+   "required_permissions": [
+    "OAuth MCP, scopes myapp:read myapp:write"
+   ],
+   "idempotency_strategy": "read_before_write",
+   "constraints": [
+    "pas de clé d'idempotence : jamais de nouvel essai automatique en écriture"
+   ],
+   "verification_status": "schema_inspected",
+   "test_evidence_path": null,
+   "last_tested_at": null,
+   "allowed_in_sync": false
+  }
+ ],
+ "section_type_support": [
+  {
+   "section_type": "home",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeHome",
+   "notes": "Rubrique d'accueil fournie par le template ; on y ajoute des widgets.",
+   "capability_refs": []
+  },
+  {
+   "section_type": "about",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeAbout",
+   "notes": "Page À propos.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "news",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Rubrique articles ; contenu via MCP content_add (OAuth) ou flux RSS.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "events",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeAgenda",
+   "notes": "Rubrique agenda ; création des événements à confirmer (MCP).",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "products",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Pas de boutique sur une app Classic : articles.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "services",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Une fiche article par service.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "menu",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Carte / menu sous forme d'articles.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "rooms_accommodation",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Une fiche article par chambre.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "gallery",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypePhoto",
+   "notes": "Galerie photo ; ajout des photos à confirmer (MCP).",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "videos",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeVideo",
+   "notes": "Rubrique vidéo (source YouTube/Vimeo possible).",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "map_locations",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeMaps",
+   "notes": "Carte ; lieux via MCP content_add type map (lat/lng requis).",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "contact",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeContact",
+   "notes": "Rubrique contact.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "opening_hours",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeAbout",
+   "notes": "Horaires dans une page de type About.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "team",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Une fiche par membre.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "testimonials",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Avis sous forme d'articles (citations).",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "faq",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeArticle",
+   "notes": "Une question par article.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "booking",
+   "support": "manual_required",
+   "goodbarber_component_name": null,
+   "notes": "Extension de réservation : installation et compte à faire à la main.",
+   "capability_refs": []
+  },
+  {
+   "section_type": "external_link",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeClickto",
+   "notes": "Lien vers une URL externe.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "social_links",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeClickto",
+   "notes": "Liens sociaux ; Instagram/Facebook/Twitter existent.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "open_data_discovery",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeMaps",
+   "notes": "Points d'intérêt open data sur une carte.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "form",
+   "support": "direct",
+   "goodbarber_component_name": "GBModuleTypeForm",
+   "notes": "Formulaire GoodBarber.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "custom_page",
+   "support": "approximate",
+   "goodbarber_component_name": "GBModuleTypeCustom",
+   "notes": "Code personnalisé (HTML/JS) : à réserver aux cas utiles.",
+   "capability_refs": [
+    "cap_content_add_section"
+   ]
+  },
+  {
+   "section_type": "other",
+   "support": "unknown",
+   "goodbarber_component_name": null,
+   "notes": "À décider au cas par cas.",
+   "capability_refs": []
+  }
+ ],
+ "theme_support": [
+  {
+   "theme_role": "primary/secondary/accent colors",
+   "support": "direct",
+   "capability_refs": [
+    "cap_colors_create_palette",
+    "cap_colors_apply_palette"
+   ],
+   "notes": "Palette : header, main.color_1..4, basic, fond, menu, boutons."
+  },
+  {
+   "theme_role": "typography",
+   "support": "direct",
+   "capability_refs": [
+    "cap_fonts_apply_palette"
+   ],
+   "notes": "Polices par niveau de titre ; liste des polices disponibles à lire dans l'OpenAPI."
+  },
+  {
+   "theme_role": "app name",
+   "support": "direct",
+   "capability_refs": [
+    "cap_preview_icon_update_name"
+   ],
+   "notes": null
+  },
+  {
+   "theme_role": "header style",
+   "support": "direct",
+   "capability_refs": [
+    "cap_general_update_design"
+   ],
+   "notes": "Logo ou titre, taille, couleurs du header."
+  },
+  {
+   "theme_role": "app icon / splash",
+   "support": "unknown",
+   "capability_refs": [],
+   "notes": "Fonctions d'icône présentes au catalogue (app_icon) mais non testées."
+  }
+ ],
+ "manual_constraints": [
+  {
+   "task": "Créer l'app de départ (template) dans le back office",
+   "reason": "Contrainte projet (ADR-010) et l'API ne crée pas d'app Classic pour nous.",
+   "instructions": null,
+   "estimated_minutes": 10
+  },
+  {
+   "task": "Créer une clé API module myapp « Read and write »",
+   "reason": "Clé montrée une seule fois.",
+   "instructions": "Back office > API, puis GOODBARBER_API_KEY / GOODBARBER_APP_ID dans .env",
+   "estimated_minutes": 2
+  },
+  {
+   "task": "Autoriser le serveur MCP une fois (OAuth)",
+   "reason": "Le MCP refuse la clé brute : OAuth 2.1 avec page d'autorisation où l'on colle la clé.",
+   "instructions": null,
+   "estimated_minutes": 2
+  },
+  {
+   "task": "Publier l'app / relancer les builds",
+   "reason": "Publication jamais automatique (CLAUDE.md).",
+   "instructions": null,
+   "estimated_minutes": 5
+  }
+ ]
+}

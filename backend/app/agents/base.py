@@ -4,7 +4,13 @@ Règles (agent_prompts/README.md, CLAUDE.md) :
 - prompts et schémas chargés depuis les fichiers, jamais recopiés dans le code ;
 - variable manquante ou inconnue = erreur (aucun remplacement silencieux) ;
 - le contenu web n'entre que par des variables du message utilisateur, entouré par `untrusted()` ;
-- sortie invalide : l'erreur est renvoyée une fois au modèle ; encore invalide ⇒ AppError(invalid_llm_output).
+- sortie invalide : l'erreur est renvoyée une fois au modèle ; encore invalide ⇒
+  AppError(invalid_llm_output) ;
+- `semantic_check` (optionnel) : contrôles du service appelant (ids inconnus, citations…) ; ses erreurs
+passent par
+  la MÊME réparation unique ; celles qui restent après réparation sont rendues dans `AgentRun.violations` et
+  le
+  service écarte les éléments fautifs (échec tracé, jamais corrigé en silence).
 Le LLM ne produit ni identifiant, ni provenance, ni score : ce sont les services appelants qui vérifient.
 """
 
@@ -12,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -50,6 +57,7 @@ class AgentRun:
     output_tokens: int
     duration_ms: int
     repaired_errors: list[str] = field(default_factory=list)
+    violations: list[str] = field(default_factory=list)  # erreurs sémantiques restantes après réparation
 
 
 def untrusted(source: str, content: Any) -> str:
@@ -132,6 +140,7 @@ async def run_agent(
     llm: LLMClient,
     ctx: ProviderCallContext,
     images: list[str] | None = None,
+    semantic_check: Callable[[dict[str, Any]], list[str]] | None = None,
 ) -> AgentRun:
     prompt = load_prompt(role)
     system = render(
@@ -149,7 +158,10 @@ async def run_agent(
     result = await llm.structured(role, system, user, schema, images=images, ctx=ctx)
     totals = [result.input_tokens, result.output_tokens, result.duration_ms]
     errors = _errors(prompt.output_schema, result.data)
+    if not errors and semantic_check is not None:
+        errors = semantic_check(result.data)
     repaired: list[str] = []
+    violations: list[str] = []
     attempts = 1
     if errors:
         repaired = errors
@@ -158,7 +170,8 @@ async def run_agent(
             {"role": "assistant", "content": result.raw_text or "(réponse vide)"},
             {
                 "role": "user",
-                "content": "Ta réponse ne respecte pas le schéma imposé. Corrige uniquement ces erreurs et "
+                "content": "Ta réponse ne respecte pas le schéma imposé ou les règles du système. Corrige "
+                "uniquement ces erreurs et "
                 "renvoie le JSON complet :\n- " + "\n- ".join(errors[:20]),
             },
         ]
@@ -179,6 +192,8 @@ async def run_agent(
                 False,
                 "openai",
             )
+        if semantic_check is not None:
+            violations = semantic_check(result.data)
     return AgentRun(
         role=role,
         prompt_version=prompt.version,
@@ -189,6 +204,7 @@ async def run_agent(
         output_tokens=totals[1],
         duration_ms=totals[2],
         repaired_errors=repaired,
+        violations=violations,
     )
 
 

@@ -73,6 +73,21 @@ class FirecrawlProvider(HttpProvider):
         self._after(ctx, "firecrawl_scrape")
         return parse_scrape(data, url, int((time.perf_counter() - started) * 1000))
 
+    async def branding(self, url: str, *, ctx: ProviderCallContext) -> dict[str, Any]:
+        """Format officiel `branding` de /v2/scrape (couleurs, polices, logo calculés par Firecrawl
+        sur la page rendue). Sert de secours quand notre rendu Playwright est refusé par le site (403)."""
+        self._before(ctx, "firecrawl_scrape", url)
+        body = {"url": url, "formats": ["branding"], "timeout": self.cfg["scrape_timeout_ms"]}
+        data = await self._post("/scrape", body, timeout=self.cfg["scrape_timeout_ms"] / 1000 + 15)
+        self._after(ctx, "firecrawl_scrape")
+        doc = data.get("data") or {}
+        status = (doc.get("metadata") or {}).get("statusCode")
+        if isinstance(status, int) and status >= 400:
+            code = ErrorCode.blocked_by_site if status in (401, 403, 429) else ErrorCode.provider_error
+            raise AppError(code, f"firecrawl branding {url} : HTTP {status}", False, "firecrawl")
+        branding = doc.get("branding")
+        return branding if isinstance(branding, dict) else {}
+
     async def search(self, query: str, *, max_results: int, ctx: ProviderCallContext) -> list[SearchHit]:
         self._before(ctx, "firecrawl_search")
         data = await self._post("/search", {"query": query[:500], "limit": max(1, min(max_results, 100))})

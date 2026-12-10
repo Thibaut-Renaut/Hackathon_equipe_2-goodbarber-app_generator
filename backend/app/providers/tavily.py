@@ -23,6 +23,7 @@ class TavilyProvider(HttpProvider):
         ctx: ProviderCallContext,
         topic: str = "general",
         include_domains: list[str] | None = None,
+        exclude_domains: list[str] | None = None,
     ) -> list[SearchHit]:
         key = require_key(self.settings.tavily_api_key, "tavily", "TAVILY_API_KEY")
         self._before(ctx, TOOL)
@@ -37,6 +38,8 @@ class TavilyProvider(HttpProvider):
         }
         if include_domains:
             body["include_domains"] = include_domains
+        if exclude_domains:
+            body["exclude_domains"] = exclude_domains
         data = await request_json(
             self.client,
             "POST",

@@ -8,16 +8,34 @@
         "exa_search",
         "firecrawl_search",
         "open_data_search",
-        "llm_structured"
+        "llm_structured",
+        "open_data_lines",
+        "firecrawl_scrape"
       ],
       "allowed_domains": [
         "*"
       ],
-      "max_calls": 20,
-      "timeout_seconds": 20,
+      "max_calls": 30,
+      "timeout_seconds": 30,
       "max_retries": 2,
       "max_input_tokens_per_call": 20000,
       "max_cost_usd": 0.5,
+      "write_access": false,
+      "requires_human_approval": false
+    },
+    {
+      "node_id": "crawl_plan",
+      "allowed_tools": [
+        "firecrawl_map"
+      ],
+      "allowed_domains": [
+        "registry"
+      ],
+      "max_calls": 2,
+      "timeout_seconds": 30,
+      "max_retries": 2,
+      "max_input_tokens_per_call": null,
+      "max_cost_usd": 0.05,
       "write_access": false,
       "requires_human_approval": false
     },
@@ -47,6 +65,7 @@
       "node_id": "brand_extraction",
       "allowed_tools": [
         "playwright_render",
+        "firecrawl_scrape",
         "llm_vision",
         "llm_structured",
         "filesystem_read"

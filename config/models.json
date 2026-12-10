@@ -20,7 +20,7 @@
     "business_dna": {
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "medium",
+      "reasoning_effort": "low",
       "temperature": null,
       "max_output_tokens": 16000
     },
@@ -34,21 +34,21 @@
     "mobile_strategy": {
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "medium",
+      "reasoning_effort": "low",
       "temperature": null,
       "max_output_tokens": 16000
     },
     "content_architect": {
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "medium",
+      "reasoning_effort": "low",
       "temperature": null,
       "max_output_tokens": 16000
     },
     "app_architect": {
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "medium",
+      "reasoning_effort": "low",
       "temperature": null,
       "max_output_tokens": 16000
     },
