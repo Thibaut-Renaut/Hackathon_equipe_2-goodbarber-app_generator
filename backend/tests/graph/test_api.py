@@ -37,6 +37,8 @@ async def test_api_run_lifecycle_with_approval(make_harness):
 
         waiting = await _wait(client, run_id, {"awaiting_approval", "failed"})
         assert waiting["status"] == "awaiting_approval" and waiting["interrupt"]["kind"] == "sync_approval"
+        pending = (await client.get(f"/api/runs/{run_id}/scores")).json()
+        assert pending["available"] is False and pending["run_status"] == "awaiting_approval"
         assert h.gb.writes == []
         conflict = await client.post(f"/api/runs/{run_id}/approve", json={"decision": "maybe"})
         assert conflict.status_code == 422
@@ -49,6 +51,20 @@ async def test_api_run_lifecycle_with_approval(make_harness):
         assert done["status"] == "completed"
         again = await client.post(f"/api/runs/{run_id}/approve", json={"decision": "approved"})
         assert again.status_code == 409
+
+        scores = (await client.get(f"/api/runs/{run_id}/scores")).json()
+        assert scores["available"] is True and scores["qa_report_ref"] == "qa_report:v1"
+        assert 0 <= scores["readiness_score"] <= 100
+        assert [a["axis_id"] for a in scores["axes"]] == [
+            "visual_identity",
+            "section_structure",
+            "content_quality",
+            "information_reliability",
+            "navigation",
+        ]
+        assert all(a["checks"] and {"label", "score"} <= a.keys() for a in scores["axes"])
+        assert {c["check_id"] for c in scores["other_checks"]} >= {"sync.remote_state_matches_plan"}
+        assert (await client.get("/api/runs/run_inconnu/scores")).status_code == 404
 
         history = (await client.get(f"/api/runs/{run_id}/events/history")).json()
         assert history[0]["type"] == "run_started" and history[-1]["type"] == "run_completed"

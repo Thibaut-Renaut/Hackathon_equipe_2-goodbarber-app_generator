@@ -675,3 +675,27 @@ def run_qa(
     if errors:
         raise AppError(ErrorCode.schema_validation, "qa-report invalide : " + " ; ".join(errors[:5]))
     return report
+
+
+def scores_view(report: dict[str, Any]) -> dict[str, Any]:
+    """Vue compacte d'un qa-report pour l'affichage (GET /api/runs/{id}/scores) : score global,
+    5 axes avec leurs contrôles, contrôles techniques hors axe, problèmes bloquants, actions."""
+    by_id = {c["check_id"]: c for c in report["checks"]}
+
+    def brief(check: dict[str, Any]) -> dict[str, Any]:
+        keys = ("check_id", "status", "severity", "message", "related_refs")
+        return {k: check[k] for k in keys}
+
+    in_axes = {i for a in report["axis_scores"] for i in a["check_ids"]}
+    return {
+        "readiness_score": report["readiness_score"],
+        "overall_status": report["overall_status"],
+        "axes": [
+            {**a, "checks": [brief(by_id[i]) for i in a["check_ids"] if i in by_id]}
+            for a in report["axis_scores"]
+        ],
+        "other_checks": [brief(c) for c in report["checks"] if c["check_id"] not in in_axes],
+        "blocking_issues": report["blocking_issues"],
+        "recommended_actions": report["recommended_actions"],
+        "created_at": report["created_at"],
+    }
