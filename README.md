@@ -1,69 +1,154 @@
-# GoodBarber AI Builder — Kit d'architecture (v2)
+# GoodBarber AI Builder
 
-Système local et réutilisable qui transforme une présence en ligne (nom, description, URL, références) en **application GoodBarber réellement configurée**, avec des informations sourcées, des contenus générés clairement identifiés, une intervention humaine limitée et un rapport de coût et de temps.
+Hackathon GoodBarber — équipe 2. À partir d'un nom, d'une description ou d'une URL, le système collecte la présence en ligne d'une organisation (site, réseaux, presse, annuaires, open data), en extrait les faits **sourcés** et la **charte graphique**, puis conçoit et crée une **application GoodBarber réelle**, avec une intervention humaine limitée et un rapport de coût et de temps.
 
-> Ce dépôt contient pour l'instant le **kit** (contrats, architecture, missions Claude Code, prompts d'agents). Le code (`backend/`, `frontend/`) est produit mission par mission (`missions/`). La v1 du kit, issue d'échanges avec ChatGPT, est archivée dans `archive/kit_v1_chatgpt/`.
+| | |
+|---|---|
+| Backend | Python 3.12 (uv), FastAPI, LangGraph, Pydantic v2 (contrats générés depuis `schemas/`) |
+| Frontend | Studio : Vite + React + TypeScript + Tailwind + TanStack Query |
+| Collecte | Exa, Tavily, Firecrawl, Playwright (Crawl4AI en secours), open data data.corsica |
 
-## Principes non négociables
+**État actuel :** P00 (squelette backend + frontend, contrats, tests) est terminé. Les fonctionnalités arrivent mission par mission, voir [Avancement](#avancement).
 
-1. **GoodBarber d'abord.** Les capacités réelles (spike P01) dictent ce que l'on génère ; on ne suppose aucune capacité.
-2. **Collecter largement, conclure prudemment.** Corpus brut conservé, faits atomiques sourcés, sélection ensuite.
-3. **Aucune donnée sans provenance.** Un fait observé = une citation retrouvée mot pour mot dans un document daté.
-4. **Observé ≠ inféré ≠ généré.** Imposé par les schémas, visible dans le Studio et le rapport.
-5. **Schémas avant agents.** `schemas/` est la source de vérité ; les LLM remplissent `schemas/llm/`, des services convertissent et vérifient.
-6. **Agents encadrés.** Policies par nœud (`config/tool_policies.json`), budgets (`config/limits.json`), contenu web non fiable.
-7. **Écritures GoodBarber sûres.** Dry-run, diff, approbation humaine, idempotence, vérification ; ni suppression ni publication automatique.
-8. **Mesurer plutôt que promettre.** Couverture, lacunes, temps et coût de chaque run.
+---
 
-## Démarrage
+## 1. Prérequis
 
-1. Lire `docs/ARCHITECTURE.md`, puis `docs/IMPLEMENTATION_PLAN.md` et `docs/DEMO_AND_JURY.md`.
-2. Initialiser git (`git init`) avant la première mission.
-3. Vérifier le kit :
-   ```powershell
-   uv run --no-project --python 3.12 --with "jsonschema[format-nongpl]" python tools/validate_kit.py
-   ```
-4. Compléter `config/models.json` et `config/pricing.json` (remplacer les `TO_FILL`).
-5. Lancer les missions dans l'ordre du plan : **P00 et P01 en parallèle**, puis P02/P03, puis la tranche verticale P04.
+| Outil | Version | Installation (Windows) |
+|---|---|---|
+| Git | récent | `winget install Git.Git` |
+| uv | ≥ 0.5 | `winget install astral-sh.uv` (uv installe lui-même Python 3.12 : inutile d'installer Python) |
+| Node.js | ≥ 22 | `winget install OpenJS.NodeJS.LTS` |
 
-## Lancer le projet (après P00)
-
-Copier `.env.example` en `.env` et remplir les clés. Puis, dans deux terminaux :
+Vérifier :
 
 ```powershell
-cd backend; uv sync; uv run uvicorn app.main:create_app --factory --reload
+git --version; uv --version; node --version
+```
+
+## 2. Installation (première fois)
+
+```powershell
+git clone https://github.com/Thibaut-Renaut/Hackathon_equipe_2-goodbarber-app_generator.git
 ```
 
 ```powershell
-cd frontend; npm install; npm run dev
-```
-
-Studio : http://localhost:5173 (le proxy `/api` pointe vers le backend sur le port 8000).
-
-Vérifications :
-
-```powershell
-cd backend; uv run pytest -q; uv run ruff check .
+cd Hackathon_equipe_2-goodbarber-app_generator
 ```
 
 ```powershell
-cd frontend; npm run build
+Copy-Item .env.example .env
 ```
 
-Après toute modification de `schemas/` : `cd backend; uv run python scripts/gen_contracts.py`, puis relancer les tests.
+Remplir `.env` avec vos clés (Exa, Tavily, Firecrawl, LLM, GoodBarber). **Ne jamais commiter `.env`** (il est ignoré par git). Le squelette actuel démarre sans aucune clé.
 
-## Arborescence
+```powershell
+cd backend; uv sync; cd ..
+```
+
+```powershell
+cd frontend; npm install; cd ..
+```
+
+## 3. Lancer
+
+Deux terminaux, depuis la racine du dépôt.
+
+**Terminal 1 — API** (http://127.0.0.1:8000, documentation interactive sur `/docs`) :
+
+```powershell
+cd backend; uv run uvicorn app.main:create_app --factory --reload
+```
+
+**Terminal 2 — Studio** (http://localhost:5173) :
+
+```powershell
+cd frontend; npm run dev
+```
+
+Le Studio appelle l'API via le proxy `/api`. En haut à droite il doit afficher **« API : ok · schémas v2.0.0 »**. S'il affiche « API injoignable », le terminal 1 n'est pas lancé.
+
+Utilisateurs de Claude Code (application desktop) : `.claude/launch.json` déclare les deux serveurs (`api`, `studio`).
+
+## 4. Vérifier avant de pousser
+
+```powershell
+cd backend; uv run pytest -q; uv run ruff check .; cd ..
+```
+
+```powershell
+cd frontend; npm run build; npm run lint; cd ..
+```
+
+```powershell
+uv run --no-project --python 3.12 --with "jsonschema[format-nongpl]" python tools/validate_kit.py
+```
+
+Résultat attendu : tests verts, `All checks passed!`, build OK, `164 vérifications réussies, 0 échec(s).`
+
+## 5. Travailler sur le projet
+
+### Avec Claude Code
+- `CLAUDE.md` contient les règles permanentes : Claude Code le lit automatiquement. Les autres agents (Codex, Cursor…) passent par `AGENTS.md`, qui renvoie au même fichier.
+- Une mission à la fois : « Exécute `missions/P03_PROVIDERS.md` ». Chaque mission liste fichiers, interfaces, tests, commandes et conditions d'arrêt ; elle se termine par un rapport.
+- Ordre et parallélisme entre membres de l'équipe : `docs/IMPLEMENTATION_PLAN.md`.
+
+### Règles qui évitent les conflits
+- **Une branche par mission** (`p03-providers`, `p07-brand`…), puis une pull request vers `main`. Pas de commit direct sur `main` une fois le squelette poussé.
+- **Ne jamais éditer** `backend/app/contracts/generated/` : après toute modification de `schemas/`, relancer
+  ```powershell
+  cd backend; uv run python scripts/gen_contracts.py
+  ```
+  puis les tests. Toute modification de schéma suit la règle de `docs/DECISIONS.md` (version, exemples, cas invalides, validateur).
+- Prompts des agents : `agent_prompts/` ; réglages : `config/`. Jamais recopiés dans le code.
+- Nouvelle dépendance ou décision structurante : en parler à l'équipe et ajouter une ligne dans `docs/DECISIONS.md`.
+- Aucun secret dans le code, les logs ou les commits. `data/` (corpus collectés, artefacts, bases SQLite) n'est jamais versionné.
+
+## 6. Dépannage
+
+| Symptôme | Cause / solution |
+|---|---|
+| `python` introuvable | Normal : tout passe par `uv run …` (uv fournit Python 3.12). |
+| `uv` introuvable après installation | Fermer et rouvrir le terminal (PATH). |
+| PowerShell refuse `npm` (« l'exécution de scripts est désactivée ») | Utiliser `npm.cmd` à la place de `npm` (ex. `npm.cmd run dev`). |
+| Port 8000 ou 5173 déjà utilisé | Un serveur tourne déjà : le fermer, ou lancer l'API avec `--port 8001` et adapter `frontend/vite.config.ts`. |
+| Accents illisibles dans la sortie du validateur | `$env:PYTHONIOENCODING = "utf-8"` avant la commande. |
+| `test_every_schema_has_a_generated_model` échoue | Un schéma a changé : relancer `scripts/gen_contracts.py`. |
+
+## 7. Arborescence
 
 | Dossier | Contenu |
 |---|---|
-| `docs/` | architecture, décisions (ADR), extraction & provenance, GoodBarber, open data, plan, démo & jury |
-| `schemas/` | JSON Schema canoniques v2.0.0 ; `schemas/llm/` formats de sortie LLM ; `schemas/examples/` fixtures valides + cas invalides |
-| `agent_prompts/` | prompts runtime des agents (modifiables sans toucher au code) |
-| `missions/` | prompts Claude Code P00–P12 |
+| `backend/` | API FastAPI (`app/`), tests (`tests/`), scripts (`scripts/`) |
+| `frontend/` | Studio |
+| `schemas/` | contrats JSON Schema v2.0.0 (source de vérité) ; `llm/` formats de sortie des agents ; `examples/` fixtures |
+| `agent_prompts/` | prompts runtime des agents |
+| `missions/` | missions Claude Code P00–P12 (+ `README.md` : filiation avec le kit v1) |
 | `config/` | limites (profils demo/full), modèles, prix, policies, revue, QA, open data |
+| `docs/` | architecture, décisions (ADR), extraction & provenance, GoodBarber, open data, plan, démo & jury |
 | `tools/` | `validate_kit.py` |
-| `archive/` | kit v1 d'origine |
+| `archive/` | kit v1 d'origine (ChatGPT) |
 
-## Règle de changement des schémas
+## Avancement
 
-Incrémenter `schema_version` (const dans chaque schéma), mettre à jour exemples et `schemas/examples/invalid_cases.json`, faire passer `tools/validate_kit.py`, consigner dans `docs/DECISIONS.md`. Ne jamais assouplir un schéma pour faire passer une sortie LLM invalide.
+| Mission | Sujet | État |
+|---|---|---|
+| P00 | Initialisation backend + frontend + contrats | ✅ fait |
+| P01 | Spike GoodBarber (capacités réelles) | à faire — prioritaire, en parallèle |
+| P02 | Stockage & artefacts | à faire |
+| P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data, LLM | à faire — **focus collecte** |
+| P04 | Tranche verticale URL → app GoodBarber | à faire |
+| P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
+| P06 | Extraction des faits & provenance | à faire — **focus collecte** |
+| P07 | Charte graphique & médias | à faire — **focus collecte** |
+| P08–P12 | DNA/stratégie/contenus, sync GoodBarber, Studio, validation, QA/replay | à faire |
+
+## Principes
+
+1. **GoodBarber d'abord** : seules les capacités vérifiées au spike sont utilisées.
+2. **Collecter largement, conclure prudemment** : corpus brut conservé, faits atomiques sourcés, sélection ensuite.
+3. **Aucune donnée sans provenance** : un fait observé = une citation retrouvée mot pour mot dans un document daté.
+4. **Observé ≠ inféré ≠ généré** : imposé par les schémas, visible dans le Studio et le rapport.
+5. **Agents encadrés** : policies par nœud, budgets, contenu web traité comme non fiable.
+6. **Écritures GoodBarber sûres** : dry-run, diff, approbation humaine, idempotence ; ni suppression ni publication automatique.
+7. **Mesurer** : couverture, lacunes, temps et coût de chaque run.

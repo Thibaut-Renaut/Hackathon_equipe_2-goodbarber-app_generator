@@ -1,8 +1,11 @@
 # Index des fichiers (v2)
 
+- `README.md` — installation, lancement, vérifications, règles de travail en équipe, avancement
+- `CLAUDE.md` — règles permanentes des agents de code ; `AGENTS.md` y renvoie (Codex, Cursor…)
+
 ## Documentation (`docs/`)
 - `ARCHITECTURE.md` — stack, arborescence du dépôt, pipeline, agents/services, stockage, autonomie, Studio, sécurité
-- `DECISIONS.md` — ADR v1 + v2 (ADR-015 à ADR-030)
+- `DECISIONS.md` — ADR v1 + v2 (ADR-015 à ADR-033)
 - `EXTRACTION_AND_PROVENANCE.md` — collecte, extraction mécanique et sémantique, charte, consolidation, couverture
 - `GOODBARBER_INTEGRATION.md` — inconnues, spike P01, registry, sync plan, exécution
 - `OPEN_DATA.md` — API Data Fair de data.corsica (vérifiée), usages
