@@ -1,0 +1,7 @@
+# Fins de ligne LF dans le dépôt quel que soit l'OS de l'équipe
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

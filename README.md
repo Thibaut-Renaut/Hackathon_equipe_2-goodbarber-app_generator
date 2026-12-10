@@ -26,6 +26,32 @@ Système local et réutilisable qui transforme une présence en ligne (nom, desc
 4. Compléter `config/models.json` et `config/pricing.json` (remplacer les `TO_FILL`).
 5. Lancer les missions dans l'ordre du plan : **P00 et P01 en parallèle**, puis P02/P03, puis la tranche verticale P04.
 
+## Lancer le projet (après P00)
+
+Copier `.env.example` en `.env` et remplir les clés. Puis, dans deux terminaux :
+
+```powershell
+cd backend; uv sync; uv run uvicorn app.main:create_app --factory --reload
+```
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+Studio : http://localhost:5173 (le proxy `/api` pointe vers le backend sur le port 8000).
+
+Vérifications :
+
+```powershell
+cd backend; uv run pytest -q; uv run ruff check .
+```
+
+```powershell
+cd frontend; npm run build
+```
+
+Après toute modification de `schemas/` : `cd backend; uv run python scripts/gen_contracts.py`, puis relancer les tests.
+
 ## Arborescence
 
 | Dossier | Contenu |
