@@ -1,37 +1,127 @@
-import { useHealth } from '../api/health'
+import { useArtifact, useRunEventsHistory } from '../api/hooks'
+import { OriginBadge } from '../components/OriginBadge'
+import { PageHeader } from '../components/PageHeader'
+import { ResourceView } from '../components/ResourceView'
+import { StudioLayout, type StudioColumn } from '../components/StudioLayout'
+import { Badge } from '../components/ui/Badge'
 
-function ApiStatus() {
-  const { data, error, isPending } = useHealth()
-  if (isPending) return <span className="text-slate-500">API : vérification…</span>
-  if (error) return <span className="text-red-600">API injoignable — lancer le backend (port 8000)</span>
+function SourcesColumn() {
+  const registry = useArtifact('source_registry')
   return (
-    <span className="text-emerald-700">
-      API : {data.status} · schémas v{data.schema_version}
-    </span>
+    <ResourceView
+      resource={registry}
+      isEmpty={(data) => data.sources.length === 0}
+      emptyTitle="Aucune source pour l’instant"
+      emptyDescription="Les sources apparaissent ici au fil de la découverte."
+    >
+      {(data) => (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-ink-muted">
+            {data.coverage.discovered} découvertes · {data.coverage.qualified} qualifiées · {data.coverage.rejected} rejetées
+          </p>
+          <ul className="flex flex-col divide-y divide-line">
+            {data.sources.map((source) => (
+              <li key={source.source_id} className="flex flex-col gap-1 py-2.5">
+                <span className="font-medium text-ink">{source.display_name ?? source.domain}</span>
+                <span className="flex flex-wrap items-center gap-2 text-2xs text-ink-muted">
+                  <Badge tone={source.status === 'rejected' ? 'danger' : 'neutral'}>{source.status}</Badge>
+                  <span className="font-mono">{source.source_type}</span>
+                  <span>via {source.discovery_method}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </ResourceView>
   )
 }
 
-const COLUMNS = [
-  { title: 'Sources & couverture', hint: 'Sources trouvées (Exa, Tavily, Firecrawl, open data), pages, faits par famille.' },
-  { title: 'Décisions', hint: 'Flux des événements du run (SSE), avec liens vers les preuves.' },
-  { title: 'App', hint: 'Aperçu du blueprint, puis prévisualisation GoodBarber réelle.' },
+function DecisionsColumn() {
+  const events = useRunEventsHistory()
+  return (
+    <ResourceView
+      resource={events}
+      isEmpty={(data) => data.length === 0}
+      emptyTitle="Aucun événement"
+      emptyDescription="Le flux des décisions du run s’affichera ici."
+    >
+      {(data) => (
+        <ol className="flex flex-col divide-y divide-line">
+          {data.map((event) => (
+            <li key={`${event.run_id}-${event.seq}`} className="flex flex-col gap-1 py-2.5">
+              <span className="text-ink">{event.message}</span>
+              <span className="flex flex-wrap gap-2 font-mono text-2xs text-ink-faint">
+                <span>#{event.seq}</span>
+                <span>{event.node}</span>
+                <span>{event.type}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </ResourceView>
+  )
+}
+
+function AppColumn() {
+  const blueprint = useArtifact('app_blueprint')
+  return (
+    <ResourceView resource={blueprint}>
+      {(data) => (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-display text-xl font-semibold">{data.app_identity.name}</span>
+            <Badge tone="accent">{data.status}</Badge>
+          </div>
+          {data.home.headline && (
+            <p className="flex flex-wrap items-center gap-2">
+              <span>« {data.home.headline} »</span>
+              {data.home.headline_origin && <OriginBadge origin={data.home.headline_origin} />}
+            </p>
+          )}
+          <div>
+            <p className="mb-1 text-2xs font-medium tracking-wide text-ink-faint uppercase">Navigation</p>
+            <ol className="flex flex-wrap gap-2">
+              {data.navigation.items.map((item) => (
+                <li key={item.order} className="rounded-sm border border-line px-2 py-1 text-sm">
+                  {item.label}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )}
+    </ResourceView>
+  )
+}
+
+const COLUMNS: StudioColumn[] = [
+  {
+    id: 'sources',
+    title: 'Sources & couverture',
+    description: 'Sources trouvées et rejetées, pages collectées, couverture.',
+    content: <SourcesColumn />,
+  },
+  {
+    id: 'decisions',
+    title: 'Décisions',
+    description: 'Flux des événements du run, avec liens vers les preuves.',
+    content: <DecisionsColumn />,
+  },
+  {
+    id: 'app',
+    title: 'App',
+    description: 'Aperçu du blueprint, puis prévisualisation GoodBarber réelle.',
+    content: <AppColumn />,
+  },
 ]
 
-export default function Studio() {
+export default function StudioPage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <h1 className="text-lg font-semibold">GoodBarber AI Builder — Studio</h1>
-        <ApiStatus />
-      </header>
-      <main className="grid grid-cols-1 gap-4 p-6 lg:grid-cols-3">
-        {COLUMNS.map((column) => (
-          <section key={column.title} className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="font-medium">{column.title}</h2>
-            <p className="mt-2 text-sm text-slate-500">{column.hint}</p>
-          </section>
-        ))}
-      </main>
-    </div>
+    <>
+      <PageHeader title="Studio" description="Suivre le run : sources, décisions, et l’app qui se construit." />
+      <StudioLayout columns={COLUMNS} />
+    </>
   )
 }
