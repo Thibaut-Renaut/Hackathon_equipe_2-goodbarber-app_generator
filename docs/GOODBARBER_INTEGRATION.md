@@ -6,10 +6,10 @@
 |---|---|
 | Le template initial est créé à la main dans le back-office | **Contrainte projet** (ADR-010) |
 | Accès et documentation GoodBarber fournis par les organisateurs | Annoncé dans le sujet |
-| Existence d'un serveur MCP et d'API (Builder/Content…) | **Non vérifié** : affirmé par ChatGPT, à confirmer au spike |
+| Existence d'un serveur MCP et d'API (Builder/Content…) | **Vérifié** (P01) : Builder API + MCP OAuth, voir `docs/GOODBARBER_FINDINGS.md` |
 | Liste exacte des outils, arguments, permissions, effets | **Inconnue** : produit du spike P01 |
-| Possibilité de modifier couleurs/polices/icône par API/MCP | **Inconnue** |
-| Types de rubriques créables et contenus remplissables | **Inconnus** |
+| Possibilité de modifier couleurs/polices/icône par API/MCP | **Oui** pour couleurs, polices, header, nom (Builder API) ; icône non testée |
+| Types de rubriques créables et contenus remplissables | Rubriques : 32 types (Builder API) ; contenus : articles et lieux via MCP (à tester) |
 | URL de prévisualisation intégrable (iframe) ou non | **Inconnue** |
 
 Tant qu'une ligne est « inconnue », aucun code ne doit la supposer.

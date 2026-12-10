@@ -132,5 +132,13 @@
     ],
     "_doc_consent": "Bandeaux de consentement masqués en CSS (display:none) avant mesure et capture : aucun clic, aucun consentement donné. Les sélecteurs effectivement masqués sont listés dans RenderResult.hidden_overlays.",
     "consent_keywords_pattern": "cookie|consent|rgpd|gdpr|traceurs|confidentialit|privacy|datenschutz"
+  },
+  "goodbarber": {
+    "_doc": "Builder API (structure + design), vérifiée au spike P01 le 2026-12-10. Le contenu (articles, lieux) passe par le MCP (OAuth 2.1) : voir docs/GOODBARBER_FINDINGS.md.",
+    "builder_base_url": "https://classic.goodbarber.dev/myappapi/v1/apps/{app_id}",
+    "builder_openapi_url": "https://assets.ww-api.com/myappapi/v1/g/1.0.0-0ae25c8db277/classic.json",
+    "mcp_url": "https://mcp.goodbarber.dev/v2/{app_id}/mcp",
+    "timeout_seconds": 30,
+    "max_retries": 2
   }
 }
