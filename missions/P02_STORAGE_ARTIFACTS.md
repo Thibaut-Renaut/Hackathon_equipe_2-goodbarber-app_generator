@@ -1,5 +1,7 @@
 # P02 — Stockage, artefacts versionnés, événements, coûts
 
+> **État (2026-12-10)** — ✅ fait (branche `p02-storage`) : db, modèles, ProjectPaths (écriture atomique), ArtifactStore, dépôts faits/sources/documents/assets, EventBus (JSONL + reprise), CostTracker (run-metrics). Les tables `validation_decisions` et `sync_operations` sont créées ; leurs services viennent avec P09/P10.
+
 ## Mission
 Fournir la couche de persistance et les services transverses utilisés par tous les nœuds.
 

@@ -10,7 +10,7 @@ from typing import Any, Protocol
 
 
 class CostRecorder(Protocol):
-    """Interface implémentée par CostTracker (P02). En attendant, NullCostRecorder."""
+    """Implémentée par app.core.costs.CostTracker (P02) ; NullCostRecorder pour scripts et tests."""
 
     def record_provider(self, run_id: str, node: str, provider_call: str, count: int = 1) -> None: ...
 

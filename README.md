@@ -153,7 +153,7 @@ Constats : `docs/GOODBARBER_FINDINGS.md`. Les commandes d'écriture exigent `--a
 |---|---|---|
 | P00 | Initialisation backend + frontend + contrats | ✅ fait |
 | P01 | Spike GoodBarber (capacités réelles) | ✅ fait (branche `p01-goodbarber`) : Builder API + MCP OAuth, aperçu, registre v1 |
-| P02 | Stockage & artefacts | à faire |
+| P02 | Stockage, artefacts versionnés, événements, coûts | ✅ fait (branche `p02-storage`) |
 | P03 | Fournisseurs : Exa, Tavily, Firecrawl, Playwright, open data (P03a) ; client LLM (P03b) | P03a ✅ fait (branche `p03-providers`) · P03b à faire |
 | P04 | Tranche verticale URL → app GoodBarber | à faire |
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
