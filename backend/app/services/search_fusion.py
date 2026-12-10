@@ -6,9 +6,10 @@ Même page trouvée par plusieurs fournisseurs = un seul résultat qui garde TOU
 
 from __future__ import annotations
 
+import contextlib
 from collections import Counter
 from dataclasses import dataclass, field
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from app.providers.base import SearchHit
 
@@ -27,6 +28,25 @@ _TRACKING_PARAMS = {
     "_t",
     "_r",
 }
+
+
+def to_uri(url: str) -> str:
+    """IRI → URI : accents et espaces encodés (%C3%A2…), hôte en IDNA. Les résultats de recherche contiennent
+    souvent des URL accentuées (ex. linkedin.com/company/pâtisserie-…), refusées par le format `uri`."""
+    parts = urlsplit(url.strip())
+    host = parts.hostname or ""
+    with contextlib.suppress(UnicodeError):
+        host = host.encode("idna").decode("ascii")
+    netloc = host + (f":{parts.port}" if parts.port else "")
+    return urlunsplit(
+        (
+            parts.scheme,
+            netloc,
+            quote(parts.path, safe="/%:@!$&'()*+,;=-._~"),
+            quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"),
+            "",
+        )
+    )
 
 
 def normalize_url(url: str) -> str:

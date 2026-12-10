@@ -33,7 +33,7 @@ L'utilisateur parle **français** : répondre en français.
 | P05 Découverte/crawl/open data | à faire | parties déterministes possibles en parallèle |
 | P06 Extraction & provenance | à faire | |
 | **P07 Charte & médias** | **en cours par un coéquipier** (branche `p07-brand`) | partie sans IA : `services/style_sampler.py`, `services/color.py`, `services/assets.py` (+ LogoRanker), `tests/brand/` ; l'agent `brand` (IA) viendra après |
-| P08 | ✅ (branche `p08-dna-strategy`) | `agents/business_dna.py`, `agents/mobile_strategy.py`, `agents/content_architect.py`, `services/gap_filler.py`, `services/context_builder.py` (budget), `config/context.json`, `config/gap_filler.json` ; ADR-055 à 057 |
+| P08 | ✅ (branche `p08-dna-strategy`) | `agents/business_dna.py`, `agents/mobile_strategy.py`, `agents/content_architect.py`, `services/gap_filler.py`, `services/context_builder.py` (budget), `config/context.json`, `config/gap_filler.json` ; ADR-063 à 067 |
 | P09–P12 | à faire | sync GB, Studio, validation, QA/replay |
 
 Vérifications sur `main` au moment du recap : **153 tests OK**, `ruff check` OK, validation du kit **165/165**, build frontend OK.
@@ -121,7 +121,7 @@ Points d'attention pour P04 :
 ## 6. Règles de travail (rappel de CLAUDE.md + consignes de l'utilisateur)
 
 - **Une branche par mission** depuis `main` (ex. `p04-vertical-slice`), PR ou fusion vers `main` **seulement avec l'accord de l'utilisateur**. Commit quand c'est demandé ; **push uniquement avec accord explicite**.
-- Aucune nouvelle dépendance sans expliquer le besoin et attendre validation. Pas de changement de stack/architecture sans accord ; toute décision structurante = ligne dans `docs/DECISIONS.md` (dernière : ADR-059).
+- Aucune nouvelle dépendance sans expliquer le besoin et attendre validation. Pas de changement de stack/architecture sans accord ; toute décision structurante = ligne dans `docs/DECISIONS.md` (dernière : ADR-067).
 - Prompts dans `agent_prompts/`, schémas dans `schemas/` (LLM : `schemas/llm/`), réglages dans `config/` : chargés depuis les fichiers, jamais recopiés dans le code. Modification de schéma = `schema_version` incrémentée + exemples + `invalid_cases.json` + `validate_kit.py` vert + ADR.
 - **Aucun secret** dans le code, les logs, les commits, les artefacts, les traces ; ne jamais afficher les valeurs de `.env` ni les jetons OAuth. Ne jamais saisir une clé à la place de l'utilisateur.
 - Écritures GoodBarber : dry-run, approbation humaine, idempotence, vérification ; **jamais de suppression ni de publication automatique** ; contenus MCP en brouillon.

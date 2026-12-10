@@ -3,18 +3,20 @@
 Le LLM (ou l'extraction mécanique) propose ; le service vérifie que la citation figure MOT POUR MOT dans le
 texte source (normalisation espaces / casse / apostrophes / espaces insécables seulement), puis crée le fait
 avec ses identifiants, sa preuve (offsets) et sa provenance. Citation introuvable ⇒ fait rejeté (compté).
-P06 ajoute la normalisation des valeurs (E.164, Money, horaires…) et le calcul de confiance.
+P06 : `normalized_value` calculée ici (Normalizer : E.164, Money, horaires…) ; confiance en consolidation.
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 from typing import Any
 
 from app.contracts.schema_registry import schema_version, validate
 from app.core.ids import new_id
 from app.services.intake import now_iso
+from app.services.normalizer import normalize
 
 _TRANSLATE = str.maketrans(
     {
@@ -35,7 +37,8 @@ _TRANSLATE = str.maketrans(
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def _normalized_with_map(text: str) -> tuple[str, list[int]]:
+@lru_cache(maxsize=16)  # une page HTML est relue pour chaque lien / balise : normalisée une seule fois
+def _normalized_with_map(text: str) -> tuple[str, tuple[int, ...]]:
     """Texte normalisé + position d'origine de chaque caractère (pour retrouver les offsets)."""
     out: list[str] = []
     index: list[int] = []
@@ -54,7 +57,7 @@ def _normalized_with_map(text: str) -> tuple[str, list[int]]:
     while out and out[-1] == " ":
         out.pop()
         index.pop()
-    return "".join(out), index
+    return "".join(out), tuple(index)
 
 
 def find_quote(quote: str, text: str) -> tuple[int, int] | None:
@@ -115,7 +118,9 @@ class FactBuilder:
             "predicate": predicate if re.match(r"^[a-z][a-z0-9_]*$", predicate) else slug(predicate),
             "value": value,
             "value_type": value_type,
-            "normalized_value": None,
+            "normalized_value": normalize(
+                value, value_type, unit=unit, base_url=document.get("final_url") or document["url"]
+            ),
             "unit": unit,
             "language": language,
             "fact_kind": "observed",

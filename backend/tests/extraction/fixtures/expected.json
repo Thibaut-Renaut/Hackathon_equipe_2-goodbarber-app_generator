@@ -1,0 +1,31 @@
+{
+  "_doc": "Faits attendus annotés à la main (prédicat, valeur normalisée) pour l'extraction mécanique des 3 pages.",
+  "hotel.html": [
+    ["identity", "website_title", null],
+    ["identity", "legal_or_brand_name", "hotel les pins"],
+    ["contact", "phone", "+33495250000"],
+    ["contact", "email", "contact@hotel-les-pins.fr"],
+    ["locations", "address", null],
+    ["locations", "geo", null],
+    ["digital_presence", "social_profile_facebook", null],
+    ["digital_presence", "social_profile_instagram", null],
+    ["opening_hours", "opening_hours", null]
+  ],
+  "restaurant.html": [
+    ["identity", "website_title", null],
+    ["identity", "site_name", null],
+    ["identity", "legal_or_brand_name", "u fanale"],
+    ["contact", "phone", "+33495310000"],
+    ["locations", "address", null],
+    ["opening_hours", "opening_hours", null],
+    ["digital_presence", "social_profile_instagram", null]
+  ],
+  "association.html": [
+    ["identity", "website_title", null],
+    ["identity", "legal_or_brand_name", "club de voile d ajaccio"],
+    ["contact", "email", "accueil@cva-voile.org"],
+    ["contact", "phone", "+33495210000"],
+    ["locations", "address", null],
+    ["digital_presence", "social_profile_facebook", null]
+  ]
+}

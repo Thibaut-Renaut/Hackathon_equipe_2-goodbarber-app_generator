@@ -91,7 +91,7 @@ async def main() -> None:
     tracker.start_run(run_id, project_id)
     registry = frozenset({host})
     brand_ctx = ProviderCallContext(run_id, "brand_extraction", registry, tracker)
-    # téléchargement des médias : nœud « crawl » en attendant la décision ADR-041
+    # téléchargement des médias : nœud « crawl » en attendant la décision ADR-060
     assets_ctx = ProviderCallContext(run_id, "crawl", registry, tracker)
     document_id = new_id("doc")
 

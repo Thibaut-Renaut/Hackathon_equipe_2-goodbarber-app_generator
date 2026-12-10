@@ -15,7 +15,7 @@
         "exa_related_search": true
       },
       "crawling": {
-        "max_pages_official_site": 15,
+        "max_pages_official_site": 10,
         "max_pages_third_party": 5,
         "max_depth": 2,
         "max_concurrency": 4,
@@ -28,9 +28,10 @@
       "extraction": {
         "max_chunk_chars": 6000,
         "chunk_overlap_chars": 300,
-        "max_parallel_llm_calls": 6,
+        "max_parallel_llm_calls": 12,
         "max_repair_attempts": 1,
-        "require_verified_quote": true
+        "require_verified_quote": true,
+        "max_chunks_per_run": 25
       },
       "gap_filler": {
         "enabled": true,
@@ -75,7 +76,8 @@
         "chunk_overlap_chars": 400,
         "max_parallel_llm_calls": 6,
         "max_repair_attempts": 1,
-        "require_verified_quote": true
+        "require_verified_quote": true,
+        "max_chunks_per_run": 200
       },
       "gap_filler": {
         "enabled": true,

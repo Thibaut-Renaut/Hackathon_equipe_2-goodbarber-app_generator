@@ -292,3 +292,25 @@ async def test_excluded_platforms_are_filtered_everywhere():
     assert svc.outbound(OFFICIAL, ["https://m.facebook.com/golfe", "https://instagram.com/golfe"]) == [
         ("https://instagram.com/golfe", "social_profile")
     ]
+
+
+def test_accented_search_urls_are_encoded_and_registry_stays_valid():
+    from app.services.discovery import to_uri
+    from app.services.search_fusion import SearchFusion
+
+    url = "https://www.linkedin.com/company/boulangerie-pâtisserie-casanova-1887"
+    assert to_uri(url) == "https://www.linkedin.com/company/boulangerie-p%C3%A2tisserie-casanova-1887"
+    assert to_uri("https://exemple.fr/a%20b?q=1") == "https://exemple.fr/a%20b?q=1"  # déjà encodé : inchangé
+    svc = service()
+    cands = svc.candidates(OFFICIAL, SearchFusion().merge([hit(url, "exa")]), [], max_candidates=5)
+    registry, _ = build_registry(
+        "prj_01TESTDISCOVERY0000000000",
+        INTAKE,
+        candidates=cands,
+        qualification=None,
+        open_data_sources=[],
+        queries_run=1,
+        min_relevance=0.4,
+        max_sources=12,
+    )
+    assert validate("source-registry", registry) == []

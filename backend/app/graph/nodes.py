@@ -18,11 +18,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from langgraph.types import interrupt
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.agents.base import load_prompt, run_agent, untrusted
+from app.agents.brand import BrandAgent, BrandInputs
 from app.agents.business_dna import BusinessDnaAgent, DnaInputs
 from app.agents.content_architect import ContentArchitectAgent, ContentInputs
 from app.agents.mobile_strategy import MobileStrategyAgent, StrategyInputs
@@ -40,10 +42,12 @@ from app.providers.goodbarber.gateway import GoodBarberGateway
 from app.providers.llm import LLMClient
 from app.services import context_builder as cb
 from app.services import converters
+from app.services.assets import AssetInventoryService, AssetPage
 from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
 from app.services.capability_registry import CapabilityRegistry
-from app.services.chunker import first_chunk
+from app.services.chunker import chunk_markdown, first_chunk, interleave
+from app.services.consolidation import Consolidator
 from app.services.crawl import CrawlOutcome, crawl_pages, read_text
 from app.services.crawl_plan import CrawlPlanner, PlannedPage
 from app.services.discovery import (
@@ -62,6 +66,7 @@ from app.services.mechanical import extract as mechanical_extract
 from app.services.opendata import OpenDataService, records_document
 from app.services.qa_rules import run_qa
 from app.services.report import markdown_report, run_metrics
+from app.services.style_sampler import ComputedStyleSampler, SamplePage
 from app.services.sync_executor import SyncExecutor
 from app.services.sync_planner import SyncPlanner
 from app.storage.artifacts import ArtifactStore
@@ -88,6 +93,9 @@ class PipelineDeps:
     # P05 : moteurs de recherche ({"exa": …, "tavily": …, "firecrawl_search": …}) et client open data
     searchers: dict[str, Any] = field(default_factory=dict)
     open_data: Any | None = None
+    # P07 : charte par l'agent brand (mesures ComputedStyleSampler + médias téléchargés + vision).
+    # False (tests du graphe) : charte déterministe minimale de P04 seulement.
+    brand_agent: bool = False
 
     def __post_init__(self) -> None:
         self.facts = FactRepository(self.sessions)
@@ -109,10 +117,29 @@ class NodeOutput:
     skipped: bool = False
 
 
+class _ReusingCrawler:
+    """Le crawl réutilise la lecture de l'accueil faite par la découverte (même run, même processus) :
+    un appel Firecrawl de moins par run. Tout le reste est délégué au vrai fournisseur."""
+
+    def __init__(self, crawler: Any, cache: dict[str, Any]) -> None:
+        self._crawler, self._cache = crawler, cache
+
+    async def scrape(self, url: str, *, ctx: Any) -> Any:
+        cached = self._cache.pop(url, None)
+        return cached if cached is not None else await self._crawler.scrape(url, ctx=ctx)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._crawler, name)
+
+
 class PipelineNodes:
     def __init__(self, deps: PipelineDeps) -> None:
         self.d = deps
         self.limits_cfg = get_settings().config["limits"]
+        self._home_reads: dict[str, dict[str, Any]] = {}  # run_id → {url: ScrapeResult}
+
+    def _crawler(self, state: PipelineState) -> Any:
+        return _ReusingCrawler(self.d.crawler, self._home_reads.setdefault(state["run_id"], {}))
 
     # -- outillage commun ---------------------------------------------------------------------------------
 
@@ -375,7 +402,9 @@ class PipelineNodes:
             links: list[str] = []
             if official_url:
                 try:  # liens sortants de l'accueil : preuves d'officialité des réseaux / annuaires
-                    links = (await self.d.crawler.scrape(official_url, ctx=ctx)).links
+                    home = await self.d.crawler.scrape(official_url, ctx=ctx)
+                    links = home.links
+                    self._home_reads.setdefault(state["run_id"], {})[official_url] = home
                 except AppError as exc:
                     errors.append(exc)
                     warnings.append(f"Liens de l'accueil indisponibles ({exc.code.value})")
@@ -542,7 +571,7 @@ class PipelineNodes:
                 state["project_id"],
                 source,
                 [PlannedPage(**p) for p in plan["pages"]],
-                crawler=self.d.crawler,
+                crawler=self._crawler(state),
                 ctx=self._ctx(state, "crawl"),
                 paths=paths,
                 discovered_urls=plan["discovered_urls"],
@@ -638,7 +667,7 @@ class PipelineNodes:
                     state["project_id"],
                     source,
                     [PlannedPage(source["url"], source["relevance"], "source tierce qualifiée")],
-                    crawler=self.d.crawler,
+                    crawler=self._crawler(state),
                     ctx=ctx,
                     paths=paths,
                     discovered_urls=1,
@@ -760,15 +789,18 @@ class PipelineNodes:
             )
             extraction = self._profile(state)["extraction"]
             documents = self._documents(state)
-            chunks = []
+            per_document = []
+            chunks_created: dict[str, int] = {}
             for doc in documents:
-                chunk = first_chunk(
+                found = chunk_markdown(
                     doc["document_id"],
                     read_text(paths, doc["storage"]["markdown_path"]),
                     extraction["max_chunk_chars"],
                 )
-                if chunk:
-                    chunks.append((doc, chunk))
+                chunks_created[doc["document_id"]] = len(found)
+                per_document.append([(doc, c) for c in found])
+            # budget du profil : 1er chunk de chaque document, puis 2e… ; le reste est compté, jamais caché
+            chunks, deferred = interleave(per_document, extraction.get("max_chunks_per_run", 10**6))
             semaphore = asyncio.Semaphore(extraction["max_parallel_llm_calls"])
             ctx = self._ctx(state, "semantic_extraction")
 
@@ -795,6 +827,9 @@ class PipelineNodes:
             total_facts, rejected_total = 0, 0
             warnings: list[str] = []
             errors: list[AppError] = []
+            processed: dict[str, int] = {}
+            failed_docs: set[str] = set()
+            facts_per_doc: dict[str, int] = {}
             for doc, chunk, agent, exc, duration in results:
                 facts: list[dict[str, Any]] = []
                 rejected = 0
@@ -842,7 +877,7 @@ class PipelineNodes:
                     }
                     if agent
                     else None,
-                    "warnings": ["chunk tronqué (P04 : 1 extrait par page)"] if chunk["truncated"] else [],
+                    "warnings": [],
                     "failure_reason": exc.message[:300] if exc else None,
                 }
                 batch_ref = self._save(state, "extraction_batch", batch)
@@ -865,20 +900,45 @@ class PipelineNodes:
                     artifact_ref=batch_ref,
                     data={"facts": len(facts), "quotes_rejected": rejected},
                 )
+                processed[doc["document_id"]] = processed.get(doc["document_id"], 0) + 1
+                facts_per_doc[doc["document_id"]] = facts_per_doc.get(doc["document_id"], 0) + len(facts)
+                if agent is None:
+                    failed_docs.add(doc["document_id"])
+            for doc in documents:  # Coverage Ledger : chunks créés / traités par document
+                created = chunks_created[doc["document_id"]]
+                done = processed.get(doc["document_id"], 0)
+                if created == 0:
+                    status = "skipped"
+                elif doc["document_id"] in failed_docs and done == 1:
+                    status = "failed"
+                elif done < created or doc["document_id"] in failed_docs:
+                    status = "partial"
+                else:
+                    status = "done"
                 self.d.documents.upsert(
                     state["project_id"],
                     {
                         **doc,
                         "processing": {
                             **doc["processing"],
-                            "chunks_created": 1,
-                            "chunks_processed": 1,
-                            "facts_extracted": len(facts),
-                            "semantic_extraction": "failed"
-                            if agent is None
-                            else ("partial" if chunk["truncated"] else "done"),
+                            "chunks_created": created,
+                            "chunks_processed": done,
+                            "facts_extracted": facts_per_doc.get(doc["document_id"], 0),
+                            "semantic_extraction": status,
+                            "skip_reason": "aucun texte exploitable"
+                            if created == 0
+                            else (
+                                f"budget du profil : {created - done} chunk(s) non traité(s)"
+                                if done < created
+                                else None
+                            ),
                         },
                     },
+                )
+            if deferred:
+                warnings.append(
+                    f"{len(deferred)} chunk(s) non traité(s) : budget max_chunks_per_run "
+                    f"({len(chunks)}/{len(chunks) + len(deferred)})"
                 )
             if rejected_total:
                 warnings.append(f"{rejected_total} fait(s) rejeté(s) : citation introuvable dans la page")
@@ -894,7 +954,45 @@ class PipelineNodes:
 
     async def consolidation(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
-            return NodeOutput(warnings=["P04 : passe-plat (normalisation, doublons, confiance en P06)"])
+            registry = self._load(state, "source_registry")
+            facts = self.d.facts.query(state["project_id"], exclude_status=())
+            result = Consolidator(get_settings().config["review_policy"], registry["sources"]).run(facts)
+            before = {f["fact_id"]: f for f in facts}
+            changed = 0
+            for fact_id, fact in result.facts.items():
+                old = before[fact_id]
+                fields = {k: fact[k] for k in FactRepository.UPDATABLE if fact.get(k) != old.get(k)}
+                if fields:  # seuls les champs de consolidation changent ; le contenu observé reste intact
+                    self.d.facts.update_status(fact_id, **fields)
+                    changed += 1
+            summary = result.summary()
+            atomic_write_json(self._run_dir(state["run_id"]) / "consolidation.json", summary)
+            await self.d.events.publish(
+                state["run_id"],
+                "facts_extracted",  # enum workflow-event : pas de type dédié à la consolidation
+                "consolidation",
+                f"{summary['unique_facts']} fait(s) uniques, {result.duplicates} doublon(s), "
+                f"{len(result.contradictions)} contradiction(s)",
+                data={
+                    "facts": summary["facts"],
+                    "unique_facts": summary["unique_facts"],
+                    "duplicates": result.duplicates,
+                    "corroborated": result.corroborated,
+                    "contradictions": len(result.contradictions),
+                    "mean_confidence": summary["mean_confidence"],
+                },
+            )
+            warnings = [
+                f"contradiction {c['predicate']} : {', '.join(map(str, c['values']))[:200]}"
+                for c in result.contradictions
+            ]
+            return NodeOutput(
+                warnings=warnings
+                + [
+                    f"{summary['facts']} fait(s) consolidé(s), {changed} mis à jour, confiance moyenne "
+                    f"{summary['mean_confidence']}"
+                ]
+            )
 
         return await self._node(state, "consolidation", body)
 
@@ -1132,6 +1230,10 @@ class PipelineNodes:
             paths = self._paths(state["project_id"])
             documents = self._documents(state, official_only=True)  # charte : site officiel seul
             inventory = self._load(state, "asset_inventory")
+            if self.d.brand_agent and documents:
+                agent_out = await self._brand_with_agent(state, documents, inventory)
+                if agent_out is not None:
+                    return agent_out
             renderer_dir = paths.shots
             async with self.d.renderer_factory(renderer_dir) as renderer:
                 outcome = await extract_brand_minimal(
@@ -1152,6 +1254,113 @@ class PipelineNodes:
             )
 
         return await self._node(state, "brand_extraction", body)
+
+    async def _brand_with_agent(
+        self, state: PipelineState, documents: list[dict[str, Any]], inventory: dict[str, Any]
+    ) -> NodeOutput | None:
+        """Charte P07 (Ylan) : styles calculés sur les pages clés, médias téléchargés et analysés,
+        agent `brand` (vision) qui n'attribue que des rôles aux valeurs mesurées. None ⇒ repli sur la
+        charte minimale (rendu refusé, aucune mesure, ou aucune couleur principale observée : le secours
+        Firecrawl s'en charge)."""
+        import httpx
+
+        from app.core.security import UrlSafety
+
+        paths = self._paths(state["project_id"])
+        profile = self._profile_name(state)
+        ctx = self._ctx(state, "brand_extraction")
+        intake = self._load(state, "project_intake")
+        registry = self._load(state, "source_registry")
+        entity = intake.get("entity_name") or registry["entity_resolution"]["primary_name"]
+        settings = get_settings()
+        max_pages = settings.config["brand"]["pipeline"]["sample_pages"].get(profile, 1)
+        pages = [SamplePage(d["url"], d["document_id"]) for d in documents if d.get("url")][:max_pages]
+        async with self.d.renderer_factory(paths.shots) as renderer:
+            sampler = ComputedStyleSampler(renderer, paths=paths, settings=settings, profile=profile)
+            sample = await sampler.sample(pages, ctx)
+        if not sample.measures:
+            await self._warn(
+                state,
+                "brand_extraction",
+                AppError(
+                    ErrorCode.provider_error, "Agent brand : aucune page mesurée, charte minimale", True
+                ),
+            )
+            return None
+        tokens = sampler.derive_design_tokens(sample)
+        by_doc = {d["document_id"]: d for d in documents}
+        asset_pages = []
+        for measure in sample.measures:
+            doc = by_doc.get(measure.document_id)
+            html = read_text(paths, doc["storage"]["html_path"]) if doc else None
+            if html:
+                asset_pages.append(
+                    AssetPage(
+                        measure.final_url, measure.document_id, html, [f["url"] for f in tokens.font_files]
+                    )
+                )
+        domains = {
+            src["domain"]
+            for src in registry["sources"]
+            if src.get("officiality") in ("confirmed_official", "likely_official")
+        } or {urlsplit(documents[0]["url"]).hostname or ""}
+        async with httpx.AsyncClient() as client:
+            assets = await AssetInventoryService(
+                paths=paths,
+                official_domains=domains,
+                client=client,
+                settings=settings,
+                url_safety=UrlSafety(),
+                profile=profile,
+            ).build(asset_pages, ctx, entity_name=entity)
+        font_ids = {
+            a["source_url"]: a["asset_id"] for a in assets.inventory["assets"] if a["asset_type"] == "font"
+        }
+        tokens = sampler.derive_design_tokens(sample, font_asset_ids=font_ids)
+        agent = BrandAgent(self.d.llm, settings=settings, profile=profile)
+        pipeline_cfg = settings.config["brand"]["pipeline"]
+        agent.vision_calls_max = min(agent.vision_calls_max, pipeline_cfg["vision_calls"].get(profile, 1))
+        result = await agent.run(
+            BrandInputs(state["project_id"], entity, intake.get("organization_type"), sample, tokens, assets),
+            ctx,
+            version=self._next_version(state["project_id"], "brand_design"),
+        )
+        design = result.brand_design
+        primary = design["mobile_theme"]["colors"].get("primary") or {}
+        if primary.get("origin") != "observed" and self._branding(state) is not None:
+            await self._warn(
+                state,
+                "brand_extraction",
+                AppError(
+                    ErrorCode.provider_error,
+                    "Agent brand : aucune couleur principale observée, charte minimale (secours Firecrawl)",
+                    True,
+                ),
+            )
+            return None
+        # inventaire enrichi : médias téléchargés et analysés (P07) + ceux de l'extraction mécanique non revus
+        seen = {a["source_url"] for a in assets.inventory["assets"]}
+        merged = {
+            **assets.inventory,
+            "assets": assets.inventory["assets"]
+            + [a for a in inventory["assets"] if a["source_url"] not in seen],
+        }
+        for asset in assets.inventory["assets"]:
+            self.d.assets.upsert(state["project_id"], asset)
+        inventory_ref = self._save(state, "asset_inventory", merged)
+        ref = self._save(state, "brand_design", design)
+        warnings = [f"correction du service : {c}" for c in result.corrections[:10]]
+        if result.fallback_used:
+            warnings.append("charte produite sans IA (repli déterministe de l'agent brand)")
+        warnings += [f"agent brand : {e.get('message')}" for e in result.errors[:3]]
+        warnings += [f"média : {e.get('message')}" for e in assets.errors[:5]]
+        return NodeOutput(
+            "brand_design",
+            ref,
+            design,
+            warnings=warnings,
+            refs={"asset_inventory": inventory_ref},
+        )
 
     async def mobile_strategy(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:

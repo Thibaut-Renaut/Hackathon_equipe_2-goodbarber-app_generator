@@ -20,6 +20,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from app.core.ids import new_id
 from app.services.fact_builder import FactBuilder, find_quote
+from app.services.search_fusion import to_uri
 
 SOCIAL_HOSTS = {
     "facebook.com": "facebook",
@@ -112,6 +113,12 @@ class MechanicalResult:
     facts: list[dict[str, Any]]
     assets: list[dict[str, Any]]
     warnings: list[str]
+
+
+def _as_list(value: Any) -> list[Any]:
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
 
 
 def _ld_items(raw: str) -> list[dict[str, Any]]:
@@ -270,6 +277,61 @@ def extract(
                             method="json_ld",
                         )
                     )
+            for url_value in _as_list(item.get("sameAs")):  # profils déclarés par le site lui-même
+                host = (urlsplit(url_value).hostname or "").lower().removeprefix("www.")
+                network = SOCIAL_HOSTS.get(host)
+                if network and ("social", url_value.rstrip("/")) not in seen:
+                    seen.add(("social", url_value.rstrip("/")))
+                    facts.append(
+                        builder.observed(
+                            document=document,
+                            family="digital_presence",
+                            predicate=f"social_profile_{network}",
+                            value=url_value,
+                            value_type="url",
+                            quote=url_value,
+                            offsets=find_quote(url_value, html),
+                            method="json_ld",
+                        )
+                    )
+            for spec in _as_list(item.get("openingHoursSpecification")):
+                if not isinstance(spec, dict) or not spec.get("opens") or not spec.get("closes"):
+                    continue
+                raw_days = _as_list(spec.get("dayOfWeek"))
+                days = [d.rsplit("/", 1)[-1] for d in raw_days if isinstance(d, str)]
+                text = f"{', '.join(days)} {spec['opens']}-{spec['closes']}"
+                quote, offsets = _json_quote(html, "opens", str(spec["opens"]))
+                facts.append(
+                    builder.observed(
+                        document=document,
+                        family="opening_hours",
+                        predicate="opening_hours",
+                        value=text,
+                        value_type="text",
+                        quote=quote,
+                        offsets=offsets,
+                        method="json_ld",
+                        valid_from=spec.get("validFrom"),
+                        valid_to=spec.get("validThrough"),
+                        notes=["openingHoursSpecification (JSON-LD)"],
+                    )
+                )
+            geo = item.get("geo")
+            if isinstance(geo, dict) and geo.get("latitude") and geo.get("longitude"):
+                lat = str(geo["latitude"])
+                offsets = find_quote(lat, html)
+                facts.append(
+                    builder.observed(
+                        document=document,
+                        family="locations",
+                        predicate="geo",
+                        value=f"{geo['latitude']},{geo['longitude']}",
+                        value_type="geo",
+                        quote=lat,
+                        offsets=offsets,
+                        method="json_ld",
+                    )
+                )
             address = item.get("address")
             if isinstance(address, dict):
                 parts = [address.get(k) for k in ("streetAddress", "postalCode", "addressLocality")]
@@ -346,7 +408,7 @@ def _assets(
     seen: set[str] = set()
     header_logo_done = False
     for img in images:
-        url = urljoin(base_url, img.src)
+        url = to_uri(urljoin(base_url, img.src))  # src avec accents, espaces ou {…} : format uri valide
         if url in seen or not url.startswith(("http://", "https://")):
             continue
         seen.add(url)
@@ -370,5 +432,5 @@ def _assets(
             break
     og = metadata.get("og:image") or metadata.get("ogImage")
     if isinstance(og, str) and og.startswith(("http://", "https://")) and og not in seen:
-        out.append(_asset(document, og, "photo", "meta_og", metadata.get("og:image:alt"), ["hero"]))
+        out.append(_asset(document, to_uri(og), "photo", "meta_og", metadata.get("og:image:alt"), ["hero"]))
     return out
