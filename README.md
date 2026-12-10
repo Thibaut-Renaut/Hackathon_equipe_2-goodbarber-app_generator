@@ -158,7 +158,7 @@ Constats : `docs/GOODBARBER_FINDINGS.md`. Les commandes d'écriture exigent `--a
 | P04 | Tranche verticale URL → app GoodBarber | à faire |
 | P05 | Découverte des sources, crawl, open data | à faire — **focus collecte** |
 | P06 | Extraction des faits & provenance | à faire — **focus collecte** |
-| P07 | Charte graphique & médias | à faire — **focus collecte** |
+| P07 | Charte graphique & médias | services faits (branche `p07-brand`) : styles calculés, couleurs/contrastes, inventaire médias + LogoRanker · agent `brand` à faire (attend P03b) |
 | P08–P12 | DNA/stratégie/contenus, sync GoodBarber, Studio, validation, QA/replay | à faire |
 
 ## Principes

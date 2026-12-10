@@ -1,0 +1,105 @@
+{
+  "schema_version": "2.0.0",
+  "_doc": "Réglages de la charte graphique et de l'inventaire médias (P07) : ComputedStyleSampler, color, AssetInventoryService, LogoRanker. Valeurs heuristiques, à ajuster après mesure sur les cas réels.",
+  "colors": {
+    "_doc": "delta_e_merge : écart CIEDE2000 sous lequel deux teintes mesurées sont regroupées (≈2,3 = différence juste perceptible). min_alpha : en dessous, la couleur est jugée invisible et ignorée.",
+    "delta_e_merge": 6.0,
+    "min_alpha": 0.15,
+    "max_unassigned_colors": 4,
+    "unassigned_min_area_share": 0.002,
+    "second_color_min_share": 0.3
+  },
+  "breakpoints": {
+    "_doc": "Requêtes @media lues dans le CSSOM (feuilles lisibles seulement) ; on garde les plus fréquentes portant sur la largeur.",
+    "max_tokens": 8
+  },
+  "extra_selectors": {
+    "_doc": "Sélecteurs mesurés EN PLUS de config/providers.json browser.style_selectors (en-têtes sans balise <header>).",
+    "selectors": ["[role='banner']", "[class*='site-header']", "#header", "#masthead", "[role='banner'] a", "[class*='site-header'] a"]
+  },
+  "roles": {
+    "_doc": "Rôles CANDIDATS déduits de l'élément mesuré (browser.style_selectors + extra_selectors). Le rôle final (primary, accent…) est attribué plus tard (agent brand ou humain).",
+    "colors": {
+      "background": [["body", "background-color"]],
+      "text": [["p", "color"], ["body", "color"]],
+      "header_bg": [["header", "background-color"], ["[role='banner']", "background-color"], ["[class*='site-header']", "background-color"], ["#header", "background-color"], ["#masthead", "background-color"], ["nav", "background-color"]],
+      "header_text": [["nav a", "color"], ["[role='banner'] a", "color"], ["[class*='site-header'] a", "color"], ["header", "color"]],
+      "button_bg": [[".btn", "background-color"], ["button", "background-color"], ["[class*='button']", "background-color"], ["a[href*='reserv']", "background-color"], ["a[href*='book']", "background-color"]],
+      "button_text": [[".btn", "color"], ["button", "color"], ["[class*='button']", "color"]],
+      "link": [["a", "color"]],
+      "footer_bg": [["footer", "background-color"]],
+      "surface": [["[class*='card']", "background-color"]],
+      "border": [["[class*='card']", "border-color"], ["input", "border-color"]]
+    },
+    "unassigned_color_sources": [["h1", "color"], ["h2", "color"], ["h3", "color"], ["h1 *", "color"], ["h2 *", "color"], ["strong", "color"], ["mark", "background-color"], ["[class*='hero']", "background-color"], ["[class*='banner']:not([class*='cookie'])", "background-color"]],
+    "typography": {
+      "heading": ["h1", "h2", "h3"],
+      "body": ["p", "body"],
+      "button": [".btn", "button", "[class*='button']"],
+      "navigation": ["nav a"]
+    },
+    "radii": {"button": [".btn", "button", "[class*='button']"], "card": ["[class*='card']"], "input": ["input"]},
+    "shadows": {"button": [".btn", "button", "[class*='button']"], "card": ["[class*='card']"], "header": ["header"]},
+    "spacing": {"button": [".btn", "button", "[class*='button']"], "card": ["[class*='card']"], "header": ["header"]}
+  },
+  "corner_style": {
+    "_doc": "Rayon calculé des boutons (px) -> style d'angle du thème mobile : <= square_max_px carré, <= slightly_rounded_max_px légèrement arrondi, >= pill_min_px (ou >= 25 %) pilule, sinon arrondi.",
+    "square_max_px": 1,
+    "slightly_rounded_max_px": 6,
+    "pill_min_px": 24
+  },
+  "states": {
+    "_doc": "États hover/focus mesurés sur les premiers éléments visibles de ces sélecteurs (page.hover / focus).",
+    "selectors": [".btn", "button", "[class*='button']", "a[href*='reserv']", "a[href*='book']", "nav a"],
+    "max_elements": 2,
+    "transition_wait_ms": 450,
+    "action_timeout_ms": 2000,
+    "properties": ["color", "background-color", "border-color", "box-shadow", "text-decoration-line", "outline-color", "outline-style", "outline-width", "opacity"]
+  },
+  "fonts": {
+    "_doc": "Origine d'une police : hôtes des fichiers @font-face ou des feuilles de style. Une famille de cette liste non chargée en webfont est une police système.",
+    "google_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"],
+    "adobe_hosts": ["use.typekit.net", "p.typekit.net"],
+    "system_families": ["arial", "helvetica", "helvetica neue", "georgia", "times new roman", "times", "verdana", "tahoma", "trebuchet ms", "courier new", "segoe ui", "roboto", "-apple-system", "blinkmacsystemfont", "system-ui", "sans-serif", "serif", "monospace", "cursive", "fantasy", "ui-sans-serif", "ui-serif", "ui-monospace"]
+  },
+  "assets": {
+    "_doc": "Téléchargement borné des médias. Le budget total vient de config/limits.json assets.max_download_mb, le nombre par page de crawling.max_assets_per_page.",
+    "max_asset_bytes": 5000000,
+    "max_redirects": 5,
+    "max_image_pixels": 40000000,
+    "dominant_colors": 5,
+    "icon_max_px": 64,
+    "hero_min_width_px": 1000,
+    "app_icon_min_px": 512,
+    "touch_icon_min_px": 180,
+    "manifest_content_types": ["application/manifest+json", "application/json", "text/plain"],
+    "allowed_content_types": ["image/", "font/", "application/font", "application/x-font", "application/vnd.ms-fontobject", "application/octet-stream"],
+    "font_extensions": [".woff2", ".woff", ".ttf", ".otf", ".eot"],
+    "hero_class_keywords": ["hero", "banner", "slider", "carousel", "jumbotron", "cover"]
+  },
+  "logo_ranker": {
+    "_doc": "Score déterministe (somme de poids) ; candidats sous min_score ignorés ; top_n transmis à l'agent brand. filename_variant_suffixes : suffixes retirés pour regrouper les variantes d'un même logo.",
+    "weights": {
+      "in_header": 3.0,
+      "linked_to_home": 3.0,
+      "logo_keyword": 3.0,
+      "entity_name_match": 2.0,
+      "json_ld_logo": 3.0,
+      "vector": 1.0,
+      "transparency": 1.0,
+      "plausible_ratio": 1.0,
+      "plausible_size": 1.0,
+      "in_footer": 0.5,
+      "og_image": -1.0,
+      "too_large_photo": -2.0
+    },
+    "logo_keywords": ["logo", "brand", "marque", "logotype"],
+    "ratio_min": 0.2,
+    "ratio_max": 8.0,
+    "size_min_px": 24,
+    "photo_max_px": 1600,
+    "min_score": 3.0,
+    "top_n": 3,
+    "filename_variant_suffixes": ["white", "blanc", "black", "noir", "dark", "light", "mono", "monochrome", "horizontal", "vertical", "square", "carre", "small", "large", "retina", "2x", "3x", "sticky", "mobile", "desktop", "footer", "header", "inverse", "negatif", "color", "couleur"]
+  }
+}
