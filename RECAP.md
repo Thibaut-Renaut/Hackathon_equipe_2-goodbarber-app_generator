@@ -120,7 +120,7 @@ Points d'attention pour P04 :
 ## 6. Règles de travail (rappel de CLAUDE.md + consignes de l'utilisateur)
 
 - **Une branche par mission** depuis `main` (ex. `p04-vertical-slice`), PR ou fusion vers `main` **seulement avec l'accord de l'utilisateur**. Commit quand c'est demandé ; **push uniquement avec accord explicite**.
-- Aucune nouvelle dépendance sans expliquer le besoin et attendre validation. Pas de changement de stack/architecture sans accord ; toute décision structurante = ligne dans `docs/DECISIONS.md` (dernière : ADR-039).
+- Aucune nouvelle dépendance sans expliquer le besoin et attendre validation. Pas de changement de stack/architecture sans accord ; toute décision structurante = ligne dans `docs/DECISIONS.md` (dernière : ADR-042).
 - Prompts dans `agent_prompts/`, schémas dans `schemas/` (LLM : `schemas/llm/`), réglages dans `config/` : chargés depuis les fichiers, jamais recopiés dans le code. Modification de schéma = `schema_version` incrémentée + exemples + `invalid_cases.json` + `validate_kit.py` vert + ADR.
 - **Aucun secret** dans le code, les logs, les commits, les artefacts, les traces ; ne jamais afficher les valeurs de `.env` ni les jetons OAuth. Ne jamais saisir une clé à la place de l'utilisateur.
 - Écritures GoodBarber : dry-run, approbation humaine, idempotence, vérification ; **jamais de suppression ni de publication automatique** ; contenus MCP en brouillon.
