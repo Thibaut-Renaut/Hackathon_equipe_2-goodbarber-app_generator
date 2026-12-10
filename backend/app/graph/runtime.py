@@ -19,9 +19,12 @@ from app.core.policy import PolicyGuard
 from app.graph.nodes import PipelineDeps
 from app.graph.runner import PipelineRunner
 from app.providers.browser import PlaywrightRenderer
+from app.providers.exa import ExaProvider
 from app.providers.firecrawl import FirecrawlProvider
 from app.providers.goodbarber.gateway import LiveGoodBarberGateway
 from app.providers.llm import OpenAIClient
+from app.providers.opendata import DataFairClient
+from app.providers.tavily import TavilyProvider
 from app.services.capability_registry import CapabilityRegistry
 from app.storage.artifacts import ArtifactStore
 from app.storage.db import make_engine, make_session_factory
@@ -39,6 +42,8 @@ async def live_runner() -> AsyncIterator[PipelineRunner]:
     guard = PolicyGuard()
     crawler = FirecrawlProvider(guard=guard)
     llm = OpenAIClient(guard=guard)
+    exa, tavily = ExaProvider(guard=guard), TavilyProvider(guard=guard)
+    open_data = DataFairClient(guard=guard)
 
     @asynccontextmanager
     async def renderer_factory(output_dir: Path) -> AsyncIterator[PlaywrightRenderer]:
@@ -57,6 +62,8 @@ async def live_runner() -> AsyncIterator[PipelineRunner]:
         gateway_factory=lambda: LiveGoodBarberGateway(guard=guard),
         registry_loader=CapabilityRegistry.load,
         data_dir=settings.data_dir,
+        searchers={"exa": exa, "tavily": tavily, "firecrawl_search": crawler},
+        open_data=open_data,
     )
     checkpoint_path().parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -64,5 +71,7 @@ async def live_runner() -> AsyncIterator[PipelineRunner]:
             yield PipelineRunner(deps, saver)
     finally:
         await crawler.aclose()
+        for provider in (exa, tavily, open_data):
+            await provider.aclose()
         await llm.client.aclose()
         engine.dispose()

@@ -1,8 +1,10 @@
-"""CrawlPlanner — priorisation DÉTERMINISTE des pages du site officiel (version minimale P04).
+"""CrawlPlanner — priorisation DÉTERMINISTE des pages du site officiel (P05).
 
-Entrée : URL d'accueil + liens du `map` Firecrawl. Sortie : pages retenues (score, raison) et pages écartées.
-Règles lues dans config/crawl.json : accueil d'abord, puis mots-clés d'URL/titre (poids le plus fort retenu),
-puis les autres ; mêmes domaine seulement ; fichiers non HTML et pages techniques exclus. Aucune IA.
+Entrée : URL d'accueil + liens du `map` Firecrawl. Sortie : pages retenues (score, raison) et pages écartées
+(motif pour chacune). Règles dans config/crawl.json : accueil d'abord, puis mots-clés d'URL/titre
+(poids le plus fort retenu), pénalités (mentions légales, cookies, pagination), doublons de langue écartés ;
+même domaine seulement ; fichiers non HTML et pages techniques exclus ;
+dédoublonnage (www, / final, utm_*). Aucune IA.
 """
 
 from __future__ import annotations
@@ -14,7 +16,11 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from app.core.config import get_settings
-from app.services.discovery import registry_domain
+from app.services.search_fusion import normalize_url
+
+
+def registry_domain(url: str) -> str:
+    return (urlsplit(url).hostname or "").lower().removeprefix("www.")
 
 
 @dataclass(frozen=True)
@@ -52,8 +58,23 @@ class CrawlPlanner:
                 return f"page technique ({keyword})"
         return None
 
+    def _language_duplicate(self, url: str, home_url: str) -> str | None:
+        """/en/…, /it/… quand l'accueil n'a pas ce préfixe : même contenu dans une autre langue."""
+        prefixes = self.rules.get("language_prefixes") or []
+        first = (urlsplit(url).path.strip("/").split("/") or [""])[0].lower()
+        home_first = (urlsplit(home_url).path.strip("/").split("/") or [""])[0].lower()
+        if first in prefixes and first != home_first:
+            return f"doublon de langue (/{first}/)"
+        return None
+
     def _score(self, url: str, title: str | None) -> tuple[float, str]:
-        haystack = _ascii(urlsplit(url).path + " " + (title or "")).replace(" ", "-")
+        parts = urlsplit(url)
+        haystack = _ascii(parts.path + ("?" + parts.query if parts.query else "") + " " + (title or ""))
+        haystack = haystack.replace(" ", "-")
+        penalty = self.rules.get("penalty_keywords") or {}
+        hit = next((k for k in penalty.get("keywords", []) if k in haystack), None)
+        if hit:
+            return penalty["score"], f"page pénalisée (« {hit} »)"
         best, reason = self.rules["default_score"], "page du site sans mot-clé prioritaire"
         for rule in self.rules["priority_keywords"]:
             hit = next((k for k in rule["keywords"] if k in haystack), None)
@@ -69,7 +90,7 @@ class CrawlPlanner:
         domain = registry_domain(home_url)
         home = normalize_page_url(home_url)
         candidates: dict[str, PlannedPage] = {
-            home: PlannedPage(home, self.rules["home_score"], "page d'accueil (URL fournie)")
+            normalize_url(home): PlannedPage(home, self.rules["home_score"], "page d'accueil (URL fournie)")
         }
         skipped: list[dict[str, str]] = []
         for link in links:
@@ -77,16 +98,17 @@ class CrawlPlanner:
             if not raw.startswith(("http://", "https://")):
                 continue
             url = normalize_page_url(raw)
-            if url in candidates:
+            key = normalize_url(url)  # www, / final, utm_* : une seule page
+            if key in candidates:
                 continue
             if registry_domain(url) != domain:
                 skipped.append({"url": url, "reason": "hors du domaine du site officiel"})
                 continue
-            if reason := self._excluded(url):
+            if reason := self._excluded(url) or self._language_duplicate(url, home):
                 skipped.append({"url": url, "reason": reason})
                 continue
             score, why = self._score(url, link.get("title"))
-            candidates[url] = PlannedPage(url, score, why, link.get("title"))
+            candidates[key] = PlannedPage(url, score, why, link.get("title"))
         ordered = sorted(candidates.values(), key=lambda p: (-p.score, len(p.url), p.url))
         kept, rest = ordered[:limit], ordered[limit:]
         skipped.extend({"url": p.url, "reason": f"au-delà de la limite de {limit} pages"} for p in rest)

@@ -82,7 +82,8 @@ async def test_policy_denied_is_reported_without_stopping_the_run(make_harness):
     envelope = h.envelopes(status.run_id)["crawl_plan"]
     assert envelope["status"] == "completed_with_warnings"
     assert envelope["errors"][0]["code"] == "policy_denied"
-    assert h.crawler.scraped == ["https://www.hotel-fictif-golfe.fr/"]  # repli : accueil seul
+    # repli : accueil seul (lu une fois par la découverte pour ses liens sortants, une fois par le crawl)
+    assert set(h.crawler.scraped) == {"https://www.hotel-fictif-golfe.fr/"}
 
 
 async def test_resume_in_new_process_without_duplicate(make_harness):

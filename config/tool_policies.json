@@ -8,13 +8,15 @@
         "exa_search",
         "firecrawl_search",
         "open_data_search",
-        "llm_structured"
+        "llm_structured",
+        "open_data_lines",
+        "firecrawl_scrape"
       ],
       "allowed_domains": [
         "*"
       ],
-      "max_calls": 20,
-      "timeout_seconds": 20,
+      "max_calls": 30,
+      "timeout_seconds": 30,
       "max_retries": 2,
       "max_input_tokens_per_call": 20000,
       "max_cost_usd": 0.5,

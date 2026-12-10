@@ -42,7 +42,10 @@ async def crawl_pages(
     paths: ProjectPaths,
     discovered_urls: int,
     unvisited: list[dict[str, str]],
+    metadata_only: bool = False,
 ) -> CrawlOutcome:
+    """`metadata_only` (réseaux sociaux) : seules les métadonnées Open Graph et les liens sont gardés pour
+    l'extraction ; le HTML brut est conservé tel quel, sans forcer l'accès au contenu."""
     started = now_iso()
     rows: list[dict[str, Any]] = []
     outcome = CrawlOutcome(report={})
@@ -66,6 +69,12 @@ async def crawl_pages(
         document_id = new_id("doc")
         html = (result.html or "").encode("utf-8")
         markdown = result.markdown or ""
+        if metadata_only:
+            meta = result.metadata or {}
+            title = meta.get("og:title") or meta.get("title")
+            summary = meta.get("og:description") or meta.get("description")
+            parts = [f"# {title}" if isinstance(title, str) else None, summary]
+            markdown = "\n\n".join(p for p in parts if isinstance(p, str))
         raw_path = paths.raw / f"{document_id}.html"
         md_path = paths.md / f"{document_id}.md"
         meta_path = paths.structured / f"{document_id}.metadata.json"

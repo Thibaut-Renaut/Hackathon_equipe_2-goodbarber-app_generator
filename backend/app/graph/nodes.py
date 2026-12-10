@@ -41,12 +41,20 @@ from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
 from app.services.capability_registry import CapabilityRegistry
 from app.services.chunker import first_chunk
-from app.services.crawl import crawl_pages, read_text
+from app.services.crawl import CrawlOutcome, crawl_pages, read_text
 from app.services.crawl_plan import CrawlPlanner, PlannedPage
-from app.services.discovery import minimal_registry, with_crawl_status
+from app.services.discovery import (
+    SearchOutcome,
+    SourceDiscovery,
+    build_registry,
+    candidates_table,
+    check_qualification,
+    with_crawl_statuses,
+)
 from app.services.fact_builder import FactBuilder
 from app.services.intake import check_intake, now_iso
 from app.services.mechanical import extract as mechanical_extract
+from app.services.opendata import OpenDataService, records_document
 from app.services.qa_rules import run_qa
 from app.services.report import markdown_report, run_metrics
 from app.services.sync_executor import SyncExecutor
@@ -72,6 +80,9 @@ class PipelineDeps:
     gateway_factory: Callable[[], GoodBarberGateway]
     registry_loader: Callable[[], CapabilityRegistry]
     data_dir: Path = field(default_factory=lambda: get_settings().data_dir)
+    # P05 : moteurs de recherche ({"exa": …, "tavily": …, "firecrawl_search": …}) et client open data
+    searchers: dict[str, Any] = field(default_factory=dict)
+    open_data: Any | None = None
 
     def __post_init__(self) -> None:
         self.facts = FactRepository(self.sessions)
@@ -301,26 +312,161 @@ class PipelineNodes:
 
         return await self._node(state, "goodbarber_capabilities", body)
 
+    def _extra_docs_path(self, state: PipelineState) -> Path:
+        return self._run_dir(state["run_id"]) / "extra_documents.json"
+
+    def _add_extra_documents(self, state: PipelineState, ids: list[str]) -> None:
+        """Documents hors site officiel (open data, sources tierces) : relus par l'extraction."""
+        path = self._extra_docs_path(state)
+        current = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+        atomic_write_json(path, current + [i for i in ids if i not in current])
+
+    def _source_report(
+        self, state: PipelineState, source: dict[str, Any], rows: list[dict[str, Any]], crawler: str
+    ) -> dict[str, Any]:
+        stored = sum(r["status"] == "crawled" for r in rows)
+        return {
+            "schema_version": schema_version("crawl-report"),
+            "project_id": state["project_id"],
+            "source_id": source["source_id"],
+            "started_at": now_iso(),
+            "finished_at": now_iso(),
+            "crawler": crawler,
+            "pages": rows,
+            "coverage": {
+                "discovered_urls": len(rows),
+                "attempted_urls": len(rows),
+                "stored_documents": stored,
+                "failed_urls": sum(r["status"] == "failed" for r in rows),
+                "blocked_urls": sum(r["status"] == "blocked" for r in rows),
+                "unvisited_urls": 0,
+                "unvisited_reasons": [],
+            },
+            "limits_hit": [],
+            "overall_status": "completed" if stored else "failed",
+        }
+
     async def source_discovery(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             intake = self._load(state, "project_intake")
-            registry = minimal_registry(state["project_id"], intake)
+            limits = self._profile(state)["discovery"]
+            official_url = (intake.get("urls") or [""])[0]
+            name = intake.get("entity_name") or official_url
+            ctx = self._ctx(state, "source_discovery")
+            warnings: list[str] = []
+            errors: list[AppError] = []
+            discovery = SourceDiscovery(
+                searchers=self.d.searchers,
+                limits=limits,
+                platforms=get_settings().config["crawl"].get("outbound_platforms", {}),
+            )
+            search = (
+                await discovery.search(intake, official_url, ctx)
+                if self.d.searchers and official_url
+                else SearchOutcome([], 0, {})
+            )
+            errors += search.errors
+            links: list[str] = []
+            if official_url:
+                try:  # liens sortants de l'accueil : preuves d'officialité des réseaux / annuaires
+                    links = (await self.d.crawler.scrape(official_url, ctx=ctx)).links
+                except AppError as exc:
+                    errors.append(exc)
+                    warnings.append(f"Liens de l'accueil indisponibles ({exc.code.value})")
+            outbound = discovery.outbound(official_url, links)
+            candidates = discovery.candidates(official_url, search.merged, outbound, max_candidates=25)
+            qualification = None
+            if candidates:
+                known = {c.candidate_id for c in candidates}
+                try:
+                    agent = await run_agent(
+                        "source_qualifier",
+                        {
+                            "entity_name": name,
+                            "description": intake.get("description") or "non fournie",
+                            "location_hint": intake.get("location_hint") or "non précisée",
+                            "user_urls": ", ".join(intake.get("urls") or []) or "aucune",
+                            "official_outbound_links": "\n".join(f"- {u} ({k})" for u, k in outbound)
+                            or "aucun",
+                            "candidates": untrusted("résultats de recherche", candidates_table(candidates)),
+                        },
+                        llm=self.d.llm,
+                        ctx=ctx,
+                        semantic_check=lambda d: check_qualification(d, known),
+                    )
+                    qualification = agent.data
+                    qualification["candidates"] = [
+                        c for c in qualification["candidates"] if c["candidate_id"] in known
+                    ]
+                    warnings += [f"qualification : {v}" for v in agent.violations]
+                except AppError as exc:
+                    errors.append(exc)
+                    warnings.append(f"Qualification indisponible ({exc.code.value}) : sources non qualifiées")
+            paths = self._paths(state["project_id"])
+            od_sources: list[dict[str, Any]] = []
+            od_docs: list[dict[str, Any]] = []
+            od_reports: list[tuple[dict[str, Any], dict[str, Any]]] = []
+            examined: list[dict[str, Any]] = []
+            if self.d.open_data is not None:
+                service = OpenDataService(
+                    self.d.open_data,
+                    get_settings().config["open_data"],
+                    max_datasets=limits["open_data_max_datasets"],
+                )
+                found = await service.find(name, intake.get("location_hint"), ctx)
+                errors += found.errors
+                examined = found.examined
+                for match in found.matches:
+                    document, row = records_document(state["project_id"], match, paths)
+                    match.source["status"] = "crawled"
+                    od_sources.append(match.source)
+                    od_docs.append(document)
+                    od_reports.append((match.source, row))
+            registry, more = build_registry(
+                state["project_id"],
+                intake,
+                candidates=candidates,
+                qualification=qualification,
+                open_data_sources=od_sources,
+                queries_run=search.queries_run,
+                min_relevance=limits["min_source_relevance"],
+                max_sources=limits["max_sources"],
+            )
+            warnings += more
             ref = self._save(state, "source_registry", registry)
             for source in registry["sources"]:
                 self.d.sources.upsert(state["project_id"], source)
-                await self.d.events.publish(
-                    state["run_id"],
-                    "source_discovered",
-                    "source_discovery",
-                    f"Source officielle : {source['domain']}",
-                    data={"source_id": source["source_id"], "url": source["url"]},
-                )
-            return NodeOutput(
-                "source_registry",
-                ref,
-                registry,
-                warnings=["P04 : seule l'URL fournie est utilisée (recherche en P05)"],
+                if source["status"] != "rejected":
+                    await self.d.events.publish(
+                        state["run_id"],
+                        "source_discovered",
+                        "source_discovery",
+                        f"Source {source['source_type']} : {source['domain']} ({source['officiality']})",
+                        data={"source_id": source["source_id"], "url": source["url"]},
+                    )
+            for document in od_docs:
+                self.d.documents.upsert(state["project_id"], document)
+            for source, row in od_reports:
+                self._save(state, "crawl_report", self._source_report(state, source, [row], "open_data_api"))
+            self._add_extra_documents(state, [d["document_id"] for d in od_docs])
+            atomic_write_json(
+                self._run_dir(state["run_id"]) / "discovery.json",
+                {
+                    "queries": search.log,
+                    "provider_contribution": search.contribution,
+                    "official_outbound_links": [{"url": u, "type": k} for u, k in outbound],
+                    "candidates": [c.__dict__ for c in candidates],
+                    "open_data_examined": examined,
+                },
             )
+            for exc in errors:
+                await self._warn(state, "source_discovery", exc)
+            if search.contribution:
+                summary = ", ".join(
+                    f"{p} {v['found']} (dont {v['unique']} seul)" for p, v in search.contribution.items()
+                )
+                warnings.append(f"contribution des fournisseurs : {summary}")
+            return NodeOutput("source_registry", ref, registry, warnings=warnings, errors=errors)
 
         return await self._node(state, "source_discovery", body)
 
@@ -332,7 +478,7 @@ class PipelineNodes:
     async def crawl_plan(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             registry = self._load(state, "source_registry")
-            source = registry["sources"][0]
+            source = next(s for s in registry["sources"] if s["source_type"] == "official_website")
             ctx = self._ctx(state, "crawl_plan")
             warnings: list[str] = []
             errors: list[AppError] = []
@@ -351,9 +497,7 @@ class PipelineNodes:
                 "max_pages_official_site"
             ]
             planner = CrawlPlanner()
-            pages, skipped = planner.plan(
-                source["url"], links, min(planner.rules["max_pages_minimal"], max_pages)
-            )
+            pages, skipped = planner.plan(source["url"], links, max_pages)
             atomic_write_json(
                 self._plan_path(state),
                 {
@@ -396,19 +540,25 @@ class PipelineNodes:
                     f"Page : {doc['url']}",
                     data={"document_id": doc["document_id"]},
                 )
-            report_ref = self._save(state, "crawl_report", outcome.report)
-            status = "crawled" if outcome.report["overall_status"] == "completed" else "partially_crawled"
-            updated = with_crawl_status(registry, source["source_id"], status)
-            registry_ref = self._save(state, "source_registry", updated)
-            self.d.sources.upsert(
-                state["project_id"],
-                next(s for s in updated["sources"] if s["source_id"] == source["source_id"]),
-            )
+            statuses = {
+                source["source_id"]: "crawled"
+                if outcome.report["overall_status"] == "completed"
+                else "partially_crawled"
+            }
             warnings = [
                 f"{r['url']} : {r['reason']}"
                 for r in outcome.report["pages"]
                 if r["status"] in ("failed", "blocked")
             ]
+            third = await self._crawl_third_parties(state, registry, paths)
+            statuses.update(third["statuses"])
+            warnings += third["warnings"]
+            report_ref = self._save(state, "crawl_report", outcome.report)  # dernier = site officiel
+            updated = with_crawl_statuses(registry, statuses)
+            registry_ref = self._save(state, "source_registry", updated)
+            for item in updated["sources"]:
+                if item["source_id"] in statuses:
+                    self.d.sources.upsert(state["project_id"], item)
             return NodeOutput(
                 "crawl_report",
                 report_ref,
@@ -420,9 +570,72 @@ class PipelineNodes:
 
         return await self._node(state, "crawl", body)
 
-    def _documents(self, state: PipelineState) -> list[dict[str, Any]]:
+    async def _crawl_third_parties(
+        self, state: PipelineState, registry: dict[str, Any], paths: ProjectPaths
+    ) -> dict[str, Any]:
+        """Une page par source tierce qualifiée (priorité, puis pertinence), plafond du profil ; réseaux
+        sociaux : métadonnées Open Graph seulement. Un échec n'arrête rien (motif dans le crawl-report)."""
+        crawling = self._profile(state)["crawling"]
+        third = sorted(
+            (
+                s
+                for s in registry["sources"]
+                if s["status"] == "qualified" and s["source_type"] not in ("official_website", "open_data")
+            ),
+            key=lambda s: (s["crawl_priority"] or 99, -s["relevance"]),
+        )[: crawling["max_pages_third_party"]]
+        semaphore = asyncio.Semaphore(crawling["max_concurrency"])
+        ctx = self._ctx(state, "crawl")
+
+        async def one(source: dict[str, Any]) -> tuple[dict[str, Any], CrawlOutcome]:
+            async with semaphore:
+                outcome = await crawl_pages(
+                    state["project_id"],
+                    source,
+                    [PlannedPage(source["url"], source["relevance"], "source tierce qualifiée")],
+                    crawler=self.d.crawler,
+                    ctx=ctx,
+                    paths=paths,
+                    discovered_urls=1,
+                    unvisited=[],
+                    metadata_only=source["source_type"] == "social_profile",
+                )
+                return source, outcome
+
+        results = await asyncio.gather(*(one(s) for s in third))
+        statuses: dict[str, str] = {}
+        warnings: list[str] = []
+        ids: list[str] = []
+        for source, outcome in results:
+            for exc in outcome.errors:
+                await self._warn(state, "crawl", exc)
+            for doc in outcome.documents:
+                self.d.documents.upsert(state["project_id"], doc)
+                ids.append(doc["document_id"])
+                await self.d.events.publish(
+                    state["run_id"],
+                    "document_stored",
+                    "crawl",
+                    f"Page tierce : {doc['url']}",
+                    data={"document_id": doc["document_id"]},
+                )
+            self._save(state, "crawl_report", outcome.report)
+            row = outcome.report["pages"][0]
+            statuses[source["source_id"]] = {"crawled": "crawled", "blocked": "blocked"}.get(
+                row["status"], "failed"
+            )
+            if row["status"] != "crawled":
+                warnings.append(f"{source['url']} : {row['reason']}")
+        self._add_extra_documents(state, ids)
+        return {"statuses": statuses, "warnings": warnings}
+
+    def _documents(self, state: PipelineState, *, official_only: bool = False) -> list[dict[str, Any]]:
+        """Pages du site officiel (accueil d'abord), puis documents des autres sources (open data, tiers)."""
         report = self._load(state, "crawl_report")
         ids = [p["document_id"] for p in report["pages"] if p.get("document_id")]
+        extra = self._extra_docs_path(state)
+        if not official_only and extra.exists():
+            ids += [i for i in json.loads(extra.read_text(encoding="utf-8")) if i not in ids]
         return [self.d.documents.get(i) for i in ids]
 
     async def mechanical_extraction(self, state: PipelineState) -> dict:
@@ -439,7 +652,8 @@ class PipelineNodes:
             assets: list[dict[str, Any]] = []
             seen_assets: set[str] = set()
             warnings: list[str] = []
-            for rank, doc in enumerate(self._documents(state)):
+            # extraction mécanique : site officiel seulement (métadonnées, logo, contacts de l'entité)
+            for rank, doc in enumerate(self._documents(state, official_only=True)):
                 storage = doc["storage"]
                 meta_text = read_text(paths, storage["structured_data_path"])
                 metadata = (json.loads(meta_text) if meta_text else {}).get("metadata") or {}
