@@ -8,6 +8,7 @@ import { themeCssVars, type LoadedFonts } from '../../features/blueprint/theme'
 import type { AppBlueprint } from '../../types/generated'
 import { DesignedPreview } from '../phone/DesignedPreview'
 import { GbPhoneFrame } from './GbPhoneFrame'
+import { tween } from '../../features/create/motionTokens'
 
 
 /** Icône d'onglet du BlueprintPhone, chargée avec son module (déjà préchargé par la scène quand le blueprint arrive). */
@@ -94,7 +95,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={tween('base')}
                     >
                       {data.appName}
                     </m.p>
@@ -108,7 +109,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                 <div className="gb-asm-skel gb-asm-hero" />
                 <div className="gb-asm-home">
                   {reveal.headline === 'docked' && data.headline ? (
-                    <m.h2 layoutId={LAYOUT_IDS.headline} className="gb-asm-headline" data-testid="assembly-headline" transition={{ type: 'spring', bounce: 0.15, duration: 0.8 }}>
+                    <m.h2 layoutId={LAYOUT_IDS.headline} className="gb-asm-headline" data-testid="assembly-headline" transition={tween('slow')}>
                       {data.headline.quoted ? `“${data.headline.text}”` : data.headline.text}
                     </m.h2>
                   ) : (
@@ -174,7 +175,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                 className="gb-asm-layer is-real"
                 initial={false}
                 animate={{ opacity: reveal.handoff ? 1 : 0 }}
-                transition={{ duration: reduce ? 0 : 0.4, ease: 'easeInOut' }}
+                transition={reduce ? { duration: 0 } : tween('slow')}
                 aria-hidden={reveal.handoff ? undefined : true}
                 inert={!reveal.handoff || undefined}
                 data-testid="real-phone"
@@ -219,7 +220,7 @@ function AssemblyImageView({ image, place, radius, reduce }: { image: AssemblyIm
       data-asset={image.assetId}
       initial={reduce ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={tween('base')}
     />
   )
 }

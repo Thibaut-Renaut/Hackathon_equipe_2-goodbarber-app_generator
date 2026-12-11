@@ -6,8 +6,8 @@ export const ONE_STEP = {
   cylinderTurnS: 40,
   /** Un exemple du champ toutes les ~3 s. */
   placeholderMs: 3000,
-  /** Effacement du texte validé : fondu et léger glissement vers le haut (ms). */
-  leaveMs: 200,
+  /** Effacement du texte validé : fondu et léger glissement vers le haut (ms ; durée « fast » des tokens, P10J). */
+  leaveMs: 150,
 }
 
 /** Attente au-delà de laquelle un message calme rassure (ms). */

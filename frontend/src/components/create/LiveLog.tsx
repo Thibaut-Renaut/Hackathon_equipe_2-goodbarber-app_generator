@@ -2,6 +2,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import type { CurrentStage, LiveLogLine } from '../../features/create/liveLog'
 import { formatElapsed, LIVE_LOG_PACING } from '../../features/create/liveLog'
 import { useThrottledAnnouncement } from '../../features/create/useLiveLog'
+import { tween } from '../../features/create/motionTokens'
 
 const HISTORY = 2
 
@@ -17,7 +18,7 @@ export function LiveLog({ lines, stage, elapsedMs }: { lines: readonly LiveLogLi
   const notable = lines.findLast((line) => line.notable)?.text ?? null
   const announced = useThrottledAnnouncement(notable)
   const showTimer = stage !== null && elapsedMs !== null && elapsedMs >= LIVE_LOG_PACING.timerAfterMs
-  const move = { duration: reduce ? 0 : 0.2, ease: 'easeOut' } as const
+  const move = reduce ? { duration: 0 } : tween('base')
 
   return (
     <div className="gb-live-log" data-testid="live-log">
@@ -32,7 +33,7 @@ export function LiveLog({ lines, stage, elapsedMs }: { lines: readonly LiveLogLi
                 className={age === 0 ? 'gb-live-log-line is-current' : 'gb-live-log-line'}
                 data-testid={age === 0 ? 'live-log-current' : 'live-log-line'}
                 initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: age === 0 ? 1 : age === 1 ? 0.55 : 0.3, y: 0 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
                 transition={move}
               >

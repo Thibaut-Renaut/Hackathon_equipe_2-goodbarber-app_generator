@@ -28,7 +28,7 @@ function BlockingSection({ rows }: { rows: ReviewItem[] }) {
   return <section aria-labelledby={id} className="gb-review-group" data-group="blocking">
     <div className="gb-review-group-head">
       <h3 id={id}>{label}</h3>
-      {rows.length > BLOCKING_VISIBLE && <button type="button" aria-expanded={expanded} aria-controls={id + '-list'}
+      {rows.length > BLOCKING_VISIBLE && <button type="button" className="gb-text-button" aria-expanded={expanded} aria-controls={id + '-list'}
         aria-label={`${expanded ? 'Show fewer' : 'Show more'} · ${label}`} onClick={() => setExpanded(!expanded)}>
         {expanded ? 'Show less' : `+${rows.length - BLOCKING_VISIBLE} more`}
       </button>}

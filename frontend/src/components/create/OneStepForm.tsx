@@ -4,6 +4,7 @@ import { MAX_REFERENCES, type IntakeForm } from '../../features/create/intake'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, RECAP_STEP, RECAP_TITLE, recapValue, stepAnnouncement, stepError, stepValue } from '../../features/create/steps'
 import { CylinderBackground } from './CylinderBackground'
 import { StepInput } from './StepInput'
+import { tween } from '../../features/create/motionTokens'
 
 export interface OneStepFormProps {
   form: IntakeForm
@@ -160,7 +161,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
   const hintId = `${ids}-hint`
   const fullLinks = Boolean(current?.multiple) && form.references.length >= MAX_REFERENCES
   const message = error ?? (fullLinks ? `You can add up to ${MAX_REFERENCES} links.` : current?.hint && !(current.multiple && form.references.length > 0) ? current.hint : null)
-  const titleTransition = reduce ? { duration: 0.2 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }
+  const titleTransition = tween('base', reduce)
   const titleMotion = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -18 } }
 
   const nav = (
@@ -306,7 +307,7 @@ function StepDots({ step, reached, onSelect, reduce }: { step: number; reached: 
           />
         )
       })}
-      <m.span className="gb-scene-dot-current" aria-hidden="true" initial={false} animate={{ x: step * 20 }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 30 }} />
+      <m.span className="gb-scene-dot-current" aria-hidden="true" initial={false} animate={{ x: step * 20 }} transition={tween('base', reduce)} />
     </nav>
   )
 }

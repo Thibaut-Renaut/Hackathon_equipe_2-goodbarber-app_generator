@@ -4,7 +4,7 @@ import type { AssemblyImage } from './assembly'
 
 /** Vol d'une image (P10G). Modifiable par les tests. */
 export const IMAGE_FLIGHT = {
-  ms: 700,
+  ms: 600,
   /** Attente maximale de l'accueil du BlueprintPhone (rendu sous l'écran assemblé) avant de décider sans lui. */
   waitPhoneMs: 2000,
 }

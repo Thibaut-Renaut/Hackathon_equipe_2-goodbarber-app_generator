@@ -282,7 +282,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
     // la carte de validation est sous le texte de la scène, jamais sur le téléphone (déjà assemblé : le BlueprintPhone a pris le relais)
     expect(screen.getByTestId('scene-phone')).not.toContainElement(card)
-    expect(card.closest('.gb-scene-review-slot')!.parentElement).toHaveClass('gb-scene-copy')
+    expect(card.closest('.gb-scene-below')!.parentElement).toHaveClass('gb-scene-copy')
     expect(screen.getByTestId('scene-phone')).toHaveAttribute('data-handoff', 'done')
     const real = screen.getByTestId('real-phone')
     expect(real).not.toHaveAttribute('aria-hidden')

@@ -139,7 +139,8 @@ describe('scène de génération, mode Exemples', () => {
     // plus de liste d'étapes ni de barre de progression
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('progress-research')).not.toBeInTheDocument()
-    expect(screen.getByTestId('aurora')).toHaveAttribute('data-tone', 'hot')
+    // P10J : plus de fond aurore (fond neutre)
+    expect(screen.queryByTestId('aurora')).not.toBeInTheDocument()
     expect(screen.getByText('Demo data')).toBeInTheDocument()
     // téléphone : l'app conçue, sans badges d'origine ni outils du Studio
     const phone = await screen.findByRole('region', { name: `Preview of your app “${fixtures.appBlueprint.app_identity.name}”` })
@@ -202,15 +203,6 @@ describe('scène de génération, mode Exemples', () => {
     // l'ancienne phrase quitte le DOM à l'image suivante (AnimatePresence) : on attend qu'il n'en reste qu'une
     await waitFor(() => expect(screen.getAllByTestId('scene-headline')).toHaveLength(1))
     expect(screen.getByTestId('scene-headline').closest('[aria-live="polite"]')).not.toBeNull()
-  })
-
-  it('?aurora=flat : repli du fond sans effet cannelé', async () => {
-    renderApp('/generate?replay=instant&aurora=flat')
-    await screen.findByRole('heading', { level: 1 })
-    await fillAndCreate({ name: 'Hôtel' })
-    const aurora = await screen.findByTestId('aurora')
-    expect(aurora).toHaveAttribute('data-effect', 'flat')
-    expect(aurora.querySelector('filter')).toBeNull()
   })
 })
 
@@ -325,7 +317,6 @@ describe('génération en direct, mode API (routes provisoires)', () => {
       ]),
     )
     expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
-    expect(screen.getByTestId('aurora')).toHaveAttribute('data-paused', 'true')
     expect(screen.getByTestId('scene-secondary')).toHaveTextContent('Nothing was published.')
     expect(screen.getByRole('link', { name: 'See what happened' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
 

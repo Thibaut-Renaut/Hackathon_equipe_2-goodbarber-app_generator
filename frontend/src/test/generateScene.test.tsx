@@ -1,7 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { contrastRatio, WCAG_AA } from '../features/blueprint/contrast'
-import { AURORA_MAX_STRENGTH, AURORA_PALETTES, supportsFlutedBackdrop } from '../features/create/aurora'
 import { clientProgress } from '../features/create/clientSteps'
 import { beatsBetween, introName, SCENE_PACING, sceneCopy, sourceChips, targetBeat, type SceneBeat } from '../features/create/scene'
 import { usePacedBeats } from '../features/create/usePacedBeats'
@@ -97,42 +95,5 @@ describe('scène : file d’attente des phrases (usePacedBeats)', () => {
     expect(result.current).toBe('failed')
     act(() => vi.advanceTimersByTime(5000))
     expect(result.current).toBe('failed')
-  })
-})
-
-describe('fond aurore', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
-  const stub = (supports: boolean, userAgent: string, brands?: string[]) => {
-    vi.stubGlobal('CSS', { supports: () => supports })
-    vi.stubGlobal('navigator', { userAgent, userAgentData: brands ? { brands: brands.map((brand) => ({ brand })) } : undefined })
-  }
-
-  it('effet cannelé seulement dans Chromium (Chrome, Edge) ; repli ailleurs', () => {
-    stub(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36 Edg/140.0', ['Chromium', 'Microsoft Edge'])
-    expect(supportsFlutedBackdrop()).toBe(true)
-    stub(true, 'Mozilla/5.0 (Windows NT 10.0; rv:140.0) Gecko/20100101 Firefox/140.0')
-    expect(supportsFlutedBackdrop()).toBe(false)
-    stub(true, 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15')
-    expect(supportsFlutedBackdrop()).toBe(false)
-    stub(false, 'Mozilla/5.0 Chrome/140.0', ['Chromium'])
-    expect(supportsFlutedBackdrop()).toBe(false)
-  })
-
-  it('contraste AA du texte sur le fond, au pire cas (couleur la plus forte, intensité maximale)', () => {
-    const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-    const toHex = (values: number[]) => `#${values.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-    // couleur sur blanc à l'intensité maximale, puis voile blanc à 22 % (generate.css, .gb-aurora-glass)
-    const composite = (hex: string) => {
-      const onWhite = channels(hex).map((c) => c * AURORA_MAX_STRENGTH + 255 * (1 - AURORA_MAX_STRENGTH))
-      return toHex(onWhite.map((c) => c * 0.78 + 255 * 0.22))
-    }
-    for (const color of Object.values(AURORA_PALETTES).flat()) {
-      const background = composite(color)
-      expect(contrastRatio('#1c2a39', background), `phrase principale sur ${color}`).toBeGreaterThanOrEqual(WCAG_AA)
-      expect(contrastRatio('#3f4754', background), `ligne secondaire sur ${color}`).toBeGreaterThanOrEqual(WCAG_AA)
-    }
   })
 })

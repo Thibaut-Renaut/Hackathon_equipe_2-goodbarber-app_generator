@@ -22,6 +22,7 @@ import { clientProgress } from '../features/create/clientSteps'
 import { buildIntakeRequest, normalizeUrl, type IntakeForm } from '../features/create/intake'
 import { introName } from '../features/create/scene'
 import { formReady, RECAP_STEP } from '../features/create/steps'
+import { tween } from '../features/create/motionTokens'
 import type { AppBlueprint, GoodbarberSyncPlan } from '../types/generated'
 
 /** Formulaire vide de la page : les références sont des pastilles (aucune ligne vide à l'avance). */
@@ -34,7 +35,7 @@ const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', refer
  * cylindre d'apps GoodBarber ; description obligatoire.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.
- * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples), `?aurora=fluted|flat` (force l'effet du fond) ;
+ * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples) ;
  * en développement (P10I) : `?capabilities=email` (champ e-mail simulé), `?qr=https://…` (QR code de l'app).
  * motion (LazyMotion + domMax : transitions de layout et d'élément partagé) n'est chargé qu'avec cette page.
  */
@@ -129,7 +130,6 @@ function Generate() {
   }
 
   const studioLink = source === 'fixtures' ? '/studio?replay=instant' : `/studio?${new URLSearchParams({ project: projectId ?? '', run: activeRunId ?? '' })}`
-  const aurora = params.get('aurora')
   const dev = useMemo(() => devPreviews(params), [params])
 
   return (
@@ -174,7 +174,6 @@ function Generate() {
                     previewUrl={safePreviewUrl(lastPreviewEvent(events)?.url) ?? safePreviewUrl(plan.data?.preview?.preview_url)}
                     studioLink={studioLink}
                     onTryAgain={tryAgain}
-                    fluted={aurora === 'fluted' ? true : aurora === 'flat' ? false : undefined}
                   />
                 </SceneEnter>
               ) : (
@@ -201,7 +200,7 @@ function Generate() {
 function FormLeave({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
-    <m.div className="gb-gen-view" exit={{ opacity: 0, y: -24, scale: 0.985 }} transition={reduce ? { duration: 0.15 } : { duration: 0.45, ease: [0.4, 0, 0.2, 1] }}>
+    <m.div className="gb-gen-view" exit={{ opacity: 0, y: -16 }} transition={tween('base', Boolean(reduce))}>
       {children}
     </m.div>
   )
@@ -210,7 +209,7 @@ function FormLeave({ children }: { children: ReactNode }) {
 function SceneEnter({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
-    <m.div className="gb-gen-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.2 : 0.6 }}>
+    <m.div className="gb-gen-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={tween('slow', Boolean(reduce))}>
       {children}
     </m.div>
   )

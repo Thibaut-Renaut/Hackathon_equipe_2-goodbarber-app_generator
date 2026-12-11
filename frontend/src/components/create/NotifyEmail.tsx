@@ -64,7 +64,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
           aria-describedby={`${id}-hint${invalid || state === 'error' ? ` ${id}-error` : ''}`}
           disabled={state === 'sending'}
         />
-        <button type="submit" className="gb-notify-button" disabled={state === 'sending'}>
+        <button type="submit" className="gb-secondary gb-notify-button" disabled={state === 'sending'}>
           {state === 'sending' ? 'Sending…' : 'Notify me'}
         </button>
       </div>

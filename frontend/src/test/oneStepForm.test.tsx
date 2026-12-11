@@ -6,6 +6,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, recapValue, stepAnnouncement, stepError } from '../features/create/steps'
 import { ONE_STEP } from '../features/create/stage'
+import { DURATION_MS } from '../features/create/motionTokens'
 import { answer, DESCRIPTION, field, fillForm, pressEnter, settle, stepTitle } from './generateForm'
 import { renderApp, preload } from './render'
 
@@ -106,13 +107,13 @@ describe('formulaire en une question à la fois', () => {
     expect(screen.queryByTestId('step-placeholder')).not.toBeInTheDocument()
   })
 
-  it('Entrée : le texte s’efface (fondu, ~200 ms, sans canvas), puis la question suivante arrive, annoncée', async () => {
+  it('Entrée : le texte s’efface (fondu, durée « fast » des tokens, sans canvas), puis la question suivante arrive, annoncée', async () => {
     renderApp('/generate')
     const input = await field('name')
     fireEvent.change(input, { target: { value: 'Hôtel' } })
     pressEnter(input)
     // pendant l'effacement : même question, champ en lecture seule, pas de canvas
-    expect(ONE_STEP.leaveMs).toBe(200)
+    expect(ONE_STEP.leaveMs).toBe(DURATION_MS.fast)
     expect(screen.getByTestId('step-field')).toHaveAttribute('data-leaving', 'true')
     expect(input).toHaveAttribute('readonly')
     expect(document.querySelector('canvas')).toBeNull()
