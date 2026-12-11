@@ -253,12 +253,12 @@ export class SseRunEventStream extends RunEventStream {
   }
 }
 
-export type ReplaySpeed = 1 | 4 | 'instant'
+export type ReplaySpeed = 1 | 2 | 4 | 'instant'
 
 /** Rythme du lecteur : écart réel entre deux événements, borné, divisé par la vitesse. */
 export const REPLAY_PACING = { minGapMs: 150, maxGapMs: 2500, dropDurationMs: 1500, duplicatesOnResume: 2 } as const
 
-export function replayDelay(previous: WorkflowEvent | undefined, next: WorkflowEvent, speed: 1 | 4): number {
+export function replayDelay(previous: WorkflowEvent | undefined, next: WorkflowEvent, speed: 1 | 2 | 4): number {
   const gap = previous ? new Date(next.ts).getTime() - new Date(previous.ts).getTime() : 0
   const bounded = Math.min(Math.max(Number.isFinite(gap) ? gap : 0, REPLAY_PACING.minGapMs), REPLAY_PACING.maxGapMs)
   return bounded / speed
@@ -419,6 +419,7 @@ export interface UseRunEventsOptions {
 export function parseReplaySpeed(value: string | null): ReplaySpeed | undefined {
   if (value === 'instant') return 'instant'
   if (value === 'x4') return 4
+  if (value === 'x2') return 2
   if (value === 'x1') return 1
   return undefined
 }

@@ -230,7 +230,7 @@ export const LIVE_LOG_PACING = {
   timerAfterMs: 1000,
 }
 
-export function logGapMs(demo: boolean, speed: 1 | 4 | 'instant' | undefined): number {
+export function logGapMs(demo: boolean, speed: 1 | 2 | 4 | 'instant' | undefined): number {
   if (!demo || speed === 'instant') return 0
-  return LIVE_LOG_PACING.demoGapMs / (speed === 4 ? 4 : 1)
+  return LIVE_LOG_PACING.demoGapMs / (speed ?? 1)
 }

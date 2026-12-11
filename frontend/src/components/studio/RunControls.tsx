@@ -6,6 +6,7 @@ import { cn } from '../ui/cn'
 
 const SPEEDS: Array<{ value: ReplaySpeed; label: string }> = [
   { value: 1, label: 'x1' },
+  { value: 2, label: 'x2' },
   { value: 4, label: 'x4' },
   { value: 'instant', label: 'Instantané' },
 ]
