@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.local/schemas/qa-report.schema.json",
   "title": "Quality Assurance Report",
-  "description": "Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-068) : sous-scores par axe (axis_scores) et catégorie structure.",
+  "description": "Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-076) : sous-scores par axe (axis_scores) et catégorie structure.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "project_id", "run_id", "created_at", "overall_status", "axis_scores", "checks", "coverage_summary", "blocking_issues", "recommended_actions"],

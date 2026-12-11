@@ -5,10 +5,10 @@
 import type { ArtifactRef, ProjectId, RunId, Timestamp } from './common'
 
 /**
- * Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation.
+ * Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-076) : sous-scores par axe (axis_scores) et catégorie structure.
  */
 export interface QaReport {
-  schema_version: '2.0.0'
+  schema_version: '2.1.0'
   project_id: ProjectId
   run_id: RunId
   created_at: Timestamp
@@ -16,9 +16,21 @@ export interface QaReport {
   sync_plan_ref?: ArtifactRef | null
   overall_status: 'passed' | 'passed_with_warnings' | 'failed' | 'blocked'
   /**
-   * Score calculé = part pondérée des checks passés (formule dans config/qa_rules.json). Jamais inventé.
+   * Application Readiness Score : part pondérée des checks réussis parmi les checks exécutés (formule dans config/qa_rules.json). Jamais inventé ; null si aucun check exécuté.
    */
   readiness_score?: number | null
+  /**
+   * Sous-scores par axe (identité visuelle, structure des rubriques, qualité des contenus, fiabilité des informations, navigation), même formule que readiness_score restreinte aux checks de l'axe (config/qa_rules.json > axes).
+   */
+  axis_scores: {
+    axis_id:
+      'visual_identity' | 'section_structure' | 'content_quality' | 'information_reliability' | 'navigation'
+    label: string
+    score: number | null
+    checks_run: number
+    checks_passed: number
+    check_ids: string[]
+  }[]
   checks: {
     check_id: string
     category:
@@ -26,6 +38,7 @@ export interface QaReport {
       | 'provenance'
       | 'coverage'
       | 'content'
+      | 'structure'
       | 'brand'
       | 'navigation'
       | 'asset_rights'

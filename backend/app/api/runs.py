@@ -206,7 +206,7 @@ def build_router() -> APIRouter:
 
     @router.get("/runs/{run_id}/scores")
     async def scores(run_id: str, request: Request) -> dict[str, Any]:
-        """Application Readiness Score + 5 sous-scores (ADR-068), dès que le nœud qa a tourné
+        """Application Readiness Score + 5 sous-scores (ADR-076), dès que le nœud qa a tourné
         (après la décision sur le sync plan). Avant : available=false et le statut du run."""
         r = runner(request)
         try:

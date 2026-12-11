@@ -23,7 +23,7 @@ SCHEMA_VERSION = "2.0.0"
 # Schémas dont la version a évolué depuis 2.0.0 (une ligne par évolution, voir docs/DECISIONS.md).
 SCHEMA_VERSIONS = {
     "agent-result": "2.1.0",  # ADR-043 : output_type « none »
-    "qa-report": "2.1.0",  # ADR-068 : sous-scores par axe (axis_scores)
+    "qa-report": "2.1.0",  # ADR-076 : sous-scores par axe (axis_scores)
 }
 
 # Variante des exemples utilisée par le front (mode Exemples), validée avec les mêmes schémas.
