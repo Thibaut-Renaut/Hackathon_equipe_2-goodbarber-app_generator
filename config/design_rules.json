@@ -20,7 +20,37 @@
   "navigation": {
     "_doc": "Barre d'onglets : 5 entrées visibles au plus, libellés courts (un mot de préférence).",
     "max_tab_items": 5,
-    "max_label_chars": 14
+    "max_label_chars": 14,
+    "_doc_reserved": "ADR-085 — libellés qui se confondent avec l'interface (onglet « Plus » de GoodBarber) ou ne disent rien : remplacés, onglet et titre de rubrique, par le titre de la rubrique s'il est valable, sinon par le libellé type de `type_labels`. `reserved_allowed_for_type` : exceptions (« Menu » pour une carte de restaurant).",
+    "reserved_labels": ["plus", "more", "menu", "divers", "autres", "liens", "...", "…"],
+    "reserved_allowed_for_type": {
+      "menu": ["menu"]
+    },
+    "type_labels": {
+      "home": "Accueil",
+      "about": "À propos",
+      "news": "Actualités",
+      "events": "Agenda",
+      "products": "Produits",
+      "services": "Services",
+      "menu": "Carte",
+      "rooms_accommodation": "Chambres",
+      "gallery": "Galerie",
+      "videos": "Vidéos",
+      "map_locations": "Accès",
+      "contact": "Contact",
+      "opening_hours": "Horaires",
+      "team": "Équipe",
+      "testimonials": "Avis",
+      "faq": "Questions",
+      "booking": "Réserver",
+      "external_link": "En ligne",
+      "social_links": "Réseaux",
+      "open_data_discovery": "Découvrir",
+      "form": "Formulaire",
+      "custom_page": "Infos",
+      "other": "Infos"
+    }
   },
   "sections": {
     "_doc": "Règles de rubriques (ADR-080, app/services/section_rules.py) : fusion des rubriques à petites fiches, galerie automatique, À propos / Contact si le contenu existe.",

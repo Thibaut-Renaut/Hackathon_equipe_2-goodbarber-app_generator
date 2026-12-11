@@ -1457,9 +1457,16 @@ class PipelineNodes:
                 assets={a["asset_id"] for a in inventory["assets"]},
                 features={f["feature_id"] for f in strategy["feature_recommendations"]},
             )
+            # ADR-085 : images et catégorie par contenu (carrousel, fiche visuelle, mise en page)
+            category = {
+                cid: cat["label"]
+                for cat in package.get("categories") or []
+                for cid in cat.get("content_refs") or []
+            }
             content_table = "\n".join(
                 f"{c['content_id']} | {c['content_type']} | {c['origin_type']} | "
-                f"{c['title']} | {c['summary'] or '—'}"
+                f"{c['title']} | {c['summary'] or '—'} | {len(c.get('asset_refs') or [])} | "
+                f"{category.get(c['content_id']) or '—'}"
                 for c in package["items"]
             )
             strategy_summary = {
@@ -1505,6 +1512,12 @@ class PipelineNodes:
                 selection_rule=cb.SELECTION_RULE,
                 decision_version=self._next_version(state["project_id"], "final_decision_package"),
                 assets=inventory["assets"],
+                # ADR-085 : textes où une accroche « existing » doit se retrouver mot pour mot
+                source_texts=[
+                    *(str(f["value"]) for f in all_facts if isinstance(f.get("value"), str)),
+                    *(e["quote"] for f in all_facts for e in f.get("evidence") or []),
+                    *(c.get(k) or "" for c in package["items"] for k in ("title", "summary", "body")),
+                ],
             )
             ref = self._save(state, "app_blueprint", blueprint)
             decision["app_blueprint_ref"] = ref
