@@ -44,7 +44,7 @@
         "generate_images": false
       },
       "run": {
-        "max_cost_usd": 3.0,
+        "max_cost_usd": 25.0,
         "max_duration_seconds": 600
       }
     },
@@ -90,7 +90,7 @@
         "generate_images": false
       },
       "run": {
-        "max_cost_usd": 10.0,
+        "max_cost_usd": 50.0,
         "max_duration_seconds": 2400
       }
     }

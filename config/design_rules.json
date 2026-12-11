@@ -1,0 +1,157 @@
+{
+  "_doc": "Règles de design appliquées mécaniquement au bloc `design` du blueprint après l'architecte (ADR-078, app/services/design_rules.py). Inspirées des conventions des apps mobiles de référence (guides Apple Human Interface et Material Design 3 ; apps de voyage, de bien-être, de musique et de restauration). Les principes rédigés pour l'IA sont dans agent_prompts/app_architect.md. Toute correction est tracée en avertissement, jamais silencieuse.",
+  "corner_to_shape": {
+    "_doc": "Coins mesurés sur le site (brand-design) → forme des boutons et miniatures : la charte prime sur le choix de l'IA.",
+    "square": "sharp",
+    "slightly_rounded": "rounded",
+    "rounded": "rounded",
+    "pill": "round"
+  },
+  "hero": {
+    "_doc": "Carrousel d'accueil seulement s'il y a assez de vraies photos dans la rubrique mise en avant (sinon cartes) ; défilement ni trop rapide ni trop lent ; plein écran réservé au carrousel.",
+    "carousel_min_images": 3,
+    "autoplay_min_seconds": 4,
+    "autoplay_max_seconds": 6
+  },
+  "detail": {
+    "_doc": "Fiche visuelle (grande image en tête) seulement si la rubrique a au moins une image.",
+    "visual_min_images": 1
+  },
+  "navigation": {
+    "_doc": "Barre d'onglets : 5 entrées visibles au plus, libellés courts (un mot de préférence).",
+    "max_tab_items": 5,
+    "max_label_chars": 14,
+    "_doc_reserved": "ADR-085 — libellés qui se confondent avec l'interface (onglet « Plus » de GoodBarber) ou ne disent rien : remplacés, onglet et titre de rubrique, par le titre de la rubrique s'il est valable, sinon par le libellé type de `type_labels`. `reserved_allowed_for_type` : exceptions (« Menu » pour une carte de restaurant).",
+    "reserved_labels": ["plus", "more", "menu", "divers", "autres", "liens", "...", "…"],
+    "reserved_allowed_for_type": {
+      "menu": ["menu"]
+    },
+    "type_labels": {
+      "home": "Accueil",
+      "about": "À propos",
+      "news": "Actualités",
+      "events": "Agenda",
+      "products": "Produits",
+      "services": "Services",
+      "menu": "Carte",
+      "rooms_accommodation": "Chambres",
+      "gallery": "Galerie",
+      "videos": "Vidéos",
+      "map_locations": "Accès",
+      "contact": "Contact",
+      "opening_hours": "Horaires",
+      "team": "Équipe",
+      "testimonials": "Avis",
+      "faq": "Questions",
+      "booking": "Réserver",
+      "external_link": "En ligne",
+      "social_links": "Réseaux",
+      "open_data_discovery": "Découvrir",
+      "form": "Formulaire",
+      "custom_page": "Infos",
+      "other": "Infos"
+    }
+  },
+  "sections": {
+    "_doc": "Règles de rubriques (ADR-080, app/services/section_rules.py) : fusion des rubriques à petites fiches, galerie automatique, À propos / Contact si le contenu existe.",
+    "merge_types": [
+      "faq",
+      "testimonials",
+      "team",
+      "opening_hours",
+      "social_links"
+    ],
+    "merge_titles": {
+      "faq": "Questions fréquentes",
+      "testimonials": "Avis",
+      "team": "L'équipe",
+      "opening_hours": "Horaires",
+      "social_links": "Réseaux"
+    },
+    "gallery_min_photos": 6,
+    "gallery_max_photos": 10,
+    "titles": {
+      "gallery": "Galerie",
+      "about": "À propos",
+      "contact": "Contact"
+    },
+    "icons": {
+      "gallery": "photo",
+      "about": "info",
+      "contact": "phone"
+    }
+  },
+  "layouts": {
+    "_doc": "ADR-082 — variété des rubriques : gabarit de liste par type et par mise en page (layout_hint), choisi pour que deux rubriques voisines ne se ressemblent pas ; sans photos ⇒ gabarits texte. Seulement les gabarits autorisés par le registre (input_schema des capacités article.list / photo.list / widget_article.widget.change_template).",
+    "article_list": {
+      "list": [
+        "GBArticleListTemplateTypeEnriched",
+        "GBArticleListTemplateTypeCheckerboard",
+        "GBArticleListTemplateTypeCondensed"
+      ],
+      "cards": [
+        "GBArticleListTemplateTypeVisualCard",
+        "GBArticleListTemplateTypeVisualCardCondensed",
+        "GBArticleListTemplateTypeVisualCardGridVisualCard"
+      ],
+      "grid": [
+        "GBArticleListTemplateTypeGridVisualCard",
+        "GBArticleListTemplateTypeVisualCardGridVisualCard"
+      ],
+      "carousel": [
+        "GBArticleListTemplateTypeImmersive",
+        "GBArticleListTemplateTypeImmersiveStorySlideCondensed"
+      ],
+      "default": [
+        "GBArticleListTemplateTypeVisualCard",
+        "GBArticleListTemplateTypeCheckerboard",
+        "GBArticleListTemplateTypeGridVisualCard",
+        "GBArticleListTemplateTypeEnriched",
+        "GBArticleListTemplateTypeVisualCardCondensed"
+      ],
+      "text_only": [
+        "GBArticleListTemplateTypeCondensed",
+        "GBArticleListTemplateTypeEnriched"
+      ]
+    },
+    "photo_list": "GBPhotoListTemplateTypePinterest",
+    "home_widgets": {
+      "_doc": "Testé en réel le 2026-12-11 (aperçu de testhackaton) : vertical = liste sous le précédent bloc ; slider = défile sur le côté. Au plus max_sliders sliders sur l'accueil en plus du carrousel du haut. BannerClassic refusé par GoodBarber sur ces blocs (HTTP 422).",
+      "vertical_visual": [
+        "GBWidgetContentTemplateTypeListVisualCardListCondensed",
+        "GBWidgetContentTemplateTypeListEnriched"
+      ],
+      "vertical_text": [
+        "GBWidgetContentTemplateTypeListCondensed",
+        "GBWidgetContentTemplateTypeListEnriched"
+      ],
+      "sliders": [
+        "GBWidgetContentTemplateTypeBannerVisualCardSmall",
+        "GBWidgetContentTemplateTypeCardGrenadine"
+      ],
+      "max_sliders": 1
+    }
+  },
+  "color_guard": {
+    "_doc": "ADR-083 — garde-fou couleurs appliqué avant la palette GoodBarber (sync_planner._guard_colors) : un fond d'app doit être clair ou sombre (une couleur moyenne mesurée vient presque toujours d'un bouton), et chaque texte doit se lire sur son fond (WCAG). Toute correction est affichée dans le plan.",
+    "background_light_min": 0.88,
+    "background_dark_max": 0.15,
+    "light_fallback": "#FFFFFF",
+    "dark_fallback": "#121212",
+    "text_min_contrast": 4.5,
+    "ui_min_contrast": 3.0
+  },
+  "color_coverage": {
+    "_doc": "ADR-083 — part d'écran de chaque couleur sur les captures du site (écran visible mobile et desktop), app/services/color_coverage.py : fond = couleur neutre dominante, principale = famille de couleur vive la plus présente si la principale choisie n'occupe presque rien. Corrections tracées dans le brand-design (origin adapted, reason).",
+    "background_min_percent": 35,
+    "neutral_max_saturation": 0.12,
+    "light_min": 0.9,
+    "dark_max": 0.1,
+    "white_snap": 0.96,
+    "vivid_min_saturation": 0.45,
+    "hue_family_degrees": 30,
+    "primary_min_percent": 2.0,
+    "primary_ratio": 2.0,
+    "same_color_distance": 24
+  }
+}

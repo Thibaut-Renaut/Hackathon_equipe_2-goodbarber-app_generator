@@ -3,7 +3,8 @@ import { createContext, use, useCallback, useMemo, useState, type ReactNode } fr
 /** D'où viennent les données affichées : l'API du backend ou les fixtures de schemas/examples/valid. */
 export type DataSource = 'api' | 'fixtures'
 
-export const DEFAULT_DATA_SOURCE: DataSource = 'fixtures'
+// ADR-089 : la génération passe par le back par défaut ; « Demo data » reste disponible au sélecteur
+export const DEFAULT_DATA_SOURCE: DataSource = 'api'
 export const DATA_SOURCE_STORAGE_KEY = 'studio.dataSource'
 
 interface DataSourceValue {

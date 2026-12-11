@@ -5,7 +5,7 @@
 
 ## Documentation (`docs/`)
 - `ARCHITECTURE.md` — stack, arborescence du dépôt, pipeline, agents/services, stockage, autonomie, Studio, sécurité
-- `DECISIONS.md` — ADR v1 + v2 (ADR-015 à ADR-076)
+- `DECISIONS.md` — ADR v1 + v2 (ADR-015 à ADR-090)
 - `EXTRACTION_AND_PROVENANCE.md` — collecte, extraction mécanique et sémantique, charte, consolidation, couverture
 - `GOODBARBER_INTEGRATION.md` — inconnues, spike P01, registry, sync plan, exécution
 - `OPEN_DATA.md` — API Data Fair de data.corsica (vérifiée), usages

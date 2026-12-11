@@ -158,7 +158,7 @@ class OpenAIClient:
                 "POST",
                 f"{self.cfg['base_url']}/chat/completions",
                 provider=PROVIDER,
-                timeout=self.cfg["timeout_seconds"],
+                timeout=cfg.get("timeout_seconds") or self.cfg["timeout_seconds"],  # délai par rôle
                 headers={"Authorization": f"Bearer {key}"},
                 json=body,
                 max_retries=self.cfg["max_retries"],

@@ -155,7 +155,7 @@ describe('scène de génération, mode Exemples', () => {
     const open = screen.getByRole('button', { name: 'Open my app in GoodBarber' })
     expect(open).toBeDisabled()
     expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
-    // métriques (ADR-076) : à gauche du téléphone, avant « Open my app in GoodBarber »
+    // métriques (ADR-090) : à gauche du téléphone, avant « Open my app in GoodBarber »
     const scores = await screen.findByRole('region', { name: 'App readiness' })
     expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${Math.round(fixtures.qaReport.readiness_score!)}/100`)
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([

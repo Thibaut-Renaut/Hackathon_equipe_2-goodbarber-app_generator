@@ -171,7 +171,7 @@ export function GenerationScene(props: GenerationSceneProps) {
 
   const longWait = useLongWait(!ready && !failed && beat !== 'review')
 
-  // métriques (ADR-076) : une fois l'app prête, le téléphone glisse à droite et les scores s'affichent à gauche
+  // métriques (ADR-090) : une fois l'app prête, le téléphone glisse à droite et les scores s'affichent à gauche
   const scores = useRunScores(runId, latestArtifacts.qa_report ?? null).data ?? null
   const showScores = ready && scores !== null
 

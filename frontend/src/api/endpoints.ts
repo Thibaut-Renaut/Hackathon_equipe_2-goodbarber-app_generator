@@ -21,7 +21,7 @@ export const endpoints = {
   /** Historique JSON des événements persistés d'un run, triés par seq (le flux SSE de P04 reste /api/runs/{id}/events). */
   runEventsHistory: (runId: string) => `/api/runs/${seg(runId)}/events/history`,
 
-  /** Scores QA du run (Application Readiness Score + 5 axes, ADR-076) ; `available: false` tant que le nœud qa n'a pas tourné. */
+  /** Scores QA du run (Application Readiness Score + 5 axes, ADR-090) ; `available: false` tant que le nœud qa n'a pas tourné. */
   runScores: (runId: string) => `/api/runs/${seg(runId)}/scores`,
 
   /**

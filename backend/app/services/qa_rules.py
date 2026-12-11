@@ -2,7 +2,7 @@
 
 Chaque règle lit des artefacts déjà produits (blueprint, charte, contenus, faits, médias, plan de sync,
 registre des sources) ; aucune n'appelle de LLM. Identifiants, catégories, sévérités, seuils, axes et
-actions recommandées : config/qa_rules.json. Formule (ADR-076) : poids = severity_weights[sévérité],
+actions recommandées : config/qa_rules.json. Formule (ADR-090) : poids = severity_weights[sévérité],
 apport = poids × status_factors[statut] ; score = somme des apports / somme des poids des checks exécutés
 × 100 (not_run exclu, null si rien n'a été exécuté). Même formule par axe, restreinte à ses checks.
 

@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-10T11:57:19Z",
+  "request": "GET /sections",
+  "ok": true,
+  "response": [
+    {
+      "id": 79733648,
+      "name": "Home",
+      "section_type": "GBModuleTypeHome",
+      "state": "published"
+    },
+    {
+      "id": 79733654,
+      "name": "Videos",
+      "section_type": "GBModuleTypeVideo",
+      "state": "published"
+    },
+    {
+      "id": 79733655,
+      "name": "Podcasts",
+      "section_type": "GBModuleTypeSound",
+      "state": "published"
+    },
+    {
+      "id": 79733656,
+      "name": "Blog",
+      "section_type": "GBModuleTypeArticle",
+      "state": "published"
+    },
+    {
+      "id": 79733657,
+      "name": "Calendar",
+      "section_type": "GBModuleTypeAgenda",
+      "state": "published"
+    },
+    {
+      "id": 79733658,
+      "name": "About us",
+      "section_type": "GBModuleTypeAbout",
+      "state": "published"
+    },
+    {
+      "id": 79733659,
+      "name": "Contact us",
+      "section_type": "GBModuleTypeContact",
+      "state": "published"
+    },
+    {
+      "id": 79733660,
+      "name": "Favorites",
+      "section_type": "GBModuleTypeBookmark",
+      "state": "published"
+    },
+    {
+      "id": 79733661,
+      "name": "Settings",
+      "section_type": "GBModuleTypeSettings",
+      "state": "published"
+    },
+    {
+      "id": 79733662,
+      "name": "Search",
+      "section_type": "GBModuleTypeSearch",
+      "state": "published"
+    },
+    {
+      "id": 79736357,
+      "name": "[spike] Actualités 113108",
+      "section_type": "GBModuleTypeArticle",
+      "state": "hidden"
+    }
+  ]
+}

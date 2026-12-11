@@ -3,7 +3,7 @@ import { AXIS_LABELS, scoresFromReport } from '../api/scores'
 import { endpoints } from '../api/endpoints'
 import { fixtures } from '../fixtures'
 
-describe('scores QA (ADR-076)', () => {
+describe('scores QA (ADR-090)', () => {
   it('vue compacte identique à celle du backend : score global, 5 axes et leurs contrôles', () => {
     const view = scoresFromReport(fixtures.qaReport, 'run_demo1', 'prj_demo', 'qa_report:v1')
     expect(view.available).toBe(true)

@@ -206,7 +206,24 @@ class FakeGoodBarber:
             },
             "preview_icon.update_name": {"app.name": "testhackaton"},
             "general.update_design": {"title.text": "testhackaton"},
+            "fonts.apply_palette": {
+                "main_title.font": "Work Sans:700",
+                "heading_1.font": "Work Sans:700",
+                "heading_2.font": "Work Sans:700",
+                "heading_3.font": "Work Sans:700",
+                "normal_text.font": "Work Sans",
+            },
+            "navigation.change_mode": {"mode": "GBRootControllerTypeSwipe"},
         }
+        self.photos: dict[int, list[dict[str, Any]]] = {}  # galerie (id de rubrique) → photos
+        self.pages: dict[int, list[dict[str, Any]]] = {}  # page À propos (id de rubrique) → blocs
+        # réglages de design d'une rubrique ou d'un bloc d'accueil : (id, fonction) → valeurs
+        self.section_values: dict[tuple[int, str], dict[str, Any]] = {}
+        self.home_blocks: dict[int, int] = {}  # rubrique → bloc d'accueil (widget) créé avec elle
+        # MCP myapp_change (ADR-080) : (cible, intent, item) → valeur ; blocs « about » de l'accueil → textes
+        self.mcp_state: dict[tuple[str, str, str], Any] = {}
+        self.about_blocks: dict[int, dict[tuple[str, str], Any]] = {}
+        self.search_in_tabs = True  # onglet « Search » du template dans la barre principale
         self.writes: list[tuple[str, dict[str, Any]]] = []
         self.closed = 0
 
@@ -218,10 +235,18 @@ class FakeGoodBarber:
         return copy.deepcopy(self.sections)
 
     async def article_sections(self, ctx: ProviderCallContext) -> list[dict[str, Any]]:
+        return await self.content_sections("article", ctx)
+
+    async def content_sections(self, kind: str, ctx: ProviderCallContext) -> list[dict[str, Any]]:
         self._read(ctx)
+        component = {
+            "article": "GBModuleTypeArticle",
+            "event": "GBModuleTypeAgenda",
+            "map": "GBModuleTypeMaps",
+        }
         visible = []
         for s in self.sections:
-            if s["section_type"] != "GBModuleTypeArticle" or s["state"] != "published":
+            if s["section_type"] != component.get(kind) or s["state"] != "published":
                 continue
             if self._hidden.get(s["id"], 0) > 0:
                 self._hidden[s["id"]] -= 1
@@ -230,24 +255,64 @@ class FakeGoodBarber:
                 {
                     "id": s["id"],
                     "title": s["name"],
-                    "categories": [{"id": self.categories[s["id"]], "title": "Catégorie principale"}],
+                    "categories": [{"id": self.categories.get(s["id"]), "title": "Catégorie principale"}],
                 }
             )
         return visible
 
     async def list_articles(self, category_id: int, ctx: ProviderCallContext) -> list[dict[str, Any]]:
-        self._read(ctx)
-        return [a for a in self.articles if category_id in a["category_ids"]]
+        return await self.list_content("article", ctx, category_id=category_id)
 
-    async def get_values(self, function_id: str, ctx: ProviderCallContext) -> dict[str, Any]:
+    async def list_content(
+        self,
+        kind: str,
+        ctx: ProviderCallContext,
+        *,
+        category_id: int | None = None,
+        section_id: int | None = None,
+    ) -> list[dict[str, Any]]:
         self._read(ctx)
-        return {"status": "ok", "values": {k: {"value": v} for k, v in self.values[function_id].items()}}
+        if kind == "photo":
+            return copy.deepcopy(self.photos.get(int(section_id or 0), []))
+        return [
+            a
+            for a in self.articles
+            if a.get("type", "article") == kind and (category_id is None or category_id in a["category_ids"])
+        ]
+
+    async def page_blocks(self, page_id: int, ctx: ProviderCallContext) -> list[dict[str, Any]]:
+        self._read(ctx)
+        return copy.deepcopy(self.pages.get(int(page_id), [{"id": 1, "type": "text", "content": ""}]))
+
+    async def home_block_of(self, section_id: int, ctx: ProviderCallContext) -> int | None:
+        self._read(ctx)
+        return self.home_blocks.get(int(section_id))
+
+    async def get_values(
+        self, function_id: str, ctx: ProviderCallContext, *, section_id: int | None = None
+    ) -> dict[str, Any]:
+        self._read(ctx)
+        values = (
+            self.values.get(function_id, {})
+            if section_id is None
+            else self.section_values.get((int(section_id), function_id), {})
+        )
+        return {"status": "ok", "values": {k: {"value": v} for k, v in values.items()}}
 
     async def call_function(
-        self, function_id: str, options: dict[str, Any], idempotency_key: str, ctx: ProviderCallContext
+        self,
+        function_id: str,
+        options: dict[str, Any],
+        idempotency_key: str,
+        ctx: ProviderCallContext,
+        *,
+        section_id: int | None = None,
     ) -> dict[str, Any]:
         self.guard.authorize(ctx, "goodbarber_write")
         self.writes.append((function_id, options))
+        if section_id is not None:
+            self.section_values.setdefault((int(section_id), function_id), {}).update(options)
+            return {"status": "ok", "journal_id": len(self.writes)}
         if function_id == "content.add_section":
             new_id = 200 + len(self.sections)
             self.sections.append(
@@ -259,6 +324,8 @@ class FakeGoodBarber:
                 }
             )
             self.categories[new_id] = 9000 + new_id
+            if options["type"] in ("GBModuleTypeArticle", "GBModuleTypeAgenda", "GBModuleTypeMaps"):
+                self.home_blocks[new_id] = 50_000 + new_id
             if self.category_lag:
                 self._hidden[new_id] = self.category_lag
             return {
@@ -269,26 +336,105 @@ class FakeGoodBarber:
         if function_id == "colors.create_palette":
             if options.get("palette.apply", True):
                 self.values["colors.apply_palette"].update(
-                    {k: v for k, v in options.items() if k in self.values["colors.apply_palette"]}
+                    {k: v for k, v in options.items() if not k.startswith("palette.")}
                 )
             return {"status": "ok", "journal_id": len(self.writes)}
-        target = {
-            "preview_icon.update_name": "preview_icon.update_name",
-            "general.update_design": "general.update_design",
-        }[function_id]
-        self.values[target].update(options)
+        if function_id == "navigation.change_mode" and options["mode"] == self.values[function_id]["mode"]:
+            raise AppError(ErrorCode.provider_error, "HTTP 422 invalid_value (mode actuel)", False)
+        self.values.setdefault(function_id, {}).update(
+            {k: v.removesuffix(":400") if isinstance(v, str) else v for k, v in options.items()}
+        )
         return {"status": "ok", "journal_id": len(self.writes)}
+
+    @staticmethod
+    def _tkey(target: dict[str, Any]) -> str:
+        return f"{target.get('scope')}:{target.get('part') or target.get('item')}"
+
+    async def app_overview(self, ctx: ProviderCallContext) -> dict[str, Any]:
+        self._read(ctx)
+        search = {"id": "msearch", "label": "Search", "type": "link", "page": "999"}
+        return {
+            "pages": [
+                *({"id": str(s["id"]), "menu_items": [f"m{s['id']}"]} for s in self.sections),
+                {"id": "999", "type": "search", "menu_items": ["msearch"]},
+            ],
+            "home_blocks": [{"id": str(b), "type": "about"} for b in self.about_blocks],
+            "menu": {"zones": {"main": [search] if self.search_in_tabs else [], "other": []}},
+        }
+
+    async def mcp_options(
+        self, target: dict[str, Any], intent: str, ctx: ProviderCallContext, *, query: str | None = None
+    ) -> dict[str, Any]:
+        self._read(ctx)
+        if query:
+            return {"icons": [{"name": query, "icon_id": f"v2:{len(query)}", "collection": "v2"}]}
+        if target.get("scope") == "home_block" and int(target["item"]) in self.about_blocks:
+            values = self.about_blocks[int(target["item"])]
+            return {
+                "options": [
+                    {"item": k, "detail": None, "current": v} for (i, k), v in values.items() if i == intent
+                ]
+            }
+        key = self._tkey(target)
+        return {
+            "options": [
+                {"item": item, "detail": None, "current": v}
+                for (k, i, item), v in self.mcp_state.items()
+                if k == key and i == intent
+            ]
+        }
 
     async def mcp_write(
         self, tool: str, arguments: dict[str, Any], ctx: ProviderCallContext
     ) -> dict[str, Any]:
         self.guard.authorize(ctx, "goodbarber_write")
         self.writes.append((tool, arguments))
+        if tool == "myapp_add":
+            block = 60_000 + len(self.about_blocks)
+            self.about_blocks[block] = {
+                ("texts", "title"): "À propos",
+                ("texts", "description"): "Lorem ipsum",
+                ("texts", "button"): None,
+                ("visibility", "button"): True,
+            }
+            return {"status": "ok"}
+        if tool == "myapp_change":
+            target = arguments["target"]
+            for change in arguments["changes"]:
+                if change["intent"] == "order":
+                    if target.get("item") == "msearch":
+                        self.search_in_tabs = False
+                    continue
+                if target["scope"] == "home_block" and int(target["item"]) in self.about_blocks:
+                    self.about_blocks[int(target["item"])][(change["intent"], change["item"])] = change[
+                        "value"
+                    ]
+                value = {"url": "/apiv3/photo/logo.jpg"} if change["intent"] == "logo" else change["value"]
+                self.mcp_state[(self._tkey(target), change["intent"], change["item"])] = value
+            return {"status": "ok", "change_id": str(len(self.writes))}
+        if arguments["type"] == "photo":
+            gallery = self.photos.setdefault(int(arguments["section_id"]), [])
+            gallery += [
+                {"id": 80000 + len(gallery) + n, "title": p.get("title")}
+                for n, p in enumerate(arguments["photos"])
+            ]
+            return {"items": gallery}
+        if arguments["type"] == "page":
+            blocks = self.pages.setdefault(
+                int(arguments["content_id"]), [{"id": 1, "type": "text", "content": ""}]
+            )
+            blocks += [
+                {"id": len(blocks) + 1, "type": b["kind"], "content": b.get("text", "")}
+                for b in arguments["blocks"]
+            ]
+            return {"blocks": blocks}
         item = {
             "id": 70000 + len(self.articles),
+            "type": arguments["type"],
             "title": arguments["title"],
-            "status": arguments["status"],
+            "status": arguments.get("status", "published"),
             "category_ids": arguments["category_ids"],
+            "blocks": arguments.get("blocks", []),
         }
         self.articles.append(item)
         return {"items": [item]}  # forme différente de « item » : l'exécuteur doit relire, pas parser

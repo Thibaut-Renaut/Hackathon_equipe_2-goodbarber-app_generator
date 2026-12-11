@@ -432,12 +432,16 @@ async def extract_brand_minimal(
 
 
 def describe_theme(brand: dict[str, Any]) -> str:
-    """Résumé compact du thème pour les prompts (valeurs + origine)."""
+    """Résumé compact du thème pour les prompts (valeurs + origine), avec le style de la charte (coins,
+    photos, mots-clés) sur lequel l'architecte appuie ses choix de design (ADR-085)."""
     theme = brand["mobile_theme"]
     return json.dumps(
         {
             "colors": {k: f"{v['value']} ({v['origin']})" for k, v in theme["colors"].items()},
             "fonts": {k: f"{v['family']} ({v['origin']})" for k, v in theme["fonts"].items()},
+            "corner_style": theme.get("corner_style") or "unknown",
+            "photo_style": theme.get("photo_style"),
+            "style_keywords": theme.get("style_keywords") or [],
         },
         ensure_ascii=False,
     )

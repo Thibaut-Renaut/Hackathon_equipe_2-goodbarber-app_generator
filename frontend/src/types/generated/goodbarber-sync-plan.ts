@@ -8,7 +8,7 @@ import type { ArtifactRef, CapabilityId, ProjectId, SyncOperationId, ValidationD
  * Mapping blueprint → capacités GoodBarber réelles + liste ordonnée d'opérations (dry-run, diff, approbation, exécution, vérification). Seul artefact contenant des noms d'outils GoodBarber.
  */
 export type GoodbarberSyncPlan = {
-  schema_version: '2.0.0'
+  schema_version: '2.1.0'
   project_id: ProjectId
   version: number
   blueprint_ref: ArtifactRef
@@ -86,6 +86,33 @@ export type GoodbarberSyncPlan = {
     blueprint_element?: string | null
     done: boolean
     estimated_minutes?: number | null
+  }[]
+  /**
+   * Diff lisible calculé par le service contre le snapshot distant (lecture avant écriture) : ce qui sera créé, mis à jour, laissé inchangé ou fait à la main.
+   */
+  diff?: {
+    summary: {
+      create: number
+      update: number
+      unchanged: number
+      manual: number
+    }
+    entries: {
+      blueprint_element: string | null
+      change: 'create' | 'update' | 'unchanged' | 'manual'
+      label: string
+      before?: string | null
+      after?: string | null
+      op_refs?: SyncOperationId[]
+    }[]
+  } | null
+  /**
+   * Opérations proposées par l'agent sync_mapper et rejetées par le service (capacité inconnue ou non autorisée, arguments invalides, suppression/publication…) : tracées, jamais corrigées ni exécutées.
+   */
+  rejected_proposals?: {
+    target_element: string
+    capability_id: string | null
+    reason: string
   }[]
   approval?: {
     validation_decision_ref: ValidationDecisionId

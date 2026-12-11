@@ -28,6 +28,7 @@ from app.agents.brand import BrandAgent, BrandInputs
 from app.agents.business_dna import BusinessDnaAgent, DnaInputs
 from app.agents.content_architect import ContentArchitectAgent, ContentInputs
 from app.agents.mobile_strategy import MobileStrategyAgent, StrategyInputs
+from app.agents.sync_mapper import run_sync_mapper
 from app.contracts.schema_registry import schema_version, validate
 from app.core.config import get_settings
 from app.core.costs import CostTracker
@@ -45,8 +46,10 @@ from app.services import converters
 from app.services.assets import AssetInventoryService, AssetPage
 from app.services.blueprint_builder import build_blueprint, check_app_architect
 from app.services.brand_minimal import describe_theme, extract_brand_minimal
-from app.services.capability_registry import CapabilityRegistry
+from app.services.capability_registry import UPDATE_NAME, CapabilityRegistry
 from app.services.chunker import chunk_markdown, first_chunk, interleave
+from app.services.color_coverage import apply_coverage
+from app.services.color_coverage import measure as measure_coverage
 from app.services.consolidation import Consolidator
 from app.services.crawl import CrawlOutcome, crawl_pages, read_text
 from app.services.crawl_plan import CrawlPlanner, PlannedPage
@@ -68,7 +71,7 @@ from app.services.qa_rules import run_qa
 from app.services.report import markdown_report, run_metrics
 from app.services.style_sampler import ComputedStyleSampler, SamplePage
 from app.services.sync_executor import SyncExecutor
-from app.services.sync_planner import SyncPlanner
+from app.services.sync_planner import VALUES_FUNCTION, SyncPlanner, flatten_values
 from app.storage.artifacts import ArtifactStore
 from app.storage.files import ProjectPaths, atomic_write_json
 from app.storage.models import ValidationDecisionRow
@@ -1233,6 +1236,19 @@ class PipelineNodes:
     async def review_dna(self, state: PipelineState) -> dict:
         return await self._review(state, "review_dna", "review_dna", "business_dna", "business_dna")
 
+    def _color_coverage(self, state: PipelineState, design: dict[str, Any], shots: list[str]) -> list[str]:
+        """ADR-083 — corrige fond et couleur principale du thème d'après la part d'écran mesurée sur les
+        captures du site (écran visible seulement : les pages entières sont dominées par les photos)."""
+        colors = (design.get("mobile_theme") or {}).get("colors")
+        folds = [p for p in shots if "_fold" in str(p)]
+        if not colors or not folds:
+            return []
+        root = self._paths(state["project_id"]).root
+        files = [p if Path(p).is_absolute() else root / p for p in folds]
+        rules = get_settings().config["design_rules"]["color_coverage"]
+        fixes = apply_coverage(colors, measure_coverage(files), rules)
+        return [f"couleurs d'après la part d'écran : {f}" for f in fixes]
+
     async def brand_extraction(self, state: PipelineState) -> dict:
         async def body() -> NodeOutput:
             paths = self._paths(state["project_id"])
@@ -1256,6 +1272,7 @@ class PipelineNodes:
                 )
             for exc in outcome.errors:
                 await self._warn(state, "brand_extraction", exc)
+            outcome.warnings += self._color_coverage(state, outcome.brand, outcome.screenshots)
             ref = self._save(state, "brand_design", outcome.brand)
             return NodeOutput(
                 "brand_design", ref, outcome.brand, warnings=outcome.warnings, errors=outcome.errors
@@ -1356,8 +1373,11 @@ class PipelineNodes:
         for asset in assets.inventory["assets"]:
             self.d.assets.upsert(state["project_id"], asset)
         inventory_ref = self._save(state, "asset_inventory", merged)
+        coverage_fixes = self._color_coverage(
+            state, design, [p for m in sample.measures for p in m.screenshot_paths]
+        )
         ref = self._save(state, "brand_design", design)
-        warnings = [f"correction du service : {c}" for c in result.corrections[:10]]
+        warnings = [f"correction du service : {c}" for c in result.corrections[:10]] + coverage_fixes
         if result.fallback_used:
             warnings.append("charte produite sans IA (repli déterministe de l'agent brand)")
         warnings += [f"agent brand : {e.get('message')}" for e in result.errors[:3]]
@@ -1437,9 +1457,16 @@ class PipelineNodes:
                 assets={a["asset_id"] for a in inventory["assets"]},
                 features={f["feature_id"] for f in strategy["feature_recommendations"]},
             )
+            # ADR-085 : images et catégorie par contenu (carrousel, fiche visuelle, mise en page)
+            category = {
+                cid: cat["label"]
+                for cat in package.get("categories") or []
+                for cid in cat.get("content_refs") or []
+            }
             content_table = "\n".join(
                 f"{c['content_id']} | {c['content_type']} | {c['origin_type']} | "
-                f"{c['title']} | {c['summary'] or '—'}"
+                f"{c['title']} | {c['summary'] or '—'} | {len(c.get('asset_refs') or [])} | "
+                f"{category.get(c['content_id']) or '—'}"
                 for c in package["items"]
             )
             strategy_summary = {
@@ -1484,6 +1511,13 @@ class PipelineNodes:
                 facts_sent=len(facts),
                 selection_rule=cb.SELECTION_RULE,
                 decision_version=self._next_version(state["project_id"], "final_decision_package"),
+                assets=inventory["assets"],
+                # ADR-085 : textes où une accroche « existing » doit se retrouver mot pour mot
+                source_texts=[
+                    *(str(f["value"]) for f in all_facts if isinstance(f.get("value"), str)),
+                    *(e["quote"] for f in all_facts for e in f.get("evidence") or []),
+                    *(c.get(k) or "" for c in package["items"] for k in ("title", "summary", "body")),
+                ],
             )
             ref = self._save(state, "app_blueprint", blueprint)
             decision["app_blueprint_ref"] = ref
@@ -1518,23 +1552,30 @@ class PipelineNodes:
             package = self._load(state, "content_package")
             registry = CapabilityRegistry(self._load(state, "goodbarber_capabilities"))
             paths = self._paths(state["project_id"])
+            ctx = self._ctx(state, "sync_planner")
             warnings: list[str] = []
             errors: list[AppError] = []
             remote: list[dict[str, Any]] = []
+            values: dict[str, dict[str, Any]] | None = None
             snapshot_path = None
             gateway = self.d.gateway_factory()
-            try:
-                remote = await gateway.list_sections(self._ctx(state, "sync_planner"))
+            try:  # lecture avant écriture : rubriques + valeurs de design (diff)
+                remote = await gateway.list_sections(ctx)
+                values = {}
+                for function_id in VALUES_FUNCTION.values():
+                    values[function_id] = flatten_values(await gateway.get_values(function_id, ctx))
                 path = paths.structured / f"goodbarber_snapshot_{state['run_id']}.json"
-                atomic_write_json(path, {"read_at": now_iso(), "sections": remote})
+                atomic_write_json(path, {"read_at": now_iso(), "sections": remote, "values": values})
                 snapshot_path = paths.relative(path)
             except AppError as exc:  # la relecture avant écriture de l'exécuteur protège encore des doublons
                 errors.append(exc)
-                warnings.append(f"État GoodBarber non relu ({exc.code.value}) : plan sans snapshot")
+                values = values or None
+                warnings.append(f"État GoodBarber non relu ({exc.code.value}) : plan sans snapshot complet")
                 await self._warn(state, "sync_planner", exc)
             finally:
                 await gateway.aclose()
-            plan = SyncPlanner(registry).plan(
+            planner = SyncPlanner(registry)
+            draft = planner.build(
                 project_id=state["project_id"],
                 version=self._next_version(state["project_id"], "goodbarber_sync_plan"),
                 blueprint=blueprint,
@@ -1543,11 +1584,49 @@ class PipelineNodes:
                 contents={c["content_id"]: c for c in package["items"]},
                 remote_sections=remote,
                 snapshot_path=snapshot_path,
+                remote_values=values,
+                assets={
+                    a["asset_id"]: a
+                    for a in (
+                        self._load(state, "asset_inventory")
+                        if state["refs"].get("asset_inventory")
+                        else {"assets": []}
+                    )["assets"]
+                },
             )
+            if draft.pending:
+                try:
+                    agent = await run_sync_mapper(
+                        llm=self.d.llm,
+                        ctx=ctx,
+                        registry=registry,
+                        pending=draft.pending,
+                        remote_sections=remote,
+                        app_name=((values or {}).get(VALUES_FUNCTION[UPDATE_NAME]) or {}).get("app.name"),
+                    )
+                    planner.merge_agent(draft, agent.data)
+                    warnings += agent.violations[:10]
+                except AppError as exc:  # repli : les éléments restent en tâche manuelle (règles)
+                    errors.append(exc)
+                    warnings.append(f"sync_mapper indisponible ({exc.code.value}) : éléments laissés manuels")
+                    await self._warn(state, "sync_planner", exc)
+            plan = planner.finalize(draft)
+            warnings += draft.warnings
             ref = self._save(state, "goodbarber_sync_plan", plan)
             invalid = [o["op_id"] for o in plan["operations"] if not o["arguments_valid"]]
             if invalid:
                 warnings.append(f"Dry-run : {len(invalid)} opération(s) aux arguments invalides")
+            s = plan["diff"]["summary"]
+            await self.d.events.publish(
+                state["run_id"],
+                "decision_explained",
+                "sync_planner",
+                f"Dry-run GoodBarber : {s['create']} création(s), {s['update']} mise(s) à jour, "
+                f"{s['unchanged']} inchangé(s), {s['manual']} action(s) manuelle(s), "
+                f"{len(plan['rejected_proposals'])} proposition(s) rejetée(s)",
+                artifact_ref=ref,
+                data={**s, "rejected": len(plan["rejected_proposals"])},
+            )
             return NodeOutput("goodbarber_sync_plan", ref, plan, warnings=warnings, errors=errors)
 
         return await self._node(state, "sync_planner", body)

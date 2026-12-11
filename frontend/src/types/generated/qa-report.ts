@@ -5,7 +5,7 @@
 import type { ArtifactRef, ProjectId, RunId, Timestamp } from './common'
 
 /**
- * Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-076) : sous-scores par axe (axis_scores) et catégorie structure.
+ * Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-090) : sous-scores par axe (axis_scores) et catégorie structure.
  */
 export interface QaReport {
   schema_version: '2.1.0'

@@ -3,7 +3,7 @@
 import type { AppBlueprint } from '../../types/generated'
 
 export default {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "project_id": "prj_demo",
   "version": 1,
   "parent_version": null,
@@ -54,6 +54,26 @@ export default {
       "body": "Lato"
     },
     "corner_style": "slightly_rounded"
+  },
+  "design": {
+    "page_transition": "cover",
+    "appear_animation": true,
+    "haptic_feedback": true,
+    "density": "spacious",
+    "button_shape": "rounded",
+    "thumbnail_shape": "rounded",
+    "image_hover": "zoom",
+    "header_size": "medium",
+    "header_on_scroll": "shrink",
+    "title_alignment": "center",
+    "map_pin_style": 3,
+    "home_hero": {
+      "style": "carousel",
+      "autoplay_seconds": 5,
+      "fullscreen": true,
+      "image_effect": "gradient"
+    },
+    "rationale": "Hôtel de charme : photos plein écran, rythme lent, formes douces comme le site."
   },
   "navigation": {
     "pattern": "tab_bar",
@@ -146,7 +166,8 @@ export default {
       "fallback_section_types": [
         "products",
         "custom_page"
-      ]
+      ],
+      "detail_style": "visual"
     },
     {
       "section_id": "sec_discover",

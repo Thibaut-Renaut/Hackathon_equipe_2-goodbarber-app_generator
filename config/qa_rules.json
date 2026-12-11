@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Règles déterministes du QA (services/qa_rules.py). Poids d'un check = severity_weights[sévérité] ; apport = poids × status_factors[statut] ; les checks not_run sont exclus. readiness_score (Application Readiness Score) = somme des apports / somme des poids des checks exécutés × 100, sur tous les checks ; chaque sous-score d'axe (axes) applique la même formule aux seuls checks de l'axe (null si aucun n'a été exécuté). ADR-076.",
+  "_doc": "Règles déterministes du QA (services/qa_rules.py). Poids d'un check = severity_weights[sévérité] ; apport = poids × status_factors[statut] ; les checks not_run sont exclus. readiness_score (Application Readiness Score) = somme des apports / somme des poids des checks exécutés × 100, sur tous les checks ; chaque sous-score d'axe (axes) applique la même formule aux seuls checks de l'axe (null si aucun n'a été exécuté). ADR-090.",
   "severity_weights": { "critical": 5, "high": 3, "medium": 2, "low": 1 },
   "status_factors": { "passed": 1.0, "warning": 0.5, "failed": 0.0 },
   "thresholds": {

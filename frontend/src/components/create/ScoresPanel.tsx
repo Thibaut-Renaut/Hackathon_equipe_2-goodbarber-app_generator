@@ -19,7 +19,7 @@ function summary(scores: RunScores): string {
 }
 
 /**
- * Métriques de l'app générée (ADR-076), à gauche du téléphone une fois l'app prête : Application Readiness
+ * Métriques de l'app générée (ADR-090), à gauche du téléphone une fois l'app prête : Application Readiness
  * Score puis les 5 axes (barre fine + valeur). Verre dépoli comme la carte de validation ; les barres se
  * remplissent l'une après l'autre (transform seulement).
  */

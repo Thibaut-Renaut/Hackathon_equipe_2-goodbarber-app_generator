@@ -23,7 +23,9 @@ SCHEMA_VERSION = "2.0.0"
 # Schémas dont la version a évolué depuis 2.0.0 (une ligne par évolution, voir docs/DECISIONS.md).
 SCHEMA_VERSIONS = {
     "agent-result": "2.1.0",  # ADR-043 : output_type « none »
-    "qa-report": "2.1.0",  # ADR-076 : sous-scores par axe (axis_scores)
+    "qa-report": "2.1.0",  # ADR-090 : sous-scores par axe (axis_scores)
+    "goodbarber-sync-plan": "2.1.0",  # ADR-073 : diff lisible + propositions rejetées du sync_mapper
+    "app-blueprint": "2.1.0",  # ADR-077 : bloc design (transitions, animations, formes, accueil) + detail_style
 }
 
 # Variante des exemples utilisée par le front (mode Exemples), validée avec les mêmes schémas.

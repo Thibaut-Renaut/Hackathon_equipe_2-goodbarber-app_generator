@@ -1,17 +1,131 @@
 {
   "archetype": "discovery_and_booking",
   "pitch": "Réserver puis vivre le séjour.",
-  "app_identity": { "name": "Jardins du Golfe", "short_description": "Chambres, réservation, sorties.", "language": "fr", "icon_asset_id": "asset_logo", "logo_asset_id": "asset_logo", "fact_ids": ["fact_name"] },
-  "navigation": { "pattern": "tab_bar", "items": [{ "label": "Accueil", "section_key": "home", "order": 1, "icon_keyword": "home" }, { "label": "Contact", "section_key": "contact", "order": 2, "icon_keyword": "phone" }] },
-  "home": { "hero_asset_id": "asset_hero", "headline": "Face au golfe d'Ajaccio", "headline_origin": "adapted", "subheadline": null, "highlight_section_keys": ["contact"], "primary_cta": null },
+  "app_identity": {
+    "name": "Jardins du Golfe",
+    "short_description": "Chambres, réservation, sorties.",
+    "language": "fr",
+    "icon_asset_id": "asset_logo",
+    "logo_asset_id": "asset_logo",
+    "fact_ids": [
+      "fact_name"
+    ]
+  },
+  "navigation": {
+    "pattern": "tab_bar",
+    "items": [
+      {
+        "label": "Accueil",
+        "section_key": "home",
+        "order": 1,
+        "icon_keyword": "home"
+      },
+      {
+        "label": "Contact",
+        "section_key": "contact",
+        "order": 2,
+        "icon_keyword": "phone"
+      }
+    ]
+  },
+  "home": {
+    "hero_asset_id": "asset_hero",
+    "headline": "Face au golfe d'Ajaccio",
+    "headline_origin": "adapted",
+    "subheadline": null,
+    "highlight_section_keys": [
+      "contact"
+    ],
+    "primary_cta": null
+  },
+  "design": {
+    "page_transition": "cover",
+    "appear_animation": true,
+    "haptic_feedback": true,
+    "density": "spacious",
+    "button_shape": "rounded",
+    "thumbnail_shape": "rounded",
+    "image_hover": "zoom",
+    "header_size": "medium",
+    "header_on_scroll": "shrink",
+    "title_alignment": "center",
+    "map_pin_style": 3,
+    "home_hero": {
+      "style": "carousel",
+      "autoplay_seconds": 5,
+      "fullscreen": true,
+      "image_effect": "gradient"
+    },
+    "rationale": "Charte douce et photos fortes du site : carrousel plein écran, formes arrondies, rythme aéré."
+  },
   "sections": [
-    { "key": "home", "section_type": "home", "title": "Accueil", "purpose": "Entrée", "layout_hint": "cards", "data_source_kind": "static_content", "data_source_url": null, "open_data_source_id": null, "content_ids": ["cnt_welcome"], "asset_ids": ["asset_hero"], "feature_ids": [], "fact_ids": [], "priority": 1, "rationale": "obligatoire", "fallback_section_types": [] },
-    { "key": "contact", "section_type": "contact", "title": "Contact", "purpose": "Joindre la réception", "layout_hint": "detail_page", "data_source_kind": "content_items", "data_source_url": null, "open_data_source_id": null, "content_ids": ["cnt_contact"], "asset_ids": [], "feature_ids": [], "fact_ids": ["fact_phone"], "priority": 2, "rationale": "pratique", "fallback_section_types": ["custom_page"] }
+    {
+      "key": "home",
+      "section_type": "home",
+      "title": "Accueil",
+      "purpose": "Entrée",
+      "layout_hint": "cards",
+      "data_source_kind": "static_content",
+      "data_source_url": null,
+      "open_data_source_id": null,
+      "content_ids": [
+        "cnt_welcome"
+      ],
+      "asset_ids": [
+        "asset_hero"
+      ],
+      "feature_ids": [],
+      "fact_ids": [],
+      "priority": 1,
+      "rationale": "obligatoire",
+      "fallback_section_types": [],
+      "detail_style": "classic"
+    },
+    {
+      "key": "contact",
+      "section_type": "contact",
+      "title": "Contact",
+      "purpose": "Joindre la réception",
+      "layout_hint": "detail_page",
+      "data_source_kind": "content_items",
+      "data_source_url": null,
+      "open_data_source_id": null,
+      "content_ids": [
+        "cnt_contact"
+      ],
+      "asset_ids": [],
+      "feature_ids": [],
+      "fact_ids": [
+        "fact_phone"
+      ],
+      "priority": 2,
+      "rationale": "pratique",
+      "fallback_section_types": [
+        "custom_page"
+      ],
+      "detail_style": "visual"
+    }
   ],
-  "selected_fact_ids": ["fact_name", "fact_phone"],
-  "excluded_facts": [{ "fact_id": "fact_wifi_code", "reason": "sensitive", "note": null }],
+  "selected_fact_ids": [
+    "fact_name",
+    "fact_phone"
+  ],
+  "excluded_facts": [
+    {
+      "fact_id": "fact_wifi_code",
+      "reason": "sensitive",
+      "note": null
+    }
+  ],
   "unresolved_questions": [],
   "human_decisions_required": [],
-  "decision_log": [{ "decision": "Pas d'actualités", "rationale": "aucune source", "fact_ids": [], "alternatives_considered": [] }],
+  "decision_log": [
+    {
+      "decision": "Pas d'actualités",
+      "rationale": "aucune source",
+      "fact_ids": [],
+      "alternatives_considered": []
+    }
+  ],
   "decision_summary": "App minimale de test."
 }

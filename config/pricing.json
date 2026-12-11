@@ -20,6 +20,12 @@
       "cached_input": 0.05,
       "output": 5.0,
       "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    "gpt-6.2-astra": {
+      "input": 8.0,
+      "cached_input": null,
+      "output": 40.0,
+      "source_url": "https://developers.openai.com/api/docs/models"
     }
   },
   "providers_per_call_usd": {

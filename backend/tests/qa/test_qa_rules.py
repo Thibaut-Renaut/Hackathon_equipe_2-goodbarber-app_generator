@@ -1,4 +1,4 @@
-"""QA P12 : règles déterministes, Application Readiness Score et sous-scores par axe (ADR-076).
+"""QA P12 : règles déterministes, Application Readiness Score et sous-scores par axe (ADR-090).
 
 Base : les exemples valides du kit (fixture fictive « Hôtel Les Jardins du Golfe »), cohérents entre eux.
 """

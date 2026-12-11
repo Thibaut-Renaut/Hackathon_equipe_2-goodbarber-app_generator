@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     langsmith_endpoint: str | None = None
 
     log_level: str = "INFO"
+    # Studio de Thibaut (Vite) : /demo y renvoie vers le parcours /generate (ADR-089)
+    studio_url: str = "http://localhost:5173"
 
     @cached_property
     def config(self) -> dict[str, Any]:

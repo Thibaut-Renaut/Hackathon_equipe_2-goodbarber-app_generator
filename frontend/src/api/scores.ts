@@ -1,5 +1,5 @@
 /**
- * Scores QA d'un run (ADR-076) : Application Readiness Score + 5 sous-scores par axe.
+ * Scores QA d'un run (ADR-090) : Application Readiness Score + 5 sous-scores par axe.
  * Mode API : `GET /api/runs/{run_id}/scores` (vue compacte servie par le backend, `services/qa_rules.scores_view`).
  * Mode Exemples : la même vue, construite à partir de la fixture `qa-report` (scoresFromReport).
  * La requête n'est lancée qu'une fois le `qa_report` annoncé par le flux du run (`artifact_created`).

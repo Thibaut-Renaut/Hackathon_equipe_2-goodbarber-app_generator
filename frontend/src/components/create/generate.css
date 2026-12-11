@@ -1022,7 +1022,7 @@
   font-size: 16px;
 }
 
-/* ——— Métriques de l'app prête (ADR-076) : le téléphone glisse à droite, les scores à gauche ———
+/* ——— Métriques de l'app prête (ADR-090) : le téléphone glisse à droite, les scores à gauche ———
    Grand écran seulement : la grille passe à 2 colonnes (texte + scores | téléphone) ; le glissement est une
    animation de layout de motion (transform). Petit écran : rien ne change, la carte suit le texte. */
 @media (min-width: 1024px) and (min-aspect-ratio: 1001/1000) {

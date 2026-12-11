@@ -85,3 +85,27 @@ Preuves : `data/goodbarber/tests/p04_*.json`, `write_p04_*.json`, `mcp_p04_conte
 ## 7. Recommandations pour l'architecte (P08)
 
 Privilégier les rubriques `direct` du registre : Article (actualités, services, FAQ…), Agenda, Photo, Video, Maps, About, Contact, Form, Clickto. Couleurs et polices du `mobile_theme` → `colors.create_palette` (+ `apply`) et `fonts.apply_palette`. Nom → `preview_icon.update_name`.
+
+## Registre v3 — tests réels du 2026-12-10 (ADR-075)
+
+Script : `backend/scripts/gb_live_tests.py --allow-write` (app de test uniquement), traces `data/goodbarber/tests/live_*.json`. Remise à zéro de l'app de test : `backend/scripts/gb_reset.py` (ADR-074).
+
+- Catégorie d'une rubrique neuve (articles, agenda, carte) visible dans `content_get` en 0,1 à 0,4 s. L'échec du premier test complet venait de la lecture : quand l'app a été modifiée ailleurs, le MCP fait précéder le JSON de « Next step: Changed outside this conversation… » ; `myapp_get_app` met le détail en JSON dans `structuredContent.text` (le reste n'est qu'un résumé).
+- `content_add` : blocs photo par URL publique (image réhébergée sur `cmsphoto.ww-cdn.com`, `is_thumbnail` → miniature) ; événement (`starts_at`/`ends_at`) ; lieu (`latitude`/`longitude`/`address`) ; galerie : **pas de catégorie**, `type: photo` + `section_id` + `photos[]` ; page À propos : `type: page`, `content_id` = id de la rubrique, blocs ajoutés après le bloc texte vide du template.
+- `content.add_section` `GBModuleTypeClickto` : `link.target` est un objet (`GBLinkTypeURL`+`url`, `GBLinkTypeActionCallUs`+`phone`, `GBLinkTypeActionMail`+`email`, `GBLinkTypeSection`+`section_id`) ; une URL seule est refusée (422).
+- Page `GBModuleTypeContact` : aucun contenu éditable (réglages : nom, description, SEO) ; on la remplace par une page À propos remplie.
+- `fonts.apply_palette` : `"Famille:poids"` (Google Fonts) relu tel quel, sauf le poids 400 relu sans suffixe.
+- `navigation.change_mode` : appliqué et relu (`side_menu` → `tab_bar`) ; redemander le mode actuel est refusé (422), d'où la relecture avant écriture.
+- `content.set_section_icon`, `content.move_section` : OK (non utilisés par les règles : pas de correspondance d'icône ni d'ordre fiable).
+- `home.add_widget` : OK, mais une rubrique de contenu créée reçoit **déjà** son bloc d'accueil ; en ajouter un crée un doublon.
+- `myapp_add` `kind: category` : catégorie supplémentaire créée dans une rubrique articles.
+- Registre v3 : 12 capacités autorisées en sync (+ `fonts.apply_palette`, `navigation.change_mode`, `home.add_widget`, `content.set_section_icon`, `content.move_section`).
+
+
+## Registre v4 — design testé en réel le 2026-12-10 (ADR-077)
+
+`scripts/gb_design_tests.py --allow-write` sur l'app de test : 15/15 réglages écrits puis relus à l'identique (`live_design_20261210T200401.json`) ; le bloc d'accueil en carrousel immersif avec défilement 4 s, plein écran et effet dégradé l'est aussi (`live_design_20261210T200450w.json`).
+- Un bloc d'accueil est une rubrique Builder : son id est celui du bloc `content` de `myapp_get_app` (`page` = id de la rubrique d'origine). `get_section` et `change_template` fonctionnent sur cet id.
+- Après `change_template`, le réglage du bloc passe par la fonction du gabarit courant (`widget_article.widget.<gabarit>.update_design`).
+- `auto_scroll.duration` est une chaîne de « 1 » à « 10 ».
+- Le MCP n'expose ni macros ni prompts (`prompts/list` répond « Method not found ») ; sa seule ressource est `ui://myapp/preview`.

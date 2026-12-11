@@ -26,6 +26,108 @@ class Fonts(BaseModel):
     body: str
 
 
+class PageTransition(Enum):
+    slide = 'slide'
+    cover = 'cover'
+
+
+class Density(Enum):
+    compact = 'compact'
+    standard = 'standard'
+    spacious = 'spacious'
+
+
+class ButtonShape(Enum):
+    sharp = 'sharp'
+    rounded = 'rounded'
+    round = 'round'
+
+
+class ThumbnailShape(Enum):
+    sharp = 'sharp'
+    rounded = 'rounded'
+    round = 'round'
+
+
+class ImageHover(Enum):
+    none = 'none'
+    zoom = 'zoom'
+    dezoom = 'dezoom'
+    fade = 'fade'
+
+
+class HeaderSize(Enum):
+    small = 'small'
+    medium = 'medium'
+    big = 'big'
+
+
+class HeaderOnScroll(Enum):
+    static = 'static'
+    hide = 'hide'
+    shrink = 'shrink'
+
+
+class TitleAlignment(Enum):
+    left = 'left'
+    center = 'center'
+
+
+class Style(Enum):
+    carousel = 'carousel'
+    cards = 'cards'
+    list = 'list'
+
+
+class ImageEffect(Enum):
+    none = 'none'
+    fade = 'fade'
+    gradient = 'gradient'
+
+
+class HomeHero(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    style: Style
+    autoplay_seconds: Annotated[int | None, Field(ge=1, le=10)]
+    fullscreen: bool
+    image_effect: ImageEffect
+
+
+class Design(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    page_transition: Annotated[
+        PageTransition,
+        Field(
+            description="Ouverture d'une page : glissement horizontal ou recouvrement"
+        ),
+    ]
+    appear_animation: Annotated[
+        bool, Field(description='Apparition animée des éléments')
+    ]
+    haptic_feedback: bool
+    density: Density
+    button_shape: ButtonShape
+    thumbnail_shape: ThumbnailShape
+    image_hover: ImageHover
+    header_size: HeaderSize
+    header_on_scroll: HeaderOnScroll
+    title_alignment: TitleAlignment
+    map_pin_style: Annotated[
+        int, Field(description="Forme d'épingle de carte (1 à 5)", ge=1, le=5)
+    ]
+    home_hero: Annotated[
+        HomeHero | None,
+        Field(
+            description="Bloc vedette de l'accueil = première rubrique de home.highlight_section_refs"
+        ),
+    ]
+    rationale: Annotated[str, Field(max_length=600)]
+
+
 class Pattern(Enum):
     tab_bar = 'tab_bar'
     side_menu = 'side_menu'
@@ -63,6 +165,12 @@ class Kind(Enum):
     rss_feed = 'rss_feed'
     form = 'form'
     none = 'none'
+
+
+class DetailStyle(Enum):
+    classic = 'classic'
+    visual = 'visual'
+    NoneType_None = None
 
 
 class DecidedBy(Enum):
@@ -187,6 +295,10 @@ class Section(BaseModel):
             description="Alternatives acceptables si le type n'est pas supporté par GoodBarber."
         ),
     ] = None
+    detail_style: Annotated[
+        DetailStyle | None,
+        Field(description="Fiche d'un élément : classique ou visuelle (grande image)"),
+    ] = None
 
 
 class Selection(BaseModel):
@@ -211,7 +323,7 @@ class AppBlueprint(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    schema_version: Literal['2.0.0']
+    schema_version: Literal['2.1.0']
     project_id: common_schema.ProjectId
     version: Annotated[int, Field(ge=1)]
     parent_version: Annotated[int | None, Field(ge=1)] = None
@@ -228,6 +340,12 @@ class AppBlueprint(BaseModel):
             description='Copie figée du mobile_theme retenu (pour que le blueprint soit autoportant), avec référence à sa source.'
         ),
     ]
+    design: Annotated[
+        Design | None,
+        Field(
+            description="Choix de design de l'app (vocabulaire neutre, jamais de nom GoodBarber) : transitions, animations, formes, densité, header, carte, bloc vedette de l'accueil. Traduits en réglages par le SyncPlanner (ADR-077)."
+        ),
+    ] = None
     navigation: Navigation
     home: Home
     sections: Annotated[list[Section], Field(min_length=1)]
