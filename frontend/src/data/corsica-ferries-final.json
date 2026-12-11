@@ -2368,16 +2368,16 @@
       },
       "home": {
         "hero_asset_ref": "asset_01M9HMSJXTS9YSYBFGXJJDEWNY",
-        "headline": "Réservez votre ferry en Méditerranée",
+        "headline": "Cap sur la Méditerranée",
         "headline_origin": "adapted",
-        "subheadline": "Des liaisons vers la Corse, la Sardaigne, l’Île d’Elbe et les Baléares.",
+        "subheadline": "La Corse, la Sardaigne, l’Île d’Elbe et les Baléares à découvrir avec Corsica Ferries.",
         "highlight_section_refs": [
           "sec_01M9HNCQWYKDR1KMASC8D0CSBZ",
           "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
           "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
         ],
         "primary_cta": {
-          "label": "Choisir un trajet",
+          "label": "Découvrir les liaisons",
           "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
         }
       },
