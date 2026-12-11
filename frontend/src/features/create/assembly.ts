@@ -244,8 +244,6 @@ export interface AssemblyData {
   sections: AssemblySection[]
   /** Images chargées, dans l'ordre de l'accueil (une image qui ne charge pas n'en fait pas partie). */
   images: AssemblyImage[]
-  /** Opérations GoodBarber vérifiées. */
-  syncCount: number
 }
 
 export interface AssemblyInput {
@@ -255,7 +253,6 @@ export interface AssemblyInput {
   blueprint: AppBlueprint | null
   inventory: AssetInventory | null
   introName: string | null
-  syncCount: number
   /** Images chargées (voir assemblyImageSlots) ; absent : aucune. */
   images?: AssemblyImage[]
 }
@@ -272,7 +269,6 @@ export function assemblyData(input: AssemblyInput): AssemblyData {
     headline: assemblyHeadline(input.blueprint),
     sections: assemblySections(input.blueprint),
     images: input.images ?? [],
-    syncCount: input.syncCount,
   }
 }
 

@@ -7,7 +7,7 @@ import { LAYOUT_IDS } from '../../features/create/stage'
 import { themeCssVars, type LoadedFonts } from '../../features/blueprint/theme'
 import type { AppBlueprint } from '../../types/generated'
 import { DesignedPreview } from '../phone/DesignedPreview'
-import { DeviceIphone, IphoneStatusBar } from './DeviceIphone'
+import { GbPhoneFrame } from './GbPhoneFrame'
 
 
 /** Icône d'onglet du BlueprintPhone, chargée avec son module (déjà préchargé par la scène quand le blueprint arrive). */
@@ -75,10 +75,9 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
       data-testid="scene-phone"
       data-handoff={reveal.handoff ? 'done' : 'pending'}
     >
-      <DeviceIphone>
+      <GbPhoneFrame>
         {props.unavailable ? <div className="gb-phone-unavailable">No app blueprint available</div> :
         <div className="gb-asm" style={style}>
-          <IphoneStatusBar background={navbarBg} color={navbarText} right={<SyncIndicator count={data.syncCount} />} />
           <div className="gb-asm-app">
             <div className="gb-asm-layer" aria-hidden={reveal.handoff ? true : undefined} inert={reveal.handoff || undefined} data-testid="assembly-screen">
               {theme && <m.div layoutId={LAYOUT_IDS.swatch('background')} className="gb-asm-bg" style={{ background: theme.roles.background, borderRadius: 0 }} />}
@@ -184,11 +183,8 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               </m.div>
             )}
           </div>
-          <div className="gb-asm-home-indicator" style={{ background: tabs ? navbarBg : (theme?.roles.background ?? '#ffffff') }} aria-hidden="true">
-            <span />
-          </div>
         </div>}
-      </DeviceIphone>
+      </GbPhoneFrame>
     </m.div>
   )
 }
@@ -233,16 +229,5 @@ function SectionCard({ label }: { label: string }) {
     <m.li className="gb-asm-card is-placed" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22 }}>
       {label}
     </m.li>
-  )
-}
-
-/** Indicateur discret des opérations GoodBarber réelles (barre d'état ; le détail est dans la ligne secondaire). */
-function SyncIndicator({ count }: { count: number }) {
-  if (count <= 0) return null
-  return (
-    <span className="gb-asm-sync" data-testid="sync-indicator" data-count={count}>
-      <span className="gb-asm-sync-dot" />
-      {count}
-    </span>
   )
 }

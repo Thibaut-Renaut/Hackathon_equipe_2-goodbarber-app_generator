@@ -17,7 +17,7 @@ import { loadRecordedRun, RecordedRunContext, useRecordedRun } from '../data/rec
 import { deriveRunState } from '../features/run/derive'
 import { useRunContext } from '../data/runContext'
 import { lastPreviewEvent, safePreviewUrl } from '../features/blueprint/preview'
-import { clientProgress, verifiedChanges } from '../features/create/clientSteps'
+import { clientProgress } from '../features/create/clientSteps'
 import { buildIntakeRequest, normalizeUrl, type IntakeForm } from '../features/create/intake'
 import { introName } from '../features/create/scene'
 import { formReady, RECAP_STEP } from '../features/create/steps'
@@ -88,7 +88,6 @@ function Generate() {
     [derived, events, blueprint.data],
   )
   const generating = activeRunId !== null
-  const syncCount = useMemo(() => verifiedChanges(events), [events])
   const previewEvent = events.findLast(event => event.type === 'preview_updated')
   const plan = useArtifactRef<GoodbarberSyncPlan>(source === 'api' && progress.completed ? derived.latestArtifacts.goodbarber_sync_plan : null)
 
@@ -163,7 +162,6 @@ function Generate() {
                     captureCount={typeof previewEvent?.data?.screenshots === 'number' ? previewEvent.data.screenshots : undefined}
                     openReviews={derived.interventions.filter(review => review.status === 'waiting').map(review => review.message)}
                     introName={introName(form.name, normalizeUrl(form.website))}
-                    syncCount={syncCount}
                     runId={activeRunId}
                     demo={source === 'fixtures'}
                     onRelease={() => live.replay?.release()}

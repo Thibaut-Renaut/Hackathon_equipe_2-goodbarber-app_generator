@@ -1754,6 +1754,7 @@
       "sources": [
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61M4",
+          "url": "https://www.corsica-ferries.fr/",
           "domain": "corsica-ferries.fr",
           "source_type": "official_website",
           "status": "crawled",
@@ -1761,6 +1762,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61M5",
+          "url": "https://www.facebook.com/CorsicaFerries.officiel/",
           "domain": "facebook.com",
           "source_type": "social_profile",
           "status": "failed",
@@ -1775,6 +1777,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61M7",
+          "url": "https://www.instagram.com/corsicaferries_officiel/",
           "domain": "instagram.com",
           "source_type": "social_profile",
           "status": "qualified",
@@ -1796,6 +1799,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MA",
+          "url": "https://fr.trustpilot.com/review/corsica-ferries.fr",
           "domain": "fr.trustpilot.com",
           "source_type": "review_platform",
           "status": "crawled",
@@ -1824,6 +1828,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61ME",
+          "url": "https://www.corsica-ferries.co.uk/",
           "domain": "corsica-ferries.co.uk",
           "source_type": "other",
           "status": "crawled",
@@ -1852,6 +1857,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MJ",
+          "url": "https://www.tourmag.com/Corsica-Ferries-renforce-son-offre-estivale-2026-et-accelere-sa-transformation-digitale_a131627.html",
           "domain": "tourmag.com",
           "source_type": "press",
           "status": "qualified",
@@ -1859,6 +1865,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MK",
+          "url": "https://www.visit-corsica.com/fr/Mon-sejour/Transporteurs/Tous-les-transporteurs/CORSICA-FERRIES",
           "domain": "visit-corsica.com",
           "source_type": "directory",
           "status": "crawled",
@@ -1866,6 +1873,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MM",
+          "url": "https://www.directferries.com/corsica_ferries.htm",
           "domain": "directferries.com",
           "source_type": "booking_platform",
           "status": "qualified",
@@ -1887,6 +1895,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MQ",
+          "url": "https://www.midilibre.fr/2026/04/23/avec-40-000-passagers-conquis-en-2025-corsica-ferries-etend-sa-strategie-avec-ses-lignes-depuis-sete-vers-ajaccio-et-la-sardaigne-13338604.php",
           "domain": "midilibre.fr",
           "source_type": "press",
           "status": "qualified",
@@ -1915,6 +1924,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MV",
+          "url": "https://www.atc.corsica/wp-content/uploads/2024/12/CDT-27-Transports.pdf",
           "domain": "atc.corsica",
           "source_type": "other",
           "status": "qualified",
@@ -1929,6 +1939,7 @@
         },
         {
           "source_id": "src_01M9HMRE3576DM5DXZG4PA61MX",
+          "url": "https://www.corsica-ferries.co.uk/crossing/corsica-ferry",
           "domain": "corsica-ferries.co.uk",
           "source_type": "other",
           "status": "crawled",
@@ -1936,6 +1947,7 @@
         },
         {
           "source_id": "src_01M9HMRDZZTZ7M2TYPXX4BDS5E",
+          "url": "https://data.corsica/data-fair/api/v1/datasets/0g1384b0lewer8zg85dprj2c/lines",
           "domain": "data.corsica",
           "source_type": "open_data",
           "status": "crawled",

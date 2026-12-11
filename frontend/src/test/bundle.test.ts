@@ -56,7 +56,10 @@ describe('découpage du bundle', () => {
     expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
     // métriques de l'app prête (ADR-090) : seulement dans la scène de génération
     expect(importers('ScoresPanel')).toEqual(['components/create/GenerationScene.tsx'])
-    // le cadre iPhone (sans motion) n'est plus utilisé que par le téléphone de la génération
-    expect(importers('DeviceIphone')).toEqual(['components/create/AssemblyPhone.tsx'])
+    // cadre de téléphone GoodBarber : seulement le téléphone de la génération ; l'ancien cadre iPhone a disparu
+    expect(importers('GbPhoneFrame')).toEqual(['components/create/AssemblyPhone.tsx'])
+    expect(importers('DeviceIphone')).toEqual([])
+    // grille des sources : seulement dans le récapitulatif final
+    expect(importers('SourceGrid')).toEqual(['components/create/ScoresPanel.tsx'])
   })
 })

@@ -113,3 +113,21 @@ export function syncCounts(plan?: GoodbarberSyncPlan) {
     skipped: plan.operations.filter(op => op.status === 'skipped').length,
   }
 }
+
+/**
+ * Accessibilité de la vue finale : les contrôles de contraste AA de la charte (brand_design.mobile_theme.contrast_checks)
+ * et le contrôle QA brand.contrast_aa. Aucune note globale (elle n'existe pas dans les données) ; null si rien n'est mesuré.
+ */
+export function contrastSummary(
+  pairs: readonly { passes_aa: boolean }[],
+  qaCheck?: { status: string } | null,
+): { text: string | null; failed: boolean } {
+  const qaFailed = qaCheck?.status === 'failed'
+  if (pairs.length > 0) {
+    const passing = pairs.filter(pair => pair.passes_aa).length
+    return { text: `${passing}/${pairs.length} contrast checks pass WCAG AA`, failed: passing < pairs.length || qaFailed }
+  }
+  if (qaCheck?.status === 'passed') return { text: 'Contrast check passes WCAG AA', failed: false }
+  if (qaFailed) return { text: 'Contrast check fails WCAG AA', failed: true }
+  return { text: null, failed: false }
+}

@@ -1,6 +1,6 @@
 /*
  * Page /generate (P10E) : formulaire et scène de génération animée.
- * P10F : iPhone (DeviceIphone), assemblage en direct (AssemblyPhone). P10G : formulaire en une question à la fois
+ * P10F : téléphone (GbPhoneFrame, style GoodBarber), assemblage en direct (AssemblyPhone). P10G : formulaire en une question à la fois
  * (OneStepForm, StepInput) sur un cylindre d'apps (CylinderBackground).
  * Importé par pages/Generate.tsx seulement (chunk chargé à la demande) : rien ne s'applique à la page / ni au Studio.
  * Base commune (police, couleurs, pilule .gb-next, cartes .gb-field) : gb-create.css.
@@ -424,86 +424,38 @@
   pointer-events: none;
 }
 
-/* ——— iPhone (adapté du composant « iPhone » de Magic UI, MIT : voir DeviceIphone.tsx) ——— */
-.gb-create.gb-gen .gb-iphone {
+/* ——— Téléphone : cadre de la page Create de GoodBarber (comme .gb-phone de la page /, 331 × 672, coins 26 px) ——— */
+.gb-create.gb-gen .gb-device {
   position: relative;
-  display: block;
-  height: 100%;
-  width: auto;
-  line-height: normal;
-}
-/* ombre portée sous le cadre (pseudo-élément statique : rien à repeindre pendant l'inclinaison) */
-.gb-create.gb-gen .gb-iphone::before,
-.gb-create.gb-gen .gb-iphone::after {
-  content: '';
-  position: absolute;
-  inset: 1% 1.5%;
-  z-index: 0;
-  border-radius: 17% / 8.3%;
-  pointer-events: none;
-}
-.gb-create.gb-gen .gb-iphone::before {
-  box-shadow:
-    0 34px 70px -30px rgba(28, 42, 57, 0.45),
-    0 14px 28px -16px rgba(28, 42, 57, 0.25);
-}
-.gb-create.gb-gen .gb-iphone::after {
-  box-shadow: 0 46px 110px -34px rgba(254, 108, 117, 0.6);
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.gb-create.gb-gen .gb-iphone-screen {
-  position: absolute;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  isolation: isolate;
-  background: #fff;
-}
-.gb-create.gb-gen .gb-iphone-frame {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
   width: 100%;
   height: 100%;
+  border-radius: 7.855% / 3.869%;
+  background: #fff;
+  box-shadow: 0 12px 48px -16px rgba(169, 151, 117, 0.8);
+  line-height: normal;
+}
+/* halo de fin (pseudo-élément : rien à repeindre pendant le zoom) */
+.gb-create.gb-gen .gb-device::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 40px 100px -34px rgba(254, 108, 117, 0.55);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.gb-create.gb-gen .gb-iphone-edge {
-  fill: #cfd2d8;
-}
-.gb-create.gb-gen .gb-iphone-body {
-  fill: #e9eaee;
-}
-.gb-create.gb-gen .gb-iphone-bezel {
-  fill: #111215;
-  stroke: #111215;
-  stroke-width: 0.5;
-}
-.gb-create.gb-gen .gb-iphone-island {
-  fill: #0a0a0b;
-}
-.gb-create.gb-gen .gb-iphone-lens {
-  fill: #1b2130;
-}
-/* barre d'état : place de la Dynamic Island (5,7 % de l'écran), heure décorative */
-.gb-create.gb-gen .gb-iphone-status {
+.gb-create.gb-gen .gb-device-screen {
+  position: relative;
   display: flex;
-  flex: 0 0 6.8%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8% 0 11%;
-  color: var(--gb-ink);
-  font-size: 11px;
-  font-weight: 700;
-  transition:
-    background-color 0.6s ease,
-    color 0.6s ease;
-}
-.gb-create.gb-gen .gb-iphone-status-right {
-  display: inline-flex;
-  align-items: center;
-  min-width: 1px;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+  background: #fff;
 }
 
 /* ——— Scène : phrase à gauche, téléphone au centre, ce qui arrive (sources, charte, phrase) à droite ——— */
@@ -604,14 +556,14 @@
 .gb-create.gb-gen .gb-scene-center {
   position: relative;
   height: min(640px, calc(100dvh - 90px - 48px));
-  aspect-ratio: 433 / 882;
+  aspect-ratio: 331 / 672;
 }
 .gb-create.gb-gen .gb-scene-device {
   position: relative;
   width: 100%;
   height: 100%;
 }
-.gb-create.gb-gen .gb-scene-device.is-highlighted .gb-iphone::after {
+.gb-create.gb-gen .gb-scene-device.is-highlighted .gb-device::after {
   opacity: 1;
 }
 
@@ -938,36 +890,7 @@
 .gb-create.gb-gen .gb-asm-tab.is-active::after {
   background: var(--bp-primary, var(--gb-coral));
 }
-.gb-create.gb-gen .gb-asm-home-indicator {
-  display: flex;
-  flex: 0 0 3.4%;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.6s ease;
-}
-.gb-create.gb-gen .gb-asm-home-indicator span {
-  width: 36%;
-  height: 4px;
-  border-radius: 99px;
-  background: currentColor;
-  opacity: 0.85;
-}
-.gb-create.gb-gen .gb-asm-sync {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 99px;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 10px;
-  font-weight: 700;
-}
-.gb-create.gb-gen .gb-asm-sync-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--gb-coral);
-}
+
 
 
 /* Carte de validation en verre dépoli, au-dessus du téléphone. */
@@ -1052,6 +975,22 @@
 .gb-create.gb-gen .gb-readiness-value small { margin-left: 2px; color: var(--gb-text-soft); font-size: 18px; letter-spacing: normal; font-weight: 500; }
 .gb-create.gb-gen .gb-accessibility { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(28,42,57,.15); }
 .gb-create.gb-gen .gb-accessibility-value { margin: 8px 0 3px; font-size: 18px; font-weight: 600; }
+.gb-create.gb-gen .gb-accessibility .is-failed { color: var(--gb-error); }
+.gb-create.gb-gen .gb-contrast-list strong { font-weight: 600; }
+.gb-create.gb-gen .gb-source-grid { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(28,42,57,.15); }
+.gb-create.gb-gen .gb-source-grid h2 { font-size: 14px; }
+.gb-create.gb-gen .gb-source-grid ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.gb-create.gb-gen .gb-source-tile {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(28,42,57,.12); border-radius: 10px;
+  background: #fff; color: var(--gb-text-soft); font-size: 13px; font-weight: 700; text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.gb-create.gb-gen a.gb-source-tile:hover { border-color: rgba(28,42,57,.35); transform: translateY(-1px); }
+.gb-create.gb-gen a.gb-source-tile:focus-visible { outline: 2px solid var(--gb-coral); outline-offset: 2px; }
+.gb-create.gb-gen .gb-source-tile img { width: 20px; height: 20px; object-fit: contain; }
+.gb-create.gb-gen .gb-source-initial { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(28,42,57,.08); }
+.gb-create.gb-gen .gb-source-tile.is-more { background: rgba(28,42,57,.05); font-size: 12px; }
+.gb-create.gb-gen .gb-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .gb-create.gb-gen .gb-scores details { margin-top: 10px; }
 .gb-create.gb-gen .gb-scores summary, .gb-create.gb-gen .gb-run-details summary { width: fit-content; }
 .gb-create.gb-gen .gb-score-list { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -1195,12 +1134,10 @@
   .gb-create.gb-gen .gb-cyl-ring {
     animation: none;
   }
-  .gb-create.gb-gen .gb-iphone::after,
-  .gb-create.gb-gen .gb-iphone-status,
+  .gb-create.gb-gen .gb-device::after,
   .gb-create.gb-gen .gb-asm,
   .gb-create.gb-gen .gb-asm-header,
-  .gb-create.gb-gen .gb-asm-tabs,
-  .gb-create.gb-gen .gb-asm-home-indicator {
+  .gb-create.gb-gen .gb-asm-tabs {
     transition-duration: 0.01s;
   }
   .gb-create.gb-gen .gb-aurora-layer {

@@ -148,7 +148,6 @@ describe('assemblage : ordre de révélation', () => {
     blueprint,
     inventory,
     introName: 'Hôtel',
-    syncCount: 2,
   })
 
   /** Déroule les étapes (canal téléphone, puis la phrase qui rejoint l'accueil dès qu'elle est en grand). */
@@ -275,7 +274,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
 
     // le téléphone est au centre dès le lancement, vide, avec le nom saisi dans le header
     const device = await screen.findByTestId('scene-phone')
-    expect(within(device).getByTestId('device-iphone')).toBeInTheDocument()
+    expect(within(device).getByTestId('gb-phone-frame')).toBeInTheDocument()
 
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
     // la carte de validation est sous le texte de la scène, jamais sur le téléphone (déjà assemblé : le BlueprintPhone a pris le relais)
@@ -315,8 +314,8 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     fireEvent.click(within(card).getByRole('button', { name: 'Looks good' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
     recorder.stop()
-    // opérations GoodBarber réelles : comptées dans la ligne secondaire et l'indicateur discret du téléphone
-    await waitFor(() => expect(screen.getByTestId('sync-indicator')).toHaveAttribute('data-count', '2'))
+    // opérations GoodBarber réelles : comptées dans la ligne secondaire seulement (plus d'indicateur dans le téléphone)
+    expect(screen.queryByTestId('sync-indicator')).toBeNull()
     // fin : téléphone mis en valeur, deux actions
     expect(screen.getByTestId('scene-phone')).toHaveClass('is-highlighted')
     expect(screen.getByRole('button', { name: 'Open my app in GoodBarber' })).toBeDisabled()
@@ -620,7 +619,7 @@ describe('images de l’assemblage (logique)', () => {
 
   it('vignettes puis images une à une, après les rubriques et avant le relais ; attend la fin du chargement', () => {
     const image = { key: 'hero-asset_hero', slot: 'hero' as const, assetId: 'asset_hero', alt: null, src: '/x.webp' }
-    const withImages = { ...assemblyData({ sources: [], registry: null, brand, blueprint, inventory, introName: null, syncCount: 0 }), images: [image] }
+    const withImages = { ...assemblyData({ sources: [], registry: null, brand, blueprint, inventory, introName: null }), images: [image] }
     let reveal: Reveal = { ...INITIAL_REVEAL, palette: 'applied', font: 'applied', logo: true, sections: withImages.sections.length, headline: 'docked' }
     const gates = { stepIndex: 3, phoneReady: true }
     expect(nextRevealStep(reveal, withImages, { ...gates, imagesSettled: false }, 'phone')).toBeNull()

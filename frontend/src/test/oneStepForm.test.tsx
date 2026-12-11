@@ -67,7 +67,7 @@ describe('formulaire en une question à la fois', () => {
     expect(cylinder).toHaveAttribute('data-state', 'running')
     expect(cylinder.querySelectorAll('img')).toHaveLength(19)
     expect(cylinder.querySelector('img')).toHaveAttribute('alt', '')
-    expect(screen.queryByTestId('device-iphone')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('gb-phone-frame')).not.toBeInTheDocument()
     expect(screen.queryByTestId('form-phone')).not.toBeInTheDocument()
     expect(announcement()).toHaveAttribute('aria-live', 'polite')
     expect(announcement()).toHaveTextContent('Step 1 of 4: What’s your app called?')

@@ -35,8 +35,6 @@ export interface GenerationSceneProps {
   latestArtifacts: Record<string, string>
   /** Nom saisi (ou domaine du site) : nom de l'app dans le header tant que le blueprint n'en donne pas. */
   introName: string | null
-  /** Opérations GoodBarber vérifiées (sync_operation). */
-  syncCount: number
   demo: boolean
   runId: string | null
   onRelease: () => void
@@ -88,7 +86,7 @@ function useBlueprintPhoneChunk(wanted: boolean): ChunkState {
  * Rythme : mode API, aucun ralentissement (600 ms de lisibilité pour la phrase) ; mode Exemples, file de P10E.
  */
 export function GenerationScene(props: GenerationSceneProps) {
-  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, syncCount, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
+  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
   const recording = useRecordedRun()
   const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs, props.skipAssembly)
   const reduce = useReducedMotion() ?? false
@@ -143,12 +141,11 @@ export function GenerationScene(props: GenerationSceneProps) {
         blueprint,
         inventory: inventory.data ?? null,
         introName,
-        syncCount,
         images,
       }),
     // images : relues seulement quand la liste des images chargées change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sources, registry.data, brand.data, blueprint, inventory.data, introName, syncCount, imagesKey],
+    [sources, registry.data, brand.data, blueprint, inventory.data, introName, imagesKey],
   )
   // logo : seulement s'il peut être affiché (servi par le backend) ; sinon le nom reste seul, sans emplacement vide
   // (mode Exemples : logo de démonstration de la fixture, P10G)

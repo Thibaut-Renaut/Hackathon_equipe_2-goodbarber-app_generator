@@ -3,7 +3,9 @@ import { useArtifactRef } from '../../api/hooks'
 import { AXIS_LABELS, useRunScores } from '../../api/scores'
 import { useRecordedRun } from '../../data/recordedRun'
 import { useRunContext } from '../../data/runContext'
-import type { BrandDesign, QaReport } from '../../types/generated'
+import type { BrandDesign, QaReport, SourceRegistry } from '../../types/generated'
+import { contrastSummary } from '../../features/create/finalSummary'
+import { SourceGrid } from './SourceGrid'
 
 export function ScoresPanel({ refs, immediate }: { refs: Record<string, string>; immediate?: boolean }) {
   const { runId } = useRunContext()
@@ -20,6 +22,8 @@ export function ScoresPanel({ refs, immediate }: { refs: Record<string, string>;
   const contrastAxis = contrastQA && axes.find(axis => axis.check_ids?.includes(contrastQA.check_id))
   const navigationQA = qa.data?.checks?.find(check => check.check_id === 'nav.sections_reachable')
   const statement = recording?.websiteAccessibilityStatement
+  const registry = useArtifactRef<SourceRegistry>(refs.source_registry)
+  const { text: accessibility, failed: contrastFailed } = contrastSummary(contrast, contrastQA)
 
   return <m.section className="gb-scores" aria-label="App readiness" data-testid="scores-panel"
     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: immediate || reduced ? 0 : 0.3, delay: immediate || reduced ? 0 : 0.4 }}>
@@ -38,19 +42,22 @@ export function ScoresPanel({ refs, immediate }: { refs: Record<string, string>;
     </details>}
     <div className="gb-accessibility">
       <h2>Accessibility</h2>
-      <p className="gb-accessibility-value">Not calculated yet</p>
-      {contrast.length > 0 && <p className="gb-score-caption">{contrast.filter(pair => pair.passes_aa).length} of {contrast.length} theme contrast checks pass AA.</p>}
-      {(contrastQA || contrast.length > 0 || statement) && <details>
+      <p className={['gb-accessibility-value', accessibility && contrastFailed ? 'is-failed' : ''].filter(Boolean).join(' ')} data-testid="accessibility-result">
+        {accessibility ?? 'Not calculated yet'}
+      </p>
+      {accessibility && <p className="gb-score-caption">Text and background colors of the app theme.</p>}
+      {contrast.length > 0 && <ul className="gb-score-list gb-contrast-list" aria-label="Contrast checks">{contrast.map((pair, i) => <li key={i} className={pair.passes_aa ? undefined : 'is-failed'} data-testid="contrast-check">
+        <span>{pair.foreground.replaceAll('_', ' ')} / {pair.background.replaceAll('_', ' ')}</span>
+        <strong>{pair.ratio}:1 · {pair.passes_aa ? 'AA pass' : 'AA fail'}</strong>
+      </li>)}</ul>}
+      {(contrastQA || statement) && <details>
         <summary>Accessibility details</summary>
-        {contrastQA && <p className="gb-check-note">
-          {contrastAxis && <><b>{AXIS_LABELS[contrastAxis.axis_id] ?? contrastAxis.label} check</b> · </>}{contrastQA.message}
+        {contrastQA && <p className={['gb-check-note', contrastQA.status === 'failed' ? 'is-failed' : ''].filter(Boolean).join(' ')}>
+          {contrastAxis && <><b>{AXIS_LABELS[contrastAxis.axis_id] ?? contrastAxis.label} check</b> · </>}{contrastQA.status === 'failed' && <b>Failed · </b>}{contrastQA.message}
         </p>}
-        {contrast.length > 0 && <ul className="gb-score-list">{contrast.map((pair, i) => <li key={i}>
-          <span>{pair.foreground.replaceAll('_', ' ')} / {pair.background.replaceAll('_', ' ')}</span>
-          <strong>{pair.ratio}:1 · {pair.passes_aa ? 'AA pass' : 'AA fail'}</strong>
-        </li>)}</ul>}
         {statement && <p className="gb-check-note">Website declaration ({statement.sourceDomain}) · <span lang="fr">{statement.value}</span></p>}
       </details>}
     </div>
+    <SourceGrid registry={registry.data} />
   </m.section>
 }
