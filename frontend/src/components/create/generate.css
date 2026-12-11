@@ -1654,8 +1654,8 @@
   }
   .gb-create.gb-gen .has-scores .gb-scores {
     order: 4;
-    margin-top: var(--gen-sp-6);
-    padding-top: var(--gen-sp-6);
+    margin-top: var(--gen-sp-5);
+    padding-top: var(--gen-sp-5);
     border-top: 1px solid var(--gen-border);
   }
   .gb-create.gb-gen .has-scores .gb-run-details {
