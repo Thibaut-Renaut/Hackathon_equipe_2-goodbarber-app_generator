@@ -13,6 +13,7 @@ import { OneStepForm } from '../components/create/OneStepForm'
 import { useGbRootClass } from '../components/create/useGbRootClass'
 import '../components/create/generate.css'
 import { DataSourceProvider, useDataSource } from '../data/DataSourceContext'
+import { DEMO_MODE, DEMO_REPLAY_SPEED } from '../data/demoMode'
 import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
 import { loadRecordedRun, RecordedRunContext, useRecordedRun } from '../data/recordedRun'
 import { deriveRunState } from '../features/run/derive'
@@ -36,7 +37,8 @@ const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', refer
  * cylindre d'apps GoodBarber ; description obligatoire.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.
- * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples) ;
+ * Mode démo (`VITE_DEMO=true`, data/demoMode.ts) : le formulaire rejoue la génération enregistrée en x2.
+ * Paramètres d'affichage : `?replay=instant|x4|x2|x1` (mode Exemples) ;
  * en développement (P10I) : `?capabilities=email` (champ e-mail simulé), `?qr=https://…` (QR code de l'app).
  * motion (LazyMotion + domMax : transitions de layout et d'élément partagé) n'est chargé qu'avec cette page.
  */
@@ -45,7 +47,7 @@ export default function GeneratePage() {
   const { source } = useDataSource()
   const example = params.get('examples')
   const incomplete = import.meta.env.DEV && example === 'corsica-ferries-incomplete' && params.get('view') === 'final'
-  const recorded = incomplete || example === 'corsica-ferries-final' ||
+  const recorded = incomplete || example === 'corsica-ferries-final' || (DEMO_MODE.enabled && !example) ||
     (source === 'fixtures' && !example && EXAMPLE_SCENARIO.current === 'corsica-ferries-final')
   const recording = useQuery({
     queryKey: ['recorded-generation', incomplete],
@@ -68,14 +70,16 @@ function Generate() {
   const { projectId, runId: contextRunId } = useRunContext()
   const [params, setParams] = useSearchParams()
   const recording = useRecordedRun()
-  const speed = parseReplaySpeed(params.get('replay'))
+  const urlSpeed = parseReplaySpeed(params.get('replay'))
+  // mode démo : rejeu en x2 après le formulaire (sans pause sur la validation)
+  const speed = urlSpeed ?? (DEMO_MODE.enabled && recording ? DEMO_REPLAY_SPEED : undefined)
   const direct = import.meta.env.DEV && Boolean(recording) && params.get('view') === 'final'
   const [form, setForm] = useState<IntakeForm>(INITIAL_FORM)
   // Mode Exemples : la génération démarre à l'envoi. Mode API : dès qu'un run est dans l'adresse.
   const [demoStarted, setDemoStarted] = useState(false)
   const [launching, setLaunching] = useState(false)
   const [launchError, setLaunchError] = useState<string | null>(null)
-  const started = demoStarted || direct || Boolean(recording && speed)
+  const started = demoStarted || direct || Boolean(recording && urlSpeed)
   const activeRunId = source === 'fixtures' && !started ? null : contextRunId
 
   const live = useRunEvents(direct ? null : activeRunId, {
