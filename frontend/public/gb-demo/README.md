@@ -25,3 +25,7 @@ Traitement :
 
 Pourquoi Commons et pas Unsplash pour les photos de Corse : le téléchargement depuis Unsplash passe par une vérification
 anti-robot ; les fichiers Commons ont une licence explicite sur leur page.
+
+## `ferries/` : génération enregistrée Corsica Ferries
+
+Les 15 images (14 photos et le logo) référencées par `src/data/corsica-ferries-final.json` en mode démo, téléchargées le 2026-12-11 depuis `co.corsicaferries.com` (site de Corsica Ferries) et retrouvées par leur texte alternatif. Redimensionnées à 900 px de large au plus, WebP qualité 80. **Images de Corsica Ferries, utilisées pour une démo interne seulement : ne pas publier ni réutiliser hors de cette démo.**

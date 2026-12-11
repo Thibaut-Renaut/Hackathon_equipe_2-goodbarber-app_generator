@@ -2161,7 +2161,7 @@
         {
           "asset_id": "asset_01M9HMSJM4WJ4FNHWTD5TYXCXN",
           "asset_type": "logo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Corsica Ferries"
@@ -2170,7 +2170,7 @@
         {
           "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3H",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "DestinationCorse"
@@ -2179,7 +2179,7 @@
         {
           "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3J",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "DestinationSardaigne"
@@ -2188,7 +2188,7 @@
         {
           "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3K",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "DestinationBaléares"
@@ -2197,7 +2197,7 @@
         {
           "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNQ",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "sentier douanier du Cap Corse"
@@ -2206,7 +2206,7 @@
         {
           "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNR",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "lac de nino"
@@ -2215,7 +2215,7 @@
         {
           "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNW",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Bonifacio"
@@ -2224,7 +2224,7 @@
         {
           "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNY",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Calanques de Piana"
@@ -2233,7 +2233,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46H",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Bord de mer Majorque"
@@ -2242,7 +2242,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46J",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Cap de Formentor - Majorque"
@@ -2251,7 +2251,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46K",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Binibeca - Minorque"
@@ -2260,7 +2260,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46M",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Valldemossa - Majorque"
@@ -2269,7 +2269,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46N",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Serra de Tramuntana - Majorque"
@@ -2278,7 +2278,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46Q",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Port Mahon - Minorque"
@@ -2287,7 +2287,7 @@
         {
           "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46R",
           "asset_type": "photo",
-          "download_status": "referenced_only",
+          "download_status": "downloaded",
           "reuse_status": "owned_by_entity_presumed",
           "detection_context": {
             "alt": "Cala Macarelleta - Minorque"
