@@ -18,10 +18,10 @@ Captures après la passe « charte GoodBarber » (ADR-095), en 1366×768, 1440×
 
 | Valeur | Sur GoodBarber | Sur /generate |
 |---|---|---|
-| #FE6C75 | bouton « Suivant », étape active, carte survolée ou sélectionnée | bouton principal, flèche du champ, point d'étape courant, liseré du focus, champ actif, survol des lignes du récapitulatif et des carrés de sources |
+| #FE6C75 | bouton « Suivant », étape active, carte survolée ou sélectionnée | bouton principal (y compris « Ouvrir mon app dans GoodBarber » désactivé : sans flèche ni ombre), flèche du champ, point d'étape courant, liseré du focus, champ actif, survol des lignes du récapitulatif et des carrés de sources |
 | #1C2A39 | texte principal, texte du bouton « Suivant » | texte, texte sur le saumon (5,29:1), anneau de focus |
 | #6A707F | texte d'attente du téléphone | texte secondaire (4,96:1 sur blanc ; jamais sur le crème : 4,499:1) |
-| #FFF2E3 | fond des cartes, dégradé du haut de page, trait des étapes | dégradé de fond, filets, pastilles, carrés « + », bouton désactivé |
+| #FFF2E3 | fond des cartes, dégradé du haut de page, trait des étapes | dégradé de fond, filets, pastilles, carrés « + » |
 | #BFD0D7 / #9FB2BB | contour des filtres / survol | contours des champs, boutons secondaires, carrés ; points d'étape à faire / faits |
 | `linear-gradient(#FFF2E3 -10.5%, transparent 30.45%)` fixe | fond de `body` | fond de toute la page |
 | rgba(255,255,255,.3) en `inset 0 0 400px` | survol du bouton « Suivant » | survol du bouton principal et de la flèche du champ |

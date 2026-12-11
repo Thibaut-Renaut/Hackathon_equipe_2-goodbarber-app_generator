@@ -43,8 +43,9 @@ describe('tokens de /generate', () => {
     expect(contrastRatio(token('gen-on-accent'), token('gen-accent')), 'texte du bouton principal').toBeGreaterThanOrEqual(WCAG_AA)
     expect(contrastRatio(token('gen-on-accent'), '#fe989e'), 'bouton principal survolé (#fe6c75 sous 30 % de blanc)').toBeGreaterThanOrEqual(WCAG_AA)
     expect(token('gen-accent-veil')).toBe('rgba(255, 255, 255, 0.3)')
-    // bouton désactivé : exempté par WCAG (composant inactif) ; gris sur crème, 4,499:1
-    expect(contrastRatio(token('gen-disabled-text'), token('gen-disabled-bg')), 'bouton désactivé').toBeGreaterThanOrEqual(4.49)
+    // bouton principal désactivé : même saumon et même texte encre (couvert ci-dessus) ; bouton secondaire désactivé : gris sur blanc
+    expect(contrastRatio(token('gen-disabled-text'), token('gen-bg')), 'bouton secondaire désactivé').toBeGreaterThanOrEqual(WCAG_AA)
+    expect(css).toMatch(/\.gb-next:disabled,[^{]*\{[^}]*background: var\(--gen-accent\);[^}]*color: var\(--gen-on-accent\);/)
     // anneau de focus : encre, contraste non textuel ≥ 3:1 sur les fonds (le saumon seul ne fait que 2,76:1)
     for (const background of ['gen-bg', 'gen-bg-soft']) expect(contrastRatio(token('gen-focus'), token(background))).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(token('gen-accent'), token('gen-bg'))).toBeLessThan(3)

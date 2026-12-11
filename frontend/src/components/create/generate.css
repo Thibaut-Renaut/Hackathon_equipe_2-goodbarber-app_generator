@@ -47,8 +47,7 @@
   --gen-accent: #fe6c75; /* rouge saumon : bouton « Suivant », étape active, carte survolée ou sélectionnée */
   --gen-accent-veil: rgba(255, 255, 255, 0.3); /* survol du bouton : voile blanc à 30 % (inset 400 px), comme GoodBarber */
   --gen-on-accent: #1c2a39; /* texte encre sur le saumon, comme GoodBarber : 5,29:1 */
-  --gen-disabled-bg: #fff2e3;
-  --gen-disabled-text: #6a707f;
+  --gen-disabled-text: #6a707f; /* bouton secondaire désactivé ; le bouton principal désactivé reste saumon */
   --gen-error: #b42318;
   --gen-focus: #1c2a39; /* anneau encre (≥ 3:1) doublé d'un liseré saumon */
 
@@ -151,12 +150,13 @@
 .gb-create.gb-gen .gb-next:active:not(:disabled) {
   transform: scale(0.98);
 }
-/* désactivé : volontaire (fond gris uni, texte lisible, sans flèche), jamais « cassé » (corail délavé) */
+/* désactivé : même saumon et même texte encre que tous les boutons GoodBarber (demande de Thibaut), jamais délavé ;
+   l'état se lit à l'absence de flèche, d'ombre et de survol, au curseur et à la note placée dessous */
 .gb-create.gb-gen .gb-next:disabled,
 .gb-create.gb-gen .gb-next[aria-disabled='true'] {
-  background: var(--gen-disabled-bg);
+  background: var(--gen-accent);
   box-shadow: none;
-  color: var(--gen-disabled-text);
+  color: var(--gen-on-accent);
   opacity: 1;
   cursor: not-allowed;
 }
