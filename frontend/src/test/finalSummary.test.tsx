@@ -14,9 +14,9 @@ const recorded = '/generate?examples=corsica-ferries-final'
 describe('récapitulatif des générations enregistrées', () => {
   it.each(['replay=instant', 'view=final'])('ouvre le véritable run sans backend (%s)', async query => {
     renderApp(recorded + '&' + query, { source: 'api' })
-    const panel = await screen.findByRole('region', { name: 'Score de préparation' })
+    const panel = await screen.findByRole('region', { name: 'Score de conformité' })
     const view = within(panel)
-    expect(await view.findByTestId('readiness-score')).toHaveTextContent('93,5/100')
+    expect(await view.findByTestId('readiness-score')).toHaveTextContent('87,5/100')
     expect(view.queryByText('Pas encore calculé')).toBeNull()
     // accessibilité : les 3 contrôles de contraste, ratios visibles d'emblée, aucune note inventée
     expect(view.getByTestId('accessibility-result')).toHaveTextContent('3/3 contrôles de contraste conformes WCAG AA')
@@ -90,7 +90,7 @@ describe('récapitulatif des générations enregistrées', () => {
   it('inspecte les champs absents sans transformer le run interrompu en succès', async () => {
     renderApp('/generate?examples=corsica-ferries-incomplete&view=final')
     expect(await screen.findByRole('heading', { name: 'Résumé partiel' })).toBeVisible()
-    const view = within(await screen.findByRole('region', { name: 'Score de préparation' }))
+    const view = within(await screen.findByRole('region', { name: 'Score de conformité' }))
     expect(view.getAllByText('Pas encore calculé')).toHaveLength(1)
     // contrastes mesurés avant l'interruption : affichés ; aucune source détaillée : pas de grille
     expect(view.getByTestId('accessibility-result')).toHaveTextContent('3/3 contrôles de contraste conformes WCAG AA')

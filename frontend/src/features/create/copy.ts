@@ -292,7 +292,7 @@ const RAW = {
 
   /** Vue finale : scores, accessibilité, sources, points à relire, détails. */
   final: {
-    readiness: 'Score de préparation',
+    readiness: 'Score de conformité',
     loading: 'Chargement…',
     notYet: 'Pas encore calculé',
     readinessCaption: 'Moyenne pondérée des contrôles qualité automatiques.',

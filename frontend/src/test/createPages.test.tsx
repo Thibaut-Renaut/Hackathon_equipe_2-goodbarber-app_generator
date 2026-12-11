@@ -163,7 +163,7 @@ describe('scène de génération, mode Exemples', () => {
     expect(open).toHaveAttribute('href', 'https://testhackaton.goodbarber.app/manage/app/design/#')
     expect(open).toHaveAttribute('target', '_blank')
     // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
-    const scores = await screen.findByRole('region', { name: 'Score de préparation' })
+    const scores = await screen.findByRole('region', { name: 'Score de conformité' })
     // le score arrive d'une requête (fixture résolue au tour suivant) : on attend la valeur, la région s'affiche avant
     await waitFor(() => expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${formatNumber(fixtures.qaReport.readiness_score!)}/100`))
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
@@ -279,7 +279,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     expect(screen.getByRole('link', { name: 'Ouvrir mon app dans GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
     expect(screen.getByRole('link', { name: 'Voir comment elle a été construite' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
     // métriques lues sur GET /api/runs/{id}/scores
-    expect(await screen.findByRole('region', { name: 'Score de préparation' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Score de conformité' })).toBeInTheDocument()
     expect(calls.some((call) => call.url === '/api/runs/run_demo1/scores' && call.method === 'GET')).toBe(true)
   })
 

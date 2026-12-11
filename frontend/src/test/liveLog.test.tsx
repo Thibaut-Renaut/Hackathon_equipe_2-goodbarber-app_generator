@@ -73,7 +73,7 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
       '27 pages ajoutées',
       'Réglage du design',
       'Aperçu capturé',
-      'Score qualité\u00A0: 93,5/100',
+      'Score qualité\u00A0: 87,5/100',
       'Terminé',
     ])
   })
@@ -281,7 +281,7 @@ describe('e-mail et QR code : préparés, invisibles par défaut', () => {
 
   it('QR code : absent sans lien réel (run enregistré), présent avec ?qr= en développement', async () => {
     const first = renderApp('/generate?examples=corsica-ferries-final&view=final')
-    await screen.findByRole('region', { name: 'Score de préparation' })
+    await screen.findByRole('region', { name: 'Score de conformité' })
     expect(screen.queryByTestId('app-qr')).toBeNull()
     first.unmount()
     renderApp('/generate?examples=corsica-ferries-final&view=final&qr=https://exemple.goodbarber.app')

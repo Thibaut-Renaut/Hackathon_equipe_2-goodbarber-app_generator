@@ -1781,9 +1781,9 @@
       "ts": "2026-12-11T04:27:28.233026Z",
       "type": "decision_explained",
       "node": "qa",
-      "message": "Application Readiness Score : 93.5",
+      "message": "Application Readiness Score : 87.5",
       "data": {
-        "readiness_score": 93.5
+        "readiness_score": 87.5
       }
     },
     {
@@ -3569,7 +3569,7 @@
       }
     },
     "qa_report:v1": {
-      "readiness_score": 93.5,
+      "readiness_score": 87.5,
       "blocking_issues": [
         "1 rubrique(s) sans contenu ni source"
       ],
@@ -3621,7 +3621,7 @@
   },
   "scores": {
     "available": true,
-    "readiness_score": 93.5,
+    "readiness_score": 87.5,
     "axes": [
       {
         "axis_id": "visual_identity",
