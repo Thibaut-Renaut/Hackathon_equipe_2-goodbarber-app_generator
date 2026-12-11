@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * Cadre de téléphone de /generate, au style de la page Create de GoodBarber (déjà reproduit sur / : `.gb-phone`
- * de gb-create.css, 331 × 672, coins de 26 px, fond blanc, ombre douce), sans encoche ni barre d'état.
- * Classes propres (`gb-device`) : les règles de `.gb-phone` (position collante, réduction selon la hauteur)
- * restent celles de la page / et ne s'appliquent pas ici.
+ * Cadre de téléphone de /generate, au style de l'aperçu « Mon app » du back office GoodBarber : bordure épaisse
+ * bleu nuit presque noir (#0F1A2E, ≈ 8 px), grands coins arrondis, écran clair, sans encoche, barre d'état ni ombre
+ * marquée (generate.css, section « Téléphone »). La page / garde son propre cadre (.gb-phone).
  */
 export function GbPhoneFrame({ children }: { children?: ReactNode }) {
   return (

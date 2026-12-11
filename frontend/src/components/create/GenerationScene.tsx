@@ -386,7 +386,7 @@ export function GenerationScene(props: GenerationSceneProps) {
               </m.p>
             )}
           </div>}
-          {showSummary && <RunDetails refs={latestArtifacts} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
+          {showSummary && <RunDetails refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
         </div>
       </LayoutGroup>
     </section>

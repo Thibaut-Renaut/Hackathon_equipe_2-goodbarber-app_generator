@@ -43,14 +43,32 @@ describe('récapitulatif des générations enregistrées', () => {
     expect(view.getByText(/Contrastes AA respectés/)).toBeVisible()
     expect(view.getByText('partiellement conforme').parentElement).toHaveTextContent('Website declaration (www.corsica-ferries.fr)')
 
-    const review = within(await screen.findByRole('region', { name: 'To review' }))
-    const groups = review.getAllByRole('region')
-    expect(groups.map(group => group.getAttribute('data-group'))).toEqual(['blocking', 'information', 'suggestions'])
-    expect(review.getAllByRole('listitem')).toHaveLength(6)
+    // « Before you publish » : bloquants visibles, informations à fournir repliées, suggestions dans les détails du run
+    const reviewRegion = await screen.findByRole('region', { name: 'Before you publish' })
+    const review = within(reviewRegion)
+    expect(review.getByRole('heading', { level: 2, name: 'Before you publish' })).toBeVisible()
+    const blocking = within(review.getByRole('region', { name: 'Must fix before publishing' }))
+    expect(blocking.getAllByRole('listitem')).toHaveLength(3)
+    expect(blocking.getAllByRole('listitem')[0]).toBeVisible()
+    const info = reviewRegion.querySelector('details[data-group="information"]')!
+    expect(info).not.toHaveAttribute('open')
+    expect(within(info as HTMLElement).getAllByRole('listitem')[0]).not.toBeVisible()
+    expect(review.queryByText('Suggested improvements')).toBeNull()
+    expect(reviewRegion.querySelector('[data-group="suggestions"]')).toBeNull()
+    fireEvent.click(review.getByText('Information to provide'))
+    expect(info).toHaveAttribute('open')
     for (const toggle of review.getAllByRole('button')) fireEvent.click(toggle)
     expect(review.getByText(/Alimenter ou retirer les rubriques/)).toHaveTextContent('Accueil')
-    expect(review.getByText(/passer le bloc « Photos »/)).toBeVisible()
-    const rows = review.getAllByRole('listitem').map(row => row.textContent!)
+
+    const run = within(screen.getByRole('region', { name: 'Run summary' }))
+    expect(run.getByText(/12 qualified sources/)).toHaveTextContent('12 qualified sources · 1,047 facts · 6 sections created · 47 operations · 16 min 48 s')
+    const suggestions = run.getByRole('region', { name: 'Suggested improvements' })
+    expect(suggestions).not.toBeVisible()
+    fireEvent.click(run.getByText('Run details'))
+    expect(suggestions).toBeVisible()
+    expect(within(suggestions).getByText(/passer le bloc « Photos »/)).toBeVisible()
+    // regroupement des doublons conservé, sur l'ensemble des trois groupes
+    const rows = [...review.getAllByRole('listitem'), ...within(suggestions).getAllByRole('listitem')].map(row => row.textContent!)
     expect(rows.filter(text => /horaires d['’]ouverture/i.test(text))).toHaveLength(1)
     expect(rows.filter(text => /(?:liens?|url).*réservation|lien[s]? profond/i.test(text))).toHaveLength(1)
     expect(rows.filter(text => /informations de contact|fiche de contact|moyens de contact|téléphone.*e-mail/i.test(text))).toHaveLength(1)
@@ -58,10 +76,6 @@ describe('récapitulatif des générations enregistrées', () => {
     // Sharing a booking or photo keyword does not make an integration or editorial task a duplicate.
     expect(rows.some(text => text.includes('Quels systèmes doivent être intégrés'))).toBe(true)
     expect(rows.some(text => text.includes('collection suffisante de photos'))).toBe(true)
-
-    const run = within(screen.getByRole('region', { name: 'Run summary' }))
-    expect(run.getByText(/12 qualified sources/)).toHaveTextContent('12 qualified sources · 1,047 facts · 6 sections created · 47 operations · 16 min 48 s')
-    fireEvent.click(run.getByText('Run details'))
     for (const [label, value] of [['Sections designed','7'], ['Operations verified','47'], ['Operations failed','0'], ['AI cost','$0.18'], ['Preview captures','2']]) {
       expect(run.getByText(label).nextElementSibling).toHaveTextContent(value)
     }
@@ -77,7 +91,7 @@ describe('récapitulatif des générations enregistrées', () => {
     // contrastes mesurés avant l'interruption : affichés ; aucune source détaillée : pas de grille
     expect(view.getByTestId('accessibility-result')).toHaveTextContent('3/3 contrast checks pass WCAG AA')
     expect(view.queryByTestId('source-grid')).toBeNull()
-    expect(screen.queryByRole('region', { name: 'To review' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before you publish' })).toBeNull()
     expect(screen.queryByText('Total cost')).toBeNull()
     expect(await screen.findByText('9 qualified sources · 63 facts')).toBeVisible()
     expect(screen.queryByText('Your app is ready')).toBeNull()

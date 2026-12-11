@@ -4,11 +4,15 @@ import { useDataSource } from '../../data/DataSourceContext'
 import { useRecordedRun } from '../../data/recordedRun'
 import { useRunContext } from '../../data/runContext'
 import { syncCounts } from '../../features/create/finalSummary'
-import type { GoodbarberSyncPlan, QaReport, RunMetrics, SourceRegistry } from '../../types/generated'
+import type { AppBlueprint, GoodbarberSyncPlan, QaReport, RunMetrics, SourceRegistry } from '../../types/generated'
+import { ReviewList } from './ReviewPanel'
+import { useReviewItems } from './useReviewItems'
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
-export function RunDetails({ refs, sectionCount, captureCount }: { refs: Record<string, string>; sectionCount?: number; captureCount?: number }) {
+export function RunDetails({ refs, blueprint, openReviews, sectionCount, captureCount }: {
+  refs: Record<string, string>; blueprint?: AppBlueprint | null; openReviews?: string[]; sectionCount?: number; captureCount?: number
+}) {
   const { projectId } = useRunContext()
   const { source } = useDataSource()
   const recording = useRecordedRun()
@@ -17,6 +21,8 @@ export function RunDetails({ refs, sectionCount, captureCount }: { refs: Record<
   const plan = useArtifactRef<GoodbarberSyncPlan>(refs.goodbarber_sync_plan)
   const totals = useArtifactRef<RunMetrics>(refs.run_metrics).data?.totals
   const sync = syncCounts(plan.data)
+  // suggestions (non bloquantes) : hors de l'affichage principal, dans les détails repliés
+  const suggestions = useReviewItems(refs, blueprint, openReviews).filter(item => item.group === 'suggestions')
   const shots = plan.data?.preview?.screenshot_paths
   const captions: string[] = []
   function count(n: number | undefined, singular: string, plural: string) {
@@ -48,12 +54,16 @@ export function RunDetails({ refs, sectionCount, captureCount }: { refs: Record<
   const captures = shots?.length ?? captureCount
   if (captures != null) details.push(['Preview captures', captures])
 
-  if (!captions.length && !details.length) return null
+  if (!captions.length && !details.length && !suggestions.length) return null
   return <section className="gb-run-details" aria-label="Run summary">
     {captions.length > 0 && <p>{captions.join(' · ')}</p>}
-    {details.length > 0 && <details>
+    {(details.length > 0 || suggestions.length > 0) && <details>
       <summary>Run details</summary>
-      <dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {details.length > 0 && <dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      {suggestions.length > 0 && <section className="gb-run-suggestions" aria-label="Suggested improvements" data-group="suggestions">
+        <h3>Suggested improvements</h3>
+        <ReviewList rows={suggestions} />
+      </section>}
       {source === 'api' && projectId && plan.parsed && shots?.map((_, index) =>
         <a key={index} href={endpoints.syncPlanScreenshot(projectId, plan.parsed!.version, index)} target="_blank" rel="noreferrer">Open capture {index + 1}</a>)}
     </details>}
