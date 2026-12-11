@@ -76,7 +76,7 @@ describe('formulaire en une question à la fois', () => {
     expect(announcement()).toHaveAttribute('aria-live', 'polite')
     expect(announcement()).toHaveTextContent('Étape 1 sur 4 : Comment s’appelle votre app ?')
     expect(screen.getByRole('link', { name: '← Retour aux modèles' })).toHaveAttribute('href', '/')
-    expect(screen.getByText('Données de démo')).toBeInTheDocument()
+    expect(screen.queryByText('Données de démo')).not.toBeInTheDocument()
   })
 
   it('le cylindre s’arrête quand l’onglet est caché', async () => {

@@ -55,7 +55,6 @@ export const plural = (count: number, one: string, many = `${one}s`) => `${forma
 const RAW = {
   /** En-tête de la page. */
   header: {
-    demoBadge: 'Données de démo',
     back: '← Retour aux modèles',
     loadingRecording: 'Chargement de la génération enregistrée…',
     recordingError: 'La génération enregistrée n’a pas pu être chargée.',

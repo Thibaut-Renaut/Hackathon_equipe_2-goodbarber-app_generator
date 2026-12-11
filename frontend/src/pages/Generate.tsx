@@ -144,11 +144,6 @@ function Generate() {
           <GbHeader
             right={
               <div className="gb-gen-header-right">
-                {source === 'fixtures' && (
-                  <span className="gb-demo-badge" title="Cette page rejoue un exemple : aucune app réelle n’est créée.">
-                    {COPY.header.demoBadge}
-                  </span>
-                )}
                 <Link className="gb-back" to="/">
                   {COPY.header.back}
                 </Link>

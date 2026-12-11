@@ -142,7 +142,8 @@ describe('scène de génération, mode Exemples', () => {
     expect(screen.queryByTestId('progress-research')).not.toBeInTheDocument()
     // P10J : plus de fond aurore (fond neutre)
     expect(screen.queryByTestId('aurora')).not.toBeInTheDocument()
-    expect(screen.getByText('Données de démo')).toBeInTheDocument()
+    // aucun badge « Données de démo » (retiré à la demande de Fabien)
+    expect(screen.queryByText('Données de démo')).not.toBeInTheDocument()
     // téléphone : l'app conçue, sans badges d'origine ni outils du Studio
     const phone = await screen.findByRole('region', { name: `Aperçu de votre app «\u00A0${fixtures.appBlueprint.app_identity.name}\u00A0»` })
     expect(screen.queryByRole('switch', { name: 'Afficher les origines' })).not.toBeInTheDocument()

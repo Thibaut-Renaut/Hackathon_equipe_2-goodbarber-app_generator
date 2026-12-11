@@ -18,7 +18,8 @@ describe('mode démo (VITE_DEMO=true)', () => {
     vi.stubGlobal('fetch', fetchSpy)
     const { container } = renderApp('/generate', { source: 'api' })
 
-    expect(await screen.findByText('Données de démo')).toBeVisible()
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByText('Données de démo')).toBeNull()
     await fillAndCreate({ name: 'Corsica Ferries' })
 
     await waitFor(() => expect(container.querySelector('.gb-gen.is-generating')).not.toBeNull())
@@ -31,7 +32,6 @@ describe('mode démo (VITE_DEMO=true)', () => {
     vi.stubGlobal('fetch', fetchSpy)
     renderApp('/generate', { source: 'api' })
 
-    expect(screen.queryByText('Données de démo')).toBeNull()
     await fillAndCreate({ name: 'Hôtel' })
     await waitFor(() => expect(fetchSpy.mock.calls.some(([url]) => String(url).includes('/api/projects'))).toBe(true))
   })
