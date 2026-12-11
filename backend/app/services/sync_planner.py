@@ -89,7 +89,8 @@ MAP_PINS = "cap_maps_list_update_design"
 HERO_TEMPLATE = "cap_widget_article_widget_change_template"
 HERO_SETTINGS = "cap_widget_article_widget_immersive_story_slide_condensed_update_design"
 HERO_CAROUSEL = "GBWidgetContentTemplateTypeImmersiveStorySlideCondensed"
-HERO_IMAGE_EFFECT = {"none": "none", "fade": "opacity", "gradient": "gradient"}
+# registre GoodBarber : image_effect.type ∈ {"", "opacity", "gradient"} ("" = aucun effet)
+HERO_IMAGE_EFFECT = {"none": "", "fade": "opacity", "gradient": "gradient"}
 _FONT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 +\-]*$")
 # Images publiables dans l'app : droits présumés ou établis (les statuts unknown / restricted sont exclus).
 PUBLISHABLE_REUSE = {"licensed", "open_license", "permission_confirmed", "owned_by_entity_presumed"}
