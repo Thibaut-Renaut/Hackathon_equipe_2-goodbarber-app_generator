@@ -321,7 +321,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     expect(screen.queryByTestId('sync-indicator')).toBeNull()
     // fin : téléphone mis en valeur, deux actions
     expect(screen.getByTestId('scene-phone')).toHaveClass('is-highlighted')
-    expect(screen.getByRole('button', { name: 'Ouvrir mon app dans GoodBarber' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Ouvrir mon app dans GoodBarber' })).toHaveAttribute('href', 'https://testhackaton.goodbarber.app/manage/app/design/#')
     expect(screen.getByRole('link', { name: 'Voir comment elle a été construite' })).toBeInTheDocument()
     // les cartes de sources se sont effacées quand la construction a commencé
     expect(screen.queryAllByTestId('source-chip')).toHaveLength(0)

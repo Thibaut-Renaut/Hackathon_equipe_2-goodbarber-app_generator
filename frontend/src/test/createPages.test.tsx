@@ -157,10 +157,10 @@ describe('scène de génération, mode Exemples', () => {
     expect(recorder.beats).toEqual(['info', 'research', 'design', 'review', 'building', 'ready'])
     expect(screen.getByTestId('scene-step')).toHaveTextContent('Étape 5 sur 5 : Prête')
     expect(screen.queryByRole('region', { name: 'Votre app est prête à être vérifiée' })).not.toBeInTheDocument()
-    // exemple : pas de vraie app, le bouton est désactivé avec une explication
-    const open = screen.getByRole('button', { name: 'Ouvrir mon app dans GoodBarber' })
-    expect(open).toBeDisabled()
-    expect(open).toHaveAccessibleDescription('Ceci est un exemple\u00A0: aucune app réelle n’a été créée')
+    // exemple : le bouton ouvre l'app GoodBarber de test (GOODBARBER_APP_URL), dans un nouvel onglet
+    const open = screen.getByRole('link', { name: 'Ouvrir mon app dans GoodBarber' })
+    expect(open).toHaveAttribute('href', 'https://testhackaton.goodbarber.app/manage/app/design/#')
+    expect(open).toHaveAttribute('target', '_blank')
     // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
     const scores = await screen.findByRole('region', { name: 'Score de préparation' })
     // le score arrive d'une requête (fixture résolue au tour suivant) : on attend la valeur, la région s'affiche avant

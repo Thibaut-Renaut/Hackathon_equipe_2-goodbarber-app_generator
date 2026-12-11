@@ -1,6 +1,7 @@
 import { AnimatePresence, LayoutGroup, m, useReducedMotion, type Transition } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { GOODBARBER_APP_URL } from '../../features/create/goodbarberLink'
 import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
 import { useRecordedRun } from '../../data/recordedRun'
@@ -106,13 +107,15 @@ export function GenerationScene(props: GenerationSceneProps) {
   const ready = beat === 'ready'
   const stepIndex = failed ? -1 : beatStepIndex(beat)
   const shownStep = failed ? progress.currentIndex : stepIndex
-  const link = demo ? null : previewUrl
+  // lien d'aperçu du run s'il existe, sinon l'app GoodBarber de test (GOODBARBER_APP_URL)
+  const preview = demo ? null : previewUrl
+  const link = preview ?? GOODBARBER_APP_URL
   const showSummary = ready || props.partialSummary
   const copy = props.partialSummary
     ? TEXT.partial
     : ready && recording
       ? { headline: TEXT.headlines.ready, secondary: TEXT.recorded(blueprint?.app_identity.name ?? null) }
-      : sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
+      : sceneCopy(beat, progress, { demo, previewAvailable: Boolean(preview) })
 
   // artefacts annoncés (lus seulement après leur artifact_created, à la version annoncée)
   const brand = useArtifactRef<BrandDesign>(latestArtifacts.brand_design ?? null)
@@ -202,7 +205,7 @@ export function GenerationScene(props: GenerationSceneProps) {
   // pendant la validation, la carte seule (une seule chose importante à la fois)
   const showEmail = email !== 'hidden' && !showSummary && !failed && beat !== 'review'
   // QR code : un lien réel seulement (aperçu de l'API), ou le lien de vérification en développement
-  const qrUrl = props.devPreviews?.qrUrl ?? safeHttpsUrl(link)
+  const qrUrl = props.devPreviews?.qrUrl ?? safeHttpsUrl(preview)
 
   const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
   const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)

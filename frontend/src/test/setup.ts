@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../data/demoMode'
 import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
@@ -23,6 +24,8 @@ function matches(query: string): boolean {
 /** Globales de test (matchMedia, Image, fetch, stockage, scénario d'exemples) : avant chaque test, et pour un rendu de chauffe (render.tsx). */
 export function installTestGlobals() {
   viewportWidth = 1920
+  // indépendant du frontend/.env local (VITE_DEMO) : les tests qui en ont besoin l'activent eux-mêmes
+  DEMO_MODE.enabled = false
   window.localStorage.clear()
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
