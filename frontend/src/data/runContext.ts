@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { fixtures } from '../fixtures'
+import { useRecordedRun } from './recordedRun'
 import { useDataSource } from './DataSourceContext'
 
 export interface RunContext {
@@ -16,6 +17,8 @@ export interface RunContext {
 export function useRunContext(): RunContext {
   const { source } = useDataSource()
   const [params] = useSearchParams()
+  const recording = useRecordedRun()
+  if (recording) return { projectId: recording.run.project_id, runId: recording.run.run_id }
   if (source === 'fixtures') {
     return { projectId: fixtures.projectIntake.project_id, runId: fixtures.workflowEvent.run_id }
   }

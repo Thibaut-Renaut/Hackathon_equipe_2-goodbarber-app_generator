@@ -200,7 +200,7 @@ function SourceRow({ source }: { source: SourceView }) {
         <Badge tone={STATUS_TONES[source.status ?? ''] ?? 'neutral'}>{labelOf(SOURCE_STATUS_LABELS, source.status) ?? `statut ${NOT_PROVIDED}`}</Badge>
         {source.sourceType === 'open_data' && (
           <Badge tone="ok" icon={<DatabaseIcon size={12} weight="bold" />}>
-            Open data
+            Données ouvertes
           </Badge>
         )}
       </p>

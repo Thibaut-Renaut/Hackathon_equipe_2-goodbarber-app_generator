@@ -19,13 +19,17 @@
 import type { DerivedRunState } from '../run/derive'
 import { readString } from '../run/eventData'
 import type { WorkflowEvent } from '../../types/generated'
+import { COPY } from './copy'
+
+const LABELS = COPY.steps.labels
+const DETAILS = COPY.steps.details
 
 export const CLIENT_STEPS = [
-  { id: 'info', label: 'Your info' },
-  { id: 'research', label: 'Research' },
-  { id: 'design', label: 'Design' },
-  { id: 'building', label: 'Building' },
-  { id: 'ready', label: 'Ready' },
+  { id: 'info', label: LABELS.info },
+  { id: 'research', label: LABELS.research },
+  { id: 'design', label: LABELS.design },
+  { id: 'building', label: LABELS.building },
+  { id: 'ready', label: LABELS.ready },
 ] as const
 
 export type ClientStepId = (typeof CLIENT_STEPS)[number]['id']
@@ -76,7 +80,6 @@ export interface ClientProgress {
 }
 
 const indexOf = (id: ClientStepId) => CLIENT_STEPS.findIndex((step) => step.id === id)
-const plural = (count: number, word: string, pluralWord = `${word}s`) => `${count} ${count === 1 ? word : pluralWord}`
 
 /** Données complémentaires lues hors des événements (artefacts annoncés). */
 export interface ClientProgressExtras {
@@ -151,42 +154,35 @@ export function clientProgress(run: DerivedRunState, events: readonly WorkflowEv
     researchDetails.push(
       hasWebsite
         ? others > 0
-          ? `We found your website and ${plural(others, 'other source')}`
-          : 'We found your website'
-        : `We found ${plural(kept.length, 'source')} about you`,
+          ? DETAILS.siteAndOthers(others)
+          : DETAILS.siteFound
+        : DETAILS.sourcesFound(kept.length),
     )
   }
-  if (counters.documentsStored > 0) researchDetails.push(`We read ${plural(counters.documentsStored, 'page')}`)
-  if (counters.factsExtracted > 0) researchDetails.push(`We noted ${plural(counters.factsExtracted, 'fact')} about you`)
+  if (counters.documentsStored > 0) researchDetails.push(DETAILS.pagesRead(counters.documentsStored))
+  if (counters.factsExtracted > 0) researchDetails.push(DETAILS.factsNoted(counters.factsExtracted))
   if (counters.sourcesRejected > 0) {
-    researchDetails.push(`We set aside ${plural(counters.sourcesRejected, 'source')} that ${counters.sourcesRejected === 1 ? 'was' : 'were'} not about you`)
+    researchDetails.push(DETAILS.sourcesRejected(counters.sourcesRejected))
   }
 
   const designDetails: string[] = []
-  if (completedNodes.has('brand_extraction')) designDetails.push('We picked your colors and fonts')
+  if (completedNodes.has('brand_extraction')) designDetails.push(DETAILS.brandChosen)
   if (typeof extras.sectionCount === 'number' && extras.sectionCount > 0) {
-    designDetails.push(`We organised your app into ${plural(extras.sectionCount, 'section')}`)
+    designDetails.push(DETAILS.sectionsPlanned(extras.sectionCount))
   } else if (completedNodes.has('app_architect')) {
-    designDetails.push('We organised your app into sections')
+    designDetails.push(DETAILS.sectionsPlannedNoCount)
   }
 
   const buildingDetails: string[] = []
-  if (waiting) buildingDetails.push('Your app is ready for review')
-  if (approved) buildingDetails.push('You approved your app')
-  if (changes > 0) buildingDetails.push(`We made ${plural(changes, 'change')} in GoodBarber`)
-  if (previewReady) buildingDetails.push('Your app preview is ready')
+  if (waiting) buildingDetails.push(DETAILS.readyForReview)
+  if (approved) buildingDetails.push(DETAILS.approved)
+  if (changes > 0) buildingDetails.push(DETAILS.changesMade(changes))
+  if (previewReady) buildingDetails.push(DETAILS.previewReady)
 
+  const text = COPY.steps.headlines
   const headlines: Record<ClientStepId, Record<ClientStepStatus, string>> = {
-    info: { pending: 'Tell us who you are', active: 'Reading your details…', done: 'We got your details', failed: 'We could not read your details' },
-    research: { pending: 'We look for you online', active: 'Looking for you online…', done: 'We looked for you online', failed: 'We could not finish looking for you online' },
-    design: { pending: 'We design your app', active: 'Designing your app…', done: 'We designed your app', failed: 'We could not finish designing your app' },
-    building: {
-      pending: 'We build your app in GoodBarber',
-      active: waiting ? 'Waiting for your review' : 'Building your app in GoodBarber…',
-      done: 'We built your app in GoodBarber',
-      failed: 'We could not finish building your app',
-    },
-    ready: { pending: 'Your app will be ready', active: 'Your app has been created in GoodBarber', done: 'Your app is ready', failed: 'Your app is not ready' },
+    ...text,
+    building: { ...text.building, active: waiting ? text.building.waiting : text.building.active },
   }
   const detailsOf: Record<ClientStepId, string[]> = { info: [], research: researchDetails, design: designDetails, building: buildingDetails, ready: [] }
 

@@ -153,3 +153,45 @@ Donnée absente (artefact non annoncé ou non servi, logo en erreur) : l'éléme
 - une route `POST /api/runs/{run_id}/notify` avec `{ "email": "<adresse>" }` → `202` (ou `409` si le run est déjà terminé), l'adresse n'étant ni journalisée ni copiée dans les événements ou les artefacts ;
 - un événement `notification_scheduled` (puis `notification_sent` / `notification_failed`) avec `data: { channel: "email" }` sans l'adresse, pour confirmer au client que l'envoi est bien prévu ;
 - une capacité annoncée par le backend (par exemple `GET /api/health` → `features.email_notifications: true`) pour que le front n'affiche le champ que si l'envoi existe.
+
+Préparé côté front en P10I (`components/create/NotifyEmail.tsx`) : sous le texte de la scène, pendant la génération seulement. **Mode Exemples : toujours affiché, envoi simulé** (aucun appel réseau, aucune adresse gardée ; confirmation « Done, we'll email you when it's ready. »). **Mode API : masqué** tant que `emailWhenReady` est faux. Appel prévu `POST /api/runs/{run_id}/notify` (`api/runs.ts` → `requestReadyEmail`), corps `{ "email": "<adresse>" }`, format vérifié côté front (le backend reste juge). Réponses attendues :
+
+| Code | Sens | Affichage |
+|---|---|---|
+| `202` | envoi prévu | « Sent. We'll email you when your app is ready. » |
+| `409` | run déjà terminé | message d'erreur générique (le client voit déjà l'app) |
+| `422` | adresse refusée | message d'erreur générique |
+
+Vérification du rendu en développement seulement : `/generate?capabilities=email` (envoi simulé, aucun appel réseau).
+
+## 7. Logs simplifiés et silences du backend (`/generate`, P10I)
+
+Sous la phrase de la scène, une ligne courte par événement réel (`features/create/liveLog.ts`) ; quand rien n'arrive, l'étape en cours et son chronomètre (« Organizing your content · 2:41 »), calculé depuis le `ts` de son `node_started`. Aucune ligne n'est ajoutée pendant un silence.
+
+Clés de `data` lues en plus de la section 2 : `sync_operation.data.tool` et `.target` (`section_id` pour `content.add_section`), `facts_extracted.data.unique_facts` (consolidation), `decision_explained.data.create|update|manual` (sync_planner), `decision_explained.data.readiness_score` (qa). Absentes : la ligne est plus générale (« Creating a section ») ou omise.
+
+### Silences mesurés (run `run_01M9HMQHMJ48TJR9QY55AD362T`, `data/imports/events.json`)
+
+| Étape (`node`) | Nom affiché | Durée sans aucun événement |
+|---|---|---|
+| `app_architect` | Designing your app | **194 s** (`node_started` → `decision_explained`) |
+| `content_architecture` | Organizing your content | **164 s** |
+| `semantic_extraction` | Extracting the details | **129 s**, puis 24 `facts_extracted` en 2 s (émis à la fin, pas au fil de l'eau) |
+| `business_dna` | Understanding your business | 49 s |
+| `gap_filler` | Filling the gaps | 42 s |
+| `mobile_strategy` | Planning your app | 41 s |
+| `goodbarber_sync` | Building it in GoodBarber | 31 s, 32 s, 26 s (trois fois, entre deux `sync_operation`) |
+| `source_discovery` | Looking for you online | 29 s, puis 12 `source_discovered` en 0,1 s |
+| `crawl` | Reading your pages | 28 s, puis 10 `document_stored` en 0,1 s |
+
+(`sync_approval` : 131 s, attente du client, pas un silence du backend.) Au total, environ 12 minutes du run se passent sans événement.
+
+### Événements de progression demandés au backend
+
+Sans nouveau type si possible (types existants, `data` enrichi) ; le front les traduit en lignes courtes :
+
+1. **Par page lue** (`crawl`, `source_discovery`) : émettre `document_stored` / `source_discovered` au moment où chaque page ou source est obtenue, pas en lot à la fin.
+2. **Par lot d'extraction** (`semantic_extraction`) : un `facts_extracted` par document **dès qu'il est traité** (`data: { document_id, facts }`), au lieu des 24 événements émis ensemble après 129 s.
+3. **Par appel IA** (`business_dna`, `mobile_strategy`, `content_architecture`, `app_architect`, `gap_filler`) : un événement au début et à la fin de chaque appel, par exemple `decision_explained` (ou un futur type `llm_call`) avec `data: { phase: "started" | "completed", step: "<sous-étape>", index, total }` — jamais de prompt, de contenu ni de secret. Avec `index/total`, le front afficherait « Designing your app · 2 of 4 ».
+4. **Par sous-étape longue** d'`app_architect` et `content_architecture` (194 s et 164 s) : au moins un événement intermédiaire (plan des rubriques choisi, contenus rédigés par rubrique).
+5. **`goodbarber_sync`** : un événement au démarrage de chaque opération lente (`sync_operation` avec `status: "running"`), pour expliquer les attentes de 30 s.

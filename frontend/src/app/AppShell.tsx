@@ -7,10 +7,12 @@ import { SampleDataBanner } from '../components/SampleDataBanner'
 import { cn } from '../components/ui/cn'
 import { useDataSource } from '../data/DataSourceContext'
 import { NAV_ITEMS } from './navigation'
+import { DOCUMENT_TITLES, useDocumentTitle } from './useDocumentTitle'
 
 export function AppShell() {
   const { source, setSource } = useDataSource()
   const { pathname, search } = useLocation()
+  useDocumentTitle(DOCUMENT_TITLES.studio)
   // /studio/_ui (revue visuelle) n'affiche aucune donnée métier : pas de bandeau « Données d'exemple ».
   const showSampleBanner = source === 'fixtures' && pathname !== '/studio/_ui'
   return (
@@ -24,7 +26,7 @@ export function AppShell() {
       <header className="border-b border-line bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
           <p className="font-display text-xl font-semibold tracking-tight text-ink">
-            GoodBarber AI Builder <span className="font-normal text-ink-faint">· Studio</span>
+            Générateur d’app GoodBarber <span className="font-normal text-ink-faint">· Studio</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {/* P10D : le Studio est la vue « coulisses » ; le client passe par / puis /generate */}

@@ -1,12 +1,15 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppColumn } from '../components/studio/AppColumn'
 import { deriveRunState } from '../features/run/derive'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { WorkflowEvent } from '../types/generated'
-import { renderApp, renderWithProviders } from './render'
+import { renderApp, renderWithProviders, preload } from './render'
 import { setViewportWidth } from './setup'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 const PREVIEW_INDEX = DEMO_RUN_SCENARIO.findIndex((event) => event.type === 'preview_updated')
 const BLUEPRINT_INDEX = DEMO_RUN_SCENARIO.findIndex((event) => event.artifact_ref === 'app_blueprint:v1')
@@ -108,14 +111,14 @@ describe('Studio : colonne App pendant le rejeu', () => {
   it('tablette : frise et coût repliés sur une ligne, dépliable', async () => {
     setViewportWidth(820)
     renderApp('/studio?replay=instant')
-    const summary = await screen.findByRole('region', { name: 'Résumé du run' })
-    expect(await within(summary).findByTestId('summary-step')).toHaveTextContent('run terminé')
+    const summary = await screen.findByRole('region', { name: 'Résumé de la génération' })
+    expect(await within(summary).findByTestId('summary-step')).toHaveTextContent('génération terminée')
     expect(within(summary).getByText('6 min 30 s')).toBeInTheDocument()
     expect(within(summary).getByTestId('summary-cost')).toHaveTextContent('non calculé')
-    expect(screen.queryByRole('list', { name: 'Étapes du run' })).not.toBeInTheDocument()
-    const toggle = within(summary).getByRole('button', { name: 'Détail du run' })
+    expect(screen.queryByRole('list', { name: 'Étapes de la génération' })).not.toBeInTheDocument()
+    const toggle = within(summary).getByRole('button', { name: 'Détail de la génération' })
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('list', { name: 'Étapes du run' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Étapes de la génération' })).toBeInTheDocument()
   })
 })

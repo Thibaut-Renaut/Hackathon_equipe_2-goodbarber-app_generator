@@ -4,6 +4,10 @@ import { MAX_REFERENCES, type IntakeForm } from '../../features/create/intake'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, RECAP_STEP, RECAP_TITLE, recapValue, stepAnnouncement, stepError, stepValue } from '../../features/create/steps'
 import { CylinderBackground } from './CylinderBackground'
 import { StepInput } from './StepInput'
+import { tween } from '../../features/create/motionTokens'
+import { COPY } from '../../features/create/copy'
+
+const TEXT = COPY.form
 
 export interface OneStepFormProps {
   form: IntakeForm
@@ -159,8 +163,8 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
   const messageId = `${ids}-msg`
   const hintId = `${ids}-hint`
   const fullLinks = Boolean(current?.multiple) && form.references.length >= MAX_REFERENCES
-  const message = error ?? (fullLinks ? `You can add up to ${MAX_REFERENCES} links.` : current?.hint && !(current.multiple && form.references.length > 0) ? current.hint : null)
-  const titleTransition = reduce ? { duration: 0.2 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }
+  const message = error ?? (fullLinks ? TEXT.errors.tooManyLinks(MAX_REFERENCES) : current?.hint && !(current.multiple && form.references.length > 0) ? current.hint : null)
+  const titleTransition = tween('base', reduce)
   const titleMotion = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -18 } }
 
   const nav = (
@@ -168,7 +172,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
       <div className="gb-onestep-nav-side">
         {step > 0 && (
           <button type="button" className="gb-onestep-link" onClick={() => goTo(step - 1)}>
-            ← Back
+            {TEXT.back}
           </button>
         )}
       </div>
@@ -176,7 +180,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
       <div className="gb-onestep-nav-side is-end">
         {current?.multiple && (
           <button type="button" className="gb-onestep-link" onClick={() => goForward(step + 1)}>
-            {form.references.length > 0 || draft.trim() ? 'Continue →' : 'Skip →'}
+            {form.references.length > 0 || draft.trim() ? TEXT.continue : TEXT.skip}
           </button>
         )}
       </div>
@@ -211,7 +215,7 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
                 onValueChange={setValue}
                 placeholders={current.placeholders}
                 onSubmit={submitStep}
-                submitLabel={current.multiple ? 'Add this link' : 'Next question'}
+                submitLabel={current.multiple ? TEXT.addLink : TEXT.nextQuestion}
                 type={current.input.type}
                 inputMode={current.input.inputMode}
                 autoComplete={current.input.autoComplete}
@@ -228,18 +232,18 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
                 <div className="gb-onestep-tags-slot">
                   {current.multiple && (
                     <span id={hintId} className="sr-only">
-                      Press Enter or comma to add a link. Press Enter in the empty field to continue. Press Backspace in the empty field to remove the last link.
+                      {TEXT.linksKeyboardHint}
                     </span>
                   )}
                   {current.multiple && form.references.length > 0 && (
-                    <ul className="gb-onestep-tags" aria-label="Links added">
+                    <ul className="gb-onestep-tags" aria-label={TEXT.linksAdded}>
                       {form.references.map((tag, index) => (
                         <li key={tag} className="gb-tag" title={tag}>
                           <span className="gb-tag-text">{display(tag)}</span>
                           <button
                             type="button"
                             className="gb-tag-remove"
-                            aria-label={`Remove ${display(tag)}`}
+                            aria-label={TEXT.removeLink(display(tag))}
                             onClick={() => {
                               onChange({ ...form, references: form.references.filter((_, i) => i !== index) })
                               inputRef.current?.focus()
@@ -258,21 +262,21 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
             </>
           ) : (
             <div className="gb-onestep-recap">
-              <ul className="gb-recap" aria-label="Your answers">
+              <ul className="gb-recap" aria-label={TEXT.recapList}>
                 {FORM_STEPS.map((item, index) => (
                   <li key={item.id}>
-                    <button type="button" className="gb-recap-row" onClick={() => goTo(index)} aria-label={`${item.label}: ${recapValue(item.id, form)}. Edit`}>
+                    <button type="button" className="gb-recap-row" onClick={() => goTo(index)} aria-label={TEXT.recapRow(item.label, recapValue(item.id, form))}>
                       <span className="gb-recap-label">{item.label}</span>
                       <span className="gb-recap-value">{recapValue(item.id, form)}</span>
                       <span className="gb-recap-edit" aria-hidden="true">
-                        Edit
+                        {TEXT.recapEdit}
                       </span>
                     </button>
                   </li>
                 ))}
               </ul>
               <button ref={createRef} type="button" className="gb-next gb-onestep-create" onClick={create} disabled={launching}>
-                {launching ? 'Starting…' : 'Create my app'}
+                {launching ? TEXT.launching : TEXT.create}
               </button>
               <p className="gb-onestep-msg is-error">{launchError && <span role="alert">{launchError}</span>}</p>
               {nav}
@@ -289,9 +293,9 @@ export function OneStepForm({ form, onChange, initialStep, launching, launchErro
  * glisse), un par question plus le récapitulatif. Les étapes déjà atteintes sont des boutons ; les suivantes non.
  */
 function StepDots({ step, reached, onSelect, reduce }: { step: number; reached: number; onSelect: (step: number) => void; reduce: boolean }) {
-  const names = [...FORM_STEPS.map((item, index) => `Step ${index + 1}: ${item.label}`), 'Review your answers']
+  const names = [...FORM_STEPS.map((item, index) => TEXT.dotStep(index + 1, item.label)), TEXT.dotRecap]
   return (
-    <nav className="gb-scene-dots gb-onestep-dots" aria-label="Form steps">
+    <nav className="gb-scene-dots gb-onestep-dots" aria-label={TEXT.dotsLabel}>
       {names.map((name, index) => {
         const reachable = index <= reached && index !== step
         return (
@@ -306,7 +310,7 @@ function StepDots({ step, reached, onSelect, reduce }: { step: number; reached: 
           />
         )
       })}
-      <m.span className="gb-scene-dot-current" aria-hidden="true" initial={false} animate={{ x: step * 20 }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 30 }} />
+      <m.span className="gb-scene-dot-current" aria-hidden="true" initial={false} animate={{ x: step * 20 }} transition={tween('base', reduce)} />
     </nav>
   )
 }

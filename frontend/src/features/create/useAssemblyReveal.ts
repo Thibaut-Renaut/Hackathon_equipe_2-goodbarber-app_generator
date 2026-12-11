@@ -9,7 +9,7 @@ const CHANNELS: RevealStep['channel'][] = ['sources', 'phone', 'dock']
  * durée de maintien de ce qui est affiché). Purement visuel : le run n'est jamais ralenti.
  * `gapMs` = 0 et délais de ASSEMBLY_PACING à 0 : tout est montré aux rendus suivants (tests).
  */
-export function useAssemblyReveal(data: AssemblyData, gates: RevealGates, gapMs: number): Reveal {
+export function useAssemblyReveal(data: AssemblyData, gates: RevealGates, gapMs: number, instant = false): Reveal {
   const [reveal, setReveal] = useState<Reveal>(INITIAL_REVEAL)
   const lastAt = useRef<Record<RevealStep['channel'], number>>({ sources: 0, phone: 0, dock: 0 })
   // dernières données reçues, relues au déclenchement des minuteurs
@@ -22,6 +22,7 @@ export function useAssemblyReveal(data: AssemblyData, gates: RevealGates, gapMs:
   const key = CHANNELS.map((channel) => nextRevealStep(reveal, data, gates, channel)?.kind ?? '-').join('|')
 
   useEffect(() => {
+    if (instant) return
     const timers = CHANNELS.flatMap((channel) => {
       const step = nextRevealStep(reveal, latest.current.data, latest.current.gates, channel)
       if (!step) return []
@@ -42,7 +43,8 @@ export function useAssemblyReveal(data: AssemblyData, gates: RevealGates, gapMs:
       ]
     })
     return () => timers.forEach(clearTimeout)
-  }, [key, gapMs, reveal])
+  }, [key, gapMs, reveal, instant])
 
-  return reveal
+  if (!instant) return reveal
+  return { ...INITIAL_REVEAL, palette: 'applied', font: 'applied', headline: 'docked', sections: data.sections.length, handoff: gates.phoneReady }
 }

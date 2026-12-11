@@ -14,16 +14,16 @@ import {
 } from '../features/create/templates'
 
 const STEPS: GbStep[] = [
-  { label: 'Start', state: 'active' },
-  { label: 'Look', state: 'pending' },
+  { label: 'App', state: 'active' },
+  { label: 'Style', state: 'pending' },
   { label: 'Navigation', state: 'pending' },
-  { label: 'Name', state: 'pending' },
-  { label: 'Account', state: 'pending' },
+  { label: 'Nom', state: 'pending' },
+  { label: 'Compte', state: 'pending' },
 ]
 
 /**
- * Page 1 (`/`) : reproduction de https://www.goodbarber.com/create/templates/ (autorisée pour le hackathon).
- * Seul ajout : le bouton « Already online? Generate your app automatically → » vers /generate.
+ * Page 1 (`/`) : reproduction de https://fr.goodbarber.com/create/templates/ (autorisée pour le hackathon), textes de la version française.
+ * Seul ajout : le bouton « Déjà en ligne ? Générez votre app automatiquement → » vers /generate.
  * Les cartes sont mélangées à chaque chargement, comme sur la référence ; `?order=fixed` garde l'ordre du fichier
  * de données (tests) et `?order=<id,id,…>` impose un ordre précis (captures côte à côte avec la référence).
  */
@@ -44,11 +44,11 @@ export default function CreateTemplatesPage() {
             <img
               className="gb-preview-img"
               src={templateAssets(selected.id).preview}
-              alt={`Preview of the ${selected.title} app template`}
+              alt={`Aperçu du modèle d’app ${selected.title}`}
               data-testid="template-preview"
             />
           ) : (
-            <GbPhonePlaceholder label="Choose an app type to start" />
+            <GbPhonePlaceholder label="Choisissez un type d'app pour commencer" />
           )}
         </GbPhone>
       }
@@ -56,7 +56,7 @@ export default function CreateTemplatesPage() {
         selected && (
           <GbFooter>
             <a className="gb-next" href={GOODBARBER_CREATE_URL}>
-              Next
+              Suivant
             </a>
           </GbFooter>
         )
@@ -64,11 +64,11 @@ export default function CreateTemplatesPage() {
     >
       <section className="gb-intro">
         <h1 className="gb-title">
-          What kind of app are you <b>building</b>?
+          Quelle app voulez-vous <b>créer</b> ?
         </h1>
-        <p className="gb-description">Pick the closest match. We'll set up the right screens and a starting look for you. You can change everything next.</p>
+        <p className="gb-description">Choisissez ce qui s'en rapproche le plus. On met en place les bons écrans et un style de départ. Vous pourrez tout modifier ensuite.</p>
         <Link className="gb-generate-link" to="/generate">
-          Already online? Generate your app automatically
+          Déjà en ligne ? Générez votre app automatiquement
           <span className="gb-arrow" aria-hidden="true" />
         </Link>
         <div className="gb-platforms">
@@ -78,7 +78,7 @@ export default function CreateTemplatesPage() {
         </div>
       </section>
 
-      <div className="gb-filters" role="group" aria-label="Filter app types">
+      <div className="gb-filters" role="group" aria-label="Filtrer les types d’app">
         {TEMPLATE_FILTERS.map(({ id, label }) => (
           <button key={id} type="button" className={cn('gb-filter', filter === id && 'is-active')} aria-pressed={filter === id} onClick={() => setFilter(id)}>
             {label}
@@ -86,7 +86,7 @@ export default function CreateTemplatesPage() {
         ))}
       </div>
 
-      <ul className="gb-grid" aria-label="App types">
+      <ul className="gb-grid" aria-label="Types d’app">
         {templates
           .filter((template) => matchesFilter(template, filter))
           .map((template) => (

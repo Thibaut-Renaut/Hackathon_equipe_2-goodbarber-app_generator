@@ -14,6 +14,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type FormEvent, type KeyboardEvent, type RefObject } from 'react'
 import { ONE_STEP } from '../../features/create/stage'
 import { useDocumentVisible } from './useDocumentVisible'
+import { tween } from '../../features/create/motionTokens'
 
 export interface StepInputProps {
   id: string
@@ -140,7 +141,7 @@ export function StepInput({
               initial={{ opacity: 0, y: reduce ? 0 : 18 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : -18 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
+              transition={tween('base', reduce)}
             >
               {placeholder}
             </m.span>

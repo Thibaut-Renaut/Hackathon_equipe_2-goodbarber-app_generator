@@ -105,7 +105,7 @@ export default function UiShowcasePage() {
           />
         </Section>
 
-        <Section title="Tooltip">
+        <Section title="Info-bulle">
           <Tooltip content="Explication courte, au survol et au focus clavier.">
             <Button variant="secondary" icon={<InfoIcon />}>
               Survoler ou tabuler

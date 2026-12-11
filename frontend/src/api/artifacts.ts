@@ -33,12 +33,12 @@ export type ArtifactKind = keyof ArtifactTypes
 export const ARTIFACT_LABELS: Record<ArtifactKind, string> = {
   project_intake: 'Saisie du projet',
   source_registry: 'Registre des sources',
-  business_dna: 'Business DNA',
+  business_dna: 'ADN de l’activité',
   brand_design: 'Charte graphique',
   app_blueprint: 'Blueprint de l’app',
   goodbarber_sync_plan: 'Plan de synchronisation',
   qa_report: 'Rapport QA',
-  run_metrics: 'Temps et coût du run',
+  run_metrics: 'Temps et coût de la génération',
 }
 
 /** Fixture correspondant à chaque artefact (mode « Exemples »). */

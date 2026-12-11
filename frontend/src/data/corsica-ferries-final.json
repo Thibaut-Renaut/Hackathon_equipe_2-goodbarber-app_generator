@@ -1,0 +1,3691 @@
+{
+  "run": {
+    "run_id": "run_01M9HMQHMJ48TJR9QY55AD362T",
+    "project_id": "prj_01M9HMQHJDPZESXJEAEZK6TPBB",
+    "status": "completed"
+  },
+  "schema_version": "2.0.0",
+  "events": [
+    {
+      "seq": 1,
+      "ts": "2026-12-11T04:10:40.151198Z",
+      "type": "run_started",
+      "node": "pipeline",
+      "message": "Run démarré pour prj_01M9HMQHJDPZESXJEAEZK6TPBB"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-12-11T04:10:40.280661Z",
+      "type": "node_started",
+      "node": "intake",
+      "message": "Début : intake"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-12-11T04:10:40.296004Z",
+      "type": "artifact_created",
+      "node": "intake",
+      "message": "Artefact project_intake:v1",
+      "artifact_ref": "project_intake:v1"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-12-11T04:10:40.299665Z",
+      "type": "node_completed",
+      "node": "intake",
+      "message": "Fin : intake",
+      "artifact_ref": "project_intake:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 5,
+      "ts": "2026-12-11T04:10:40.306949Z",
+      "type": "node_started",
+      "node": "goodbarber_capabilities",
+      "message": "Début : goodbarber_capabilities"
+    },
+    {
+      "seq": 6,
+      "ts": "2026-12-11T04:10:40.433251Z",
+      "type": "artifact_created",
+      "node": "goodbarber_capabilities",
+      "message": "Artefact goodbarber_capabilities:v1",
+      "artifact_ref": "goodbarber_capabilities:v1"
+    },
+    {
+      "seq": 7,
+      "ts": "2026-12-11T04:10:40.435914Z",
+      "type": "node_completed",
+      "node": "goodbarber_capabilities",
+      "message": "Fin : goodbarber_capabilities",
+      "artifact_ref": "goodbarber_capabilities:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 8,
+      "ts": "2026-12-11T04:10:40.443177Z",
+      "type": "node_started",
+      "node": "source_discovery",
+      "message": "Début : source_discovery"
+    },
+    {
+      "seq": 9,
+      "ts": "2026-12-11T04:11:09.309515Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source official_website : corsica-ferries.fr (confirmed_official)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61M4",
+        "url": "https://www.corsica-ferries.fr"
+      }
+    },
+    {
+      "seq": 10,
+      "ts": "2026-12-11T04:11:09.314661Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source social_profile : facebook.com (likely_official)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61M5",
+        "url": "https://www.facebook.com"
+      }
+    },
+    {
+      "seq": 11,
+      "ts": "2026-12-11T04:11:09.321187Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source social_profile : instagram.com (likely_official)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61M7",
+        "url": "https://www.instagram.com"
+      }
+    },
+    {
+      "seq": 12,
+      "ts": "2026-12-11T04:11:09.330378Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source review_platform : fr.trustpilot.com (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MA",
+        "url": "https://fr.trustpilot.com"
+      }
+    },
+    {
+      "seq": 13,
+      "ts": "2026-12-11T04:11:09.341334Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source other : corsica-ferries.co.uk (unknown)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61ME",
+        "url": "https://www.corsica-ferries.co.uk"
+      }
+    },
+    {
+      "seq": 14,
+      "ts": "2026-12-11T04:11:09.351947Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source press : tourmag.com (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MJ",
+        "url": "https://www.tourmag.com"
+      }
+    },
+    {
+      "seq": 15,
+      "ts": "2026-12-11T04:11:09.356407Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source directory : visit-corsica.com (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MK",
+        "url": "https://www.visit-corsica.com"
+      }
+    },
+    {
+      "seq": 16,
+      "ts": "2026-12-11T04:11:09.361919Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source booking_platform : directferries.com (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MM",
+        "url": "https://www.directferries.com"
+      }
+    },
+    {
+      "seq": 17,
+      "ts": "2026-12-11T04:11:09.369319Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source press : midilibre.fr (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MQ",
+        "url": "https://www.midilibre.fr"
+      }
+    },
+    {
+      "seq": 18,
+      "ts": "2026-12-11T04:11:09.379342Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source other : atc.corsica (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MV",
+        "url": "https://www.atc.corsica"
+      }
+    },
+    {
+      "seq": 19,
+      "ts": "2026-12-11T04:11:09.385653Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source other : corsica-ferries.co.uk (unknown)",
+      "data": {
+        "source_id": "src_01M9HMRE3576DM5DXZG4PA61MX",
+        "url": "https://www.corsica-ferries.co.uk"
+      }
+    },
+    {
+      "seq": 20,
+      "ts": "2026-12-11T04:11:09.390054Z",
+      "type": "source_discovered",
+      "node": "source_discovery",
+      "message": "Source open_data : data.corsica (third_party)",
+      "data": {
+        "source_id": "src_01M9HMRDZZTZ7M2TYPXX4BDS5E",
+        "url": "https://data.corsica"
+      }
+    },
+    {
+      "seq": 21,
+      "ts": "2026-12-11T04:11:09.451414Z",
+      "type": "artifact_created",
+      "node": "source_discovery",
+      "message": "Artefact source_registry:v1",
+      "artifact_ref": "source_registry:v1"
+    },
+    {
+      "seq": 22,
+      "ts": "2026-12-11T04:11:09.454626Z",
+      "type": "node_completed",
+      "node": "source_discovery",
+      "message": "Fin : source_discovery",
+      "artifact_ref": "source_registry:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 23,
+      "ts": "2026-12-11T04:11:09.460217Z",
+      "type": "node_started",
+      "node": "crawl_plan",
+      "message": "Début : crawl_plan"
+    },
+    {
+      "seq": 24,
+      "ts": "2026-12-11T04:11:10.341528Z",
+      "type": "node_completed",
+      "node": "crawl_plan",
+      "message": "Fin : crawl_plan",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 25,
+      "ts": "2026-12-11T04:11:10.348589Z",
+      "type": "node_started",
+      "node": "crawl",
+      "message": "Début : crawl"
+    },
+    {
+      "seq": 26,
+      "ts": "2026-12-11T04:11:17.796418Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page tierce : https://www.corsica-ferries.co.uk",
+      "data": {
+        "document_id": "doc_01M9HMRFZ5HHAJY4M2651NS7MJ"
+      }
+    },
+    {
+      "seq": 27,
+      "ts": "2026-12-11T04:11:17.809762Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page tierce : https://www.corsica-ferries.co.uk",
+      "data": {
+        "document_id": "doc_01M9HMRPCRP9TRD85Q6S4Y02Z7"
+      }
+    },
+    {
+      "seq": 28,
+      "ts": "2026-12-11T04:11:17.823292Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page tierce : https://www.visit-corsica.com",
+      "data": {
+        "document_id": "doc_01M9HMRGMXFG36XTPPF4MQMSYJ"
+      }
+    },
+    {
+      "seq": 29,
+      "ts": "2026-12-11T04:11:17.832992Z",
+      "type": "warning",
+      "node": "crawl",
+      "message": "firecrawl : HTTP 403 (clé invalide ou droits) {\"success\":false,\"error\":\"We apologize for the inconvenience but we do not support this site. If you are part of an enterprise and want to have a further conversation about this, please contact our sales team here: https://www.firecrawl.dev",
+      "data": {
+        "code": "auth_error"
+      }
+    },
+    {
+      "seq": 30,
+      "ts": "2026-12-11T04:11:17.845401Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page tierce : https://fr.trustpilot.com",
+      "data": {
+        "document_id": "doc_01M9HMRG6GDG5SG5P8HS9CPE23"
+      }
+    },
+    {
+      "seq": 31,
+      "ts": "2026-12-11T04:11:46.394891Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ84S7VXSPVXFCA2H89W"
+      }
+    },
+    {
+      "seq": 32,
+      "ts": "2026-12-11T04:11:46.400944Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ8DX6SVG2WJAAHDNWPJ"
+      }
+    },
+    {
+      "seq": 33,
+      "ts": "2026-12-11T04:11:46.407193Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ8NRJ7QT2HMN8H3052N"
+      }
+    },
+    {
+      "seq": 34,
+      "ts": "2026-12-11T04:11:46.412228Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ8W00KPHVFKEHVJ11TC"
+      }
+    },
+    {
+      "seq": 35,
+      "ts": "2026-12-11T04:11:46.417827Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ95Q7TTMGMH9SC7A5ZH"
+      }
+    },
+    {
+      "seq": 36,
+      "ts": "2026-12-11T04:11:46.423800Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ9C4MH71WWMKYNM4HC8"
+      }
+    },
+    {
+      "seq": 37,
+      "ts": "2026-12-11T04:11:46.429782Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ9NBT2D62Z2412JX058"
+      }
+    },
+    {
+      "seq": 38,
+      "ts": "2026-12-11T04:11:46.434834Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJ9X7WGZQHSGT94YQG9X"
+      }
+    },
+    {
+      "seq": 39,
+      "ts": "2026-12-11T04:11:46.441233Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJA697QXV4281A9KMH1R"
+      }
+    },
+    {
+      "seq": 40,
+      "ts": "2026-12-11T04:11:46.448237Z",
+      "type": "document_stored",
+      "node": "crawl",
+      "message": "Page : https://www.corsica-ferries.fr",
+      "data": {
+        "document_id": "doc_01M9HMSJAED52R15FFZG5G4EPP"
+      }
+    },
+    {
+      "seq": 41,
+      "ts": "2026-12-11T04:11:46.497964Z",
+      "type": "artifact_created",
+      "node": "crawl",
+      "message": "Artefact source_registry:v2",
+      "artifact_ref": "source_registry:v2"
+    },
+    {
+      "seq": 42,
+      "ts": "2026-12-11T04:11:46.500343Z",
+      "type": "artifact_created",
+      "node": "crawl",
+      "message": "Artefact crawl_report:v9",
+      "artifact_ref": "crawl_report:v9"
+    },
+    {
+      "seq": 43,
+      "ts": "2026-12-11T04:11:46.504120Z",
+      "type": "node_completed",
+      "node": "crawl",
+      "message": "Fin : crawl",
+      "artifact_ref": "crawl_report:v9",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 44,
+      "ts": "2026-12-11T04:11:46.510802Z",
+      "type": "node_started",
+      "node": "mechanical_extraction",
+      "message": "Début : mechanical_extraction"
+    },
+    {
+      "seq": 45,
+      "ts": "2026-12-11T04:11:48.016938Z",
+      "type": "facts_extracted",
+      "node": "mechanical_extraction",
+      "message": "63 fait(s) mécanique(s)",
+      "data": {
+        "facts": 63
+      }
+    },
+    {
+      "seq": 46,
+      "ts": "2026-12-11T04:11:48.078595Z",
+      "type": "artifact_created",
+      "node": "mechanical_extraction",
+      "message": "Artefact asset_inventory:v1",
+      "artifact_ref": "asset_inventory:v1"
+    },
+    {
+      "seq": 47,
+      "ts": "2026-12-11T04:11:48.081411Z",
+      "type": "node_completed",
+      "node": "mechanical_extraction",
+      "message": "Fin : mechanical_extraction",
+      "artifact_ref": "asset_inventory:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 48,
+      "ts": "2026-12-11T04:11:48.087510Z",
+      "type": "node_started",
+      "node": "brand_extraction",
+      "message": "Début : brand_extraction"
+    },
+    {
+      "seq": 49,
+      "ts": "2026-12-11T04:11:48.121218Z",
+      "type": "node_started",
+      "node": "semantic_extraction",
+      "message": "Début : semantic_extraction"
+    },
+    {
+      "seq": 50,
+      "ts": "2026-12-11T04:11:52.894098Z",
+      "type": "warning",
+      "node": "brand_extraction",
+      "message": "Agent brand : aucune page mesurée, charte minimale",
+      "data": {
+        "code": "provider_error"
+      }
+    },
+    {
+      "seq": 51,
+      "ts": "2026-12-11T04:12:02.254093Z",
+      "type": "warning",
+      "node": "brand_extraction",
+      "message": "playwright : HTTP 403 sur https://www.corsica-ferries.fr",
+      "data": {
+        "code": "blocked_by_site"
+      }
+    },
+    {
+      "seq": 52,
+      "ts": "2026-12-11T04:12:02.282834Z",
+      "type": "artifact_created",
+      "node": "brand_extraction",
+      "message": "Artefact brand_design:v1",
+      "artifact_ref": "brand_design:v1"
+    },
+    {
+      "seq": 53,
+      "ts": "2026-12-11T04:12:02.287506Z",
+      "type": "node_completed",
+      "node": "brand_extraction",
+      "message": "Fin : brand_extraction",
+      "artifact_ref": "brand_design:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 54,
+      "ts": "2026-12-11T04:13:57.448371Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "36 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v1",
+      "data": {
+        "facts": 36
+      }
+    },
+    {
+      "seq": 55,
+      "ts": "2026-12-11T04:13:57.549633Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "26 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v2",
+      "data": {
+        "facts": 26
+      }
+    },
+    {
+      "seq": 56,
+      "ts": "2026-12-11T04:13:57.677724Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "37 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v3",
+      "data": {
+        "facts": 37
+      }
+    },
+    {
+      "seq": 57,
+      "ts": "2026-12-11T04:13:57.891274Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "75 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v4",
+      "data": {
+        "facts": 75
+      }
+    },
+    {
+      "seq": 58,
+      "ts": "2026-12-11T04:13:58.127552Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "81 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v5",
+      "data": {
+        "facts": 81
+      }
+    },
+    {
+      "seq": 59,
+      "ts": "2026-12-11T04:13:58.345760Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "76 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v6",
+      "data": {
+        "facts": 76
+      }
+    },
+    {
+      "seq": 60,
+      "ts": "2026-12-11T04:13:58.543578Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "61 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v7",
+      "data": {
+        "facts": 61
+      }
+    },
+    {
+      "seq": 61,
+      "ts": "2026-12-11T04:13:58.654546Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "34 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v8",
+      "data": {
+        "facts": 34
+      }
+    },
+    {
+      "seq": 62,
+      "ts": "2026-12-11T04:13:58.762975Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "29 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v9",
+      "data": {
+        "facts": 29
+      }
+    },
+    {
+      "seq": 63,
+      "ts": "2026-12-11T04:13:58.974180Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "66 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v10",
+      "data": {
+        "facts": 66
+      }
+    },
+    {
+      "seq": 64,
+      "ts": "2026-12-11T04:13:59.070095Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "28 fait(s) sur https://data.corsica",
+      "artifact_ref": "extraction_batch:v11",
+      "data": {
+        "facts": 28
+      }
+    },
+    {
+      "seq": 65,
+      "ts": "2026-12-11T04:13:59.120239Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "10 fait(s) sur https://data.corsica",
+      "artifact_ref": "extraction_batch:v12",
+      "data": {
+        "facts": 10
+      }
+    },
+    {
+      "seq": 66,
+      "ts": "2026-12-11T04:13:59.164435Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "10 fait(s) sur https://data.corsica",
+      "artifact_ref": "extraction_batch:v13",
+      "data": {
+        "facts": 10
+      }
+    },
+    {
+      "seq": 67,
+      "ts": "2026-12-11T04:13:59.361827Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "68 fait(s) sur https://www.corsica-ferries.co.uk",
+      "artifact_ref": "extraction_batch:v14",
+      "data": {
+        "facts": 68
+      }
+    },
+    {
+      "seq": 68,
+      "ts": "2026-12-11T04:13:59.453330Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "24 fait(s) sur https://www.corsica-ferries.co.uk",
+      "artifact_ref": "extraction_batch:v15",
+      "data": {
+        "facts": 24
+      }
+    },
+    {
+      "seq": 69,
+      "ts": "2026-12-11T04:13:59.471616Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "0 fait(s) sur https://www.visit-corsica.com",
+      "artifact_ref": "extraction_batch:v16",
+      "data": {
+        "facts": 0
+      }
+    },
+    {
+      "seq": 70,
+      "ts": "2026-12-11T04:13:59.560612Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "22 fait(s) sur https://fr.trustpilot.com",
+      "artifact_ref": "extraction_batch:v17",
+      "data": {
+        "facts": 22
+      }
+    },
+    {
+      "seq": 71,
+      "ts": "2026-12-11T04:13:59.793176Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "77 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v18",
+      "data": {
+        "facts": 77
+      }
+    },
+    {
+      "seq": 72,
+      "ts": "2026-12-11T04:13:59.861791Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "17 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v19",
+      "data": {
+        "facts": 17
+      }
+    },
+    {
+      "seq": 73,
+      "ts": "2026-12-11T04:13:59.904910Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "7 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v20",
+      "data": {
+        "facts": 7
+      }
+    },
+    {
+      "seq": 74,
+      "ts": "2026-12-11T04:14:00.070955Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "49 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v21",
+      "data": {
+        "facts": 49
+      }
+    },
+    {
+      "seq": 75,
+      "ts": "2026-12-11T04:14:00.154395Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "23 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v22",
+      "data": {
+        "facts": 23
+      }
+    },
+    {
+      "seq": 76,
+      "ts": "2026-12-11T04:14:00.261919Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "32 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v23",
+      "data": {
+        "facts": 32
+      }
+    },
+    {
+      "seq": 77,
+      "ts": "2026-12-11T04:14:00.372654Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "30 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v24",
+      "data": {
+        "facts": 30
+      }
+    },
+    {
+      "seq": 78,
+      "ts": "2026-12-11T04:14:00.556113Z",
+      "type": "facts_extracted",
+      "node": "semantic_extraction",
+      "message": "47 fait(s) sur https://www.corsica-ferries.fr",
+      "artifact_ref": "extraction_batch:v25",
+      "data": {
+        "facts": 47
+      }
+    },
+    {
+      "seq": 79,
+      "ts": "2026-12-11T04:14:00.614441Z",
+      "type": "node_completed",
+      "node": "semantic_extraction",
+      "message": "Fin : semantic_extraction",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 80,
+      "ts": "2026-12-11T04:14:00.623952Z",
+      "type": "node_started",
+      "node": "consolidation",
+      "message": "Début : consolidation"
+    },
+    {
+      "seq": 81,
+      "ts": "2026-12-11T04:14:04.536564Z",
+      "type": "facts_extracted",
+      "node": "consolidation",
+      "message": "928 fait(s) uniques, 100 doublon(s), 0 contradiction(s)",
+      "data": {
+        "facts": 1028,
+        "unique_facts": 928
+      }
+    },
+    {
+      "seq": 82,
+      "ts": "2026-12-11T04:14:04.549974Z",
+      "type": "node_completed",
+      "node": "consolidation",
+      "message": "Fin : consolidation",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 83,
+      "ts": "2026-12-11T04:14:04.555703Z",
+      "type": "node_started",
+      "node": "gap_filler",
+      "message": "Début : gap_filler"
+    },
+    {
+      "seq": 84,
+      "ts": "2026-12-11T04:14:46.894918Z",
+      "type": "facts_extracted",
+      "node": "gap_filler",
+      "message": "19 fait(s) sur https://www.corsica-ferries.fr",
+      "data": {
+        "facts": 19,
+        "document_id": "doc_01M9HMXT648TMGV7C4VNX6PRQ4"
+      }
+    },
+    {
+      "seq": 85,
+      "ts": "2026-12-11T04:14:46.923032Z",
+      "type": "node_completed",
+      "node": "gap_filler",
+      "message": "Fin : gap_filler",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 86,
+      "ts": "2026-12-11T04:14:46.928441Z",
+      "type": "node_started",
+      "node": "business_dna",
+      "message": "Début : business_dna"
+    },
+    {
+      "seq": 87,
+      "ts": "2026-12-11T04:15:35.996966Z",
+      "type": "decision_explained",
+      "node": "business_dna",
+      "message": "contexte : 400/1047 faits (budget 42000 tokens, ~12508 tokens ; 0 rejeté(s), 100 doublon(s), 547 hors budget)"
+    },
+    {
+      "seq": 88,
+      "ts": "2026-12-11T04:15:36.057663Z",
+      "type": "artifact_created",
+      "node": "business_dna",
+      "message": "Artefact business_dna:v1",
+      "artifact_ref": "business_dna:v1"
+    },
+    {
+      "seq": 89,
+      "ts": "2026-12-11T04:15:36.061062Z",
+      "type": "node_completed",
+      "node": "business_dna",
+      "message": "Fin : business_dna",
+      "artifact_ref": "business_dna:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 90,
+      "ts": "2026-12-11T04:15:36.068612Z",
+      "type": "node_started",
+      "node": "review_dna",
+      "message": "Début : review_dna"
+    },
+    {
+      "seq": 91,
+      "ts": "2026-12-11T04:15:36.080751Z",
+      "type": "node_completed",
+      "node": "review_dna",
+      "message": "Fin : review_dna (désactivé)",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 92,
+      "ts": "2026-12-11T04:15:36.088307Z",
+      "type": "node_started",
+      "node": "mobile_strategy",
+      "message": "Début : mobile_strategy"
+    },
+    {
+      "seq": 93,
+      "ts": "2026-12-11T04:16:16.769459Z",
+      "type": "decision_explained",
+      "node": "mobile_strategy",
+      "message": "contexte : 400/1047 faits (budget 16000 tokens, ~11809 tokens ; 0 rejeté(s), 100 doublon(s), 547 hors budget)"
+    },
+    {
+      "seq": 94,
+      "ts": "2026-12-11T04:16:16.819578Z",
+      "type": "artifact_created",
+      "node": "mobile_strategy",
+      "message": "Artefact mobile_strategy:v1",
+      "artifact_ref": "mobile_strategy:v1"
+    },
+    {
+      "seq": 95,
+      "ts": "2026-12-11T04:16:16.822539Z",
+      "type": "node_completed",
+      "node": "mobile_strategy",
+      "message": "Fin : mobile_strategy",
+      "artifact_ref": "mobile_strategy:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 96,
+      "ts": "2026-12-11T04:16:16.829182Z",
+      "type": "node_started",
+      "node": "content_architecture",
+      "message": "Début : content_architecture"
+    },
+    {
+      "seq": 97,
+      "ts": "2026-12-11T04:19:00.873576Z",
+      "type": "decision_explained",
+      "node": "content_architecture",
+      "message": "contexte : 400/1047 faits (budget 24000 tokens, ~9417 tokens ; 0 rejeté(s), 100 doublon(s), 547 hors budget)"
+    },
+    {
+      "seq": 98,
+      "ts": "2026-12-11T04:19:00.942747Z",
+      "type": "artifact_created",
+      "node": "content_architecture",
+      "message": "Artefact content_package:v1",
+      "artifact_ref": "content_package:v1"
+    },
+    {
+      "seq": 99,
+      "ts": "2026-12-11T04:19:00.946372Z",
+      "type": "node_completed",
+      "node": "content_architecture",
+      "message": "Fin : content_architecture",
+      "artifact_ref": "content_package:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 100,
+      "ts": "2026-12-11T04:19:00.952040Z",
+      "type": "node_started",
+      "node": "app_architect",
+      "message": "Début : app_architect"
+    },
+    {
+      "seq": 101,
+      "ts": "2026-12-11T04:22:14.727371Z",
+      "type": "decision_explained",
+      "node": "app_architect",
+      "message": "L’application est organisée autour des liaisons, des destinations, d’une FAQ pratique et d’albums photo, avec un accès rapide au choix d’un trajet. Le bouton principal mène à la liste des liaisons plutôt qu’à une réservation directe, car aucune URL officielle n’est fournie; ce lien et celui du check-in sont à valider avant lancement. La rubrique Contact doit recevoir de vraies coordonnées, et les liens CSE ainsi que la carte du réseau restent en attente d’informations vérifiées.",
+      "artifact_ref": "final_decision_package:v1"
+    },
+    {
+      "seq": 102,
+      "ts": "2026-12-11T04:22:14.759493Z",
+      "type": "artifact_created",
+      "node": "app_architect",
+      "message": "Artefact final_decision_package:v1",
+      "artifact_ref": "final_decision_package:v1"
+    },
+    {
+      "seq": 103,
+      "ts": "2026-12-11T04:22:14.762614Z",
+      "type": "artifact_created",
+      "node": "app_architect",
+      "message": "Artefact app_blueprint:v1",
+      "artifact_ref": "app_blueprint:v1"
+    },
+    {
+      "seq": 104,
+      "ts": "2026-12-11T04:22:14.766280Z",
+      "type": "node_completed",
+      "node": "app_architect",
+      "message": "Fin : app_architect",
+      "artifact_ref": "app_blueprint:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 105,
+      "ts": "2026-12-11T04:22:14.772008Z",
+      "type": "node_started",
+      "node": "review_blueprint",
+      "message": "Début : review_blueprint"
+    },
+    {
+      "seq": 106,
+      "ts": "2026-12-11T04:22:14.786321Z",
+      "type": "node_completed",
+      "node": "review_blueprint",
+      "message": "Fin : review_blueprint (désactivé)",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 107,
+      "ts": "2026-12-11T04:22:14.793079Z",
+      "type": "node_started",
+      "node": "sync_planner",
+      "message": "Début : sync_planner"
+    },
+    {
+      "seq": 108,
+      "ts": "2026-12-11T04:22:17.847669Z",
+      "type": "decision_explained",
+      "node": "sync_planner",
+      "message": "Dry-run GoodBarber : 33 création(s), 13 mise(s) à jour, 1 inchangé(s), 1 action(s) manuelle(s), 0 proposition(s) rejetée(s)",
+      "artifact_ref": "goodbarber_sync_plan:v1",
+      "data": {
+        "create": 33,
+        "update": 13,
+        "unchanged": 1,
+        "manual": 1,
+        "rejected": 0
+      }
+    },
+    {
+      "seq": 109,
+      "ts": "2026-12-11T04:22:17.887607Z",
+      "type": "artifact_created",
+      "node": "sync_planner",
+      "message": "Artefact goodbarber_sync_plan:v1",
+      "artifact_ref": "goodbarber_sync_plan:v1"
+    },
+    {
+      "seq": 110,
+      "ts": "2026-12-11T04:22:17.890559Z",
+      "type": "node_completed",
+      "node": "sync_planner",
+      "message": "Fin : sync_planner",
+      "artifact_ref": "goodbarber_sync_plan:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 111,
+      "ts": "2026-12-11T04:22:17.896607Z",
+      "type": "node_started",
+      "node": "sync_approval",
+      "message": "Début : sync_approval"
+    },
+    {
+      "seq": 112,
+      "ts": "2026-12-11T04:22:17.916493Z",
+      "type": "review_required",
+      "node": "sync_approval",
+      "message": "Approbation requise : 47 opération(s) GoodBarber",
+      "artifact_ref": "goodbarber_sync_plan:v1"
+    },
+    {
+      "seq": 113,
+      "ts": "2026-12-11T04:24:28.511901Z",
+      "type": "node_started",
+      "node": "sync_approval",
+      "message": "Début : sync_approval"
+    },
+    {
+      "seq": 114,
+      "ts": "2026-12-11T04:24:28.524506Z",
+      "type": "review_resolved",
+      "node": "sync_approval",
+      "message": "Décision : approved",
+      "artifact_ref": "goodbarber_sync_plan:v1",
+      "data": {
+        "decision": "approved",
+        "decision_id": "val_01M9HNGTK94668ZP4EWSE4RV40"
+      }
+    },
+    {
+      "seq": 115,
+      "ts": "2026-12-11T04:24:28.576329Z",
+      "type": "artifact_created",
+      "node": "sync_approval",
+      "message": "Artefact goodbarber_sync_plan:v2",
+      "artifact_ref": "goodbarber_sync_plan:v2"
+    },
+    {
+      "seq": 116,
+      "ts": "2026-12-11T04:24:28.579392Z",
+      "type": "node_completed",
+      "node": "sync_approval",
+      "message": "Fin : sync_approval",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 117,
+      "ts": "2026-12-11T04:24:28.587358Z",
+      "type": "node_started",
+      "node": "goodbarber_sync",
+      "message": "Début : goodbarber_sync"
+    },
+    {
+      "seq": 118,
+      "ts": "2026-12-11T04:24:30.073447Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "preview_icon.update_name → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXW2RW4FGQ9ZVRRTFJX",
+        "tool": "preview_icon.update_name",
+        "target": "app_identity.name"
+      }
+    },
+    {
+      "seq": 119,
+      "ts": "2026-12-11T04:24:31.105350Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "general.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXW2RW4FGQ9ZVRRTFJY",
+        "tool": "general.update_design",
+        "target": "app_identity.header_title"
+      }
+    },
+    {
+      "seq": 120,
+      "ts": "2026-12-11T04:24:33.020475Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "colors.create_palette → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXXPF5WT62CKJ6T54QK",
+        "tool": "colors.create_palette",
+        "target": "theme.colors"
+      }
+    },
+    {
+      "seq": 121,
+      "ts": "2026-12-11T04:24:34.801626Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "fonts.apply_palette → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXXPF5WT62CKJ6T54QM",
+        "tool": "fonts.apply_palette",
+        "target": "theme.fonts"
+      }
+    },
+    {
+      "seq": 122,
+      "ts": "2026-12-11T04:24:35.021630Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "navigation.change_mode → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXXPF5WT62CKJ6T54QN",
+        "tool": "navigation.change_mode",
+        "target": "navigation.pattern"
+      }
+    },
+    {
+      "seq": 123,
+      "ts": "2026-12-11T04:24:39.239908Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXXPF5WT62CKJ6T54QP",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
+      }
+    },
+    {
+      "seq": 124,
+      "ts": "2026-12-11T04:24:40.908590Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXYJZW0HZFD2V8WER7B",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJGBNYXNQ0E02EHTFHV"
+      }
+    },
+    {
+      "seq": 125,
+      "ts": "2026-12-11T04:24:41.764236Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXYJZW0HZFD2V8WER7C",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJHCX0ZWZMRY7G14AAE"
+      }
+    },
+    {
+      "seq": 126,
+      "ts": "2026-12-11T04:24:42.835880Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXYJZW0HZFD2V8WER7D",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJJYA575PP2C7PCFTHP"
+      }
+    },
+    {
+      "seq": 127,
+      "ts": "2026-12-11T04:24:44.591156Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P81",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJKBNQMAJYSBPNMBCZ9"
+      }
+    },
+    {
+      "seq": 128,
+      "ts": "2026-12-11T04:24:45.930924Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P82",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJN2603XCXA851VKX28"
+      }
+    },
+    {
+      "seq": 129,
+      "ts": "2026-12-11T04:24:46.976025Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P83",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJP0D8VEERGRBAGGPWK"
+      }
+    },
+    {
+      "seq": 130,
+      "ts": "2026-12-11T04:24:48.529664Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P84",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MQ"
+      }
+    },
+    {
+      "seq": 131,
+      "ts": "2026-12-11T04:24:49.432928Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P85",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MR"
+      }
+    },
+    {
+      "seq": 132,
+      "ts": "2026-12-11T04:24:50.401118Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P86",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJSPYFW9Y1VPB9RWXGY"
+      }
+    },
+    {
+      "seq": 133,
+      "ts": "2026-12-11T04:24:52.292173Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P87",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJV1NDGVGRFS7VM9FYC"
+      }
+    },
+    {
+      "seq": 134,
+      "ts": "2026-12-11T04:24:53.749290Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P88",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJWG4XAJG3WXNMB488B"
+      }
+    },
+    {
+      "seq": 135,
+      "ts": "2026-12-11T04:24:55.198757Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTXZP8Q5JS69Y2N53P89",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJXB59K07EQPYG6FNSM"
+      }
+    },
+    {
+      "seq": 136,
+      "ts": "2026-12-11T04:24:57.113221Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY0QYCSHSYS8CE668P2",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJYDQ2T32HNE6WQMMZW"
+      }
+    },
+    {
+      "seq": 137,
+      "ts": "2026-12-11T04:24:58.472736Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY0QYCSHSYS8CE668P3",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJYDQ2T32HNE6WQMMZX"
+      }
+    },
+    {
+      "seq": 138,
+      "ts": "2026-12-11T04:24:59.835638Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY0QYCSHSYS8CE668P4",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJZG165DKZYDTQFY5S9"
+      }
+    },
+    {
+      "seq": 139,
+      "ts": "2026-12-11T04:25:02.068794Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY0QYCSHSYS8CE668P5",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TK0R44FHT1EC053S8HN"
+      }
+    },
+    {
+      "seq": 140,
+      "ts": "2026-12-11T04:25:32.980154Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY0QYCSHSYS8CE668P6",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX"
+      }
+    },
+    {
+      "seq": 141,
+      "ts": "2026-12-11T04:25:41.054202Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY1Q7XZK8T6Q98ZVS3K",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ7SQY2WNC6NYQEXM1T"
+      }
+    },
+    {
+      "seq": 142,
+      "ts": "2026-12-11T04:25:42.584403Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY1Q7XZK8T6Q98ZVS3M",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ87SSG3XBYTRFTZAGM"
+      }
+    },
+    {
+      "seq": 143,
+      "ts": "2026-12-11T04:25:44.556829Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY1Q7XZK8T6Q98ZVS3N",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ95E1E0JXE9250ZADH"
+      }
+    },
+    {
+      "seq": 144,
+      "ts": "2026-12-11T04:26:16.576271Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY1Q7XZK8T6Q98ZVS3P",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY"
+      }
+    },
+    {
+      "seq": 145,
+      "ts": "2026-12-11T04:26:42.455134Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY1Q7XZK8T6Q98ZVS3Q",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJC46VEYHF7KV0G6N7W"
+      }
+    },
+    {
+      "seq": 146,
+      "ts": "2026-12-11T04:26:44.066884Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY24RCYK8B768SE86W5",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJC46VEYHF7KV0G6N7X"
+      }
+    },
+    {
+      "seq": 147,
+      "ts": "2026-12-11T04:26:45.831092Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY24RCYK8B768SE86W6",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYA"
+      }
+    },
+    {
+      "seq": 148,
+      "ts": "2026-12-11T04:26:46.714077Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY24RCYK8B768SE86W7",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYB"
+      }
+    },
+    {
+      "seq": 149,
+      "ts": "2026-12-11T04:26:47.626365Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY24RCYK8B768SE86W8",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYC"
+      }
+    },
+    {
+      "seq": 150,
+      "ts": "2026-12-11T04:26:50.013170Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY24RCYK8B768SE86W9",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ"
+      }
+    },
+    {
+      "seq": 151,
+      "ts": "2026-12-11T04:27:02.327954Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX686",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ:gallery"
+      }
+    },
+    {
+      "seq": 152,
+      "ts": "2026-12-11T04:27:04.127876Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX687",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSC0"
+      }
+    },
+    {
+      "seq": 153,
+      "ts": "2026-12-11T04:27:05.649053Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX688",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSC0:page"
+      }
+    },
+    {
+      "seq": 154,
+      "ts": "2026-12-11T04:27:07.117077Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content.add_section → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX689",
+        "tool": "content.add_section",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSC1"
+      }
+    },
+    {
+      "seq": 155,
+      "ts": "2026-12-11T04:27:08.111559Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "content_add → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX68A",
+        "tool": "content_add",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSC1:page"
+      }
+    },
+    {
+      "seq": 156,
+      "ts": "2026-12-11T04:27:08.921069Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "design_haptics.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY33MXKF8FERWWNX68B",
+        "tool": "design_haptics.update_design",
+        "target": "design"
+      }
+    },
+    {
+      "seq": 157,
+      "ts": "2026-12-11T04:27:10.926381Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "design_spacing.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0BZ",
+        "tool": "design_spacing.update_design",
+        "target": "design"
+      }
+    },
+    {
+      "seq": 158,
+      "ts": "2026-12-11T04:27:11.720438Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "design_thumbnails.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C0",
+        "tool": "design_thumbnails.update_design",
+        "target": "design"
+      }
+    },
+    {
+      "seq": 159,
+      "ts": "2026-12-11T04:27:12.978723Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "design_buttons.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C1",
+        "tool": "design_buttons.update_design",
+        "target": "design"
+      }
+    },
+    {
+      "seq": 160,
+      "ts": "2026-12-11T04:27:13.730190Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "general.update_design → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C2",
+        "tool": "general.update_design",
+        "target": "design"
+      }
+    },
+    {
+      "seq": 161,
+      "ts": "2026-12-11T04:27:14.540559Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "article.page.change_template → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C3",
+        "tool": "article.page.change_template",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX"
+      }
+    },
+    {
+      "seq": 162,
+      "ts": "2026-12-11T04:27:16.640432Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "article.list.change_template → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C4",
+        "tool": "article.list.change_template",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
+      }
+    },
+    {
+      "seq": 163,
+      "ts": "2026-12-11T04:27:17.500829Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "article.list.change_template → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C5",
+        "tool": "article.list.change_template",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBX"
+      }
+    },
+    {
+      "seq": 164,
+      "ts": "2026-12-11T04:27:18.380685Z",
+      "type": "sync_operation",
+      "node": "goodbarber_sync",
+      "message": "article.list.change_template → verified",
+      "data": {
+        "status": "verified",
+        "op_id": "op_01M9HNCTY4NVKK0GYPSPR7D0C6",
+        "tool": "article.list.change_template",
+        "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBY"
+      }
+    },
+    {
+      "seq": 165,
+      "ts": "2026-12-11T04:27:18.458755Z",
+      "type": "artifact_created",
+      "node": "goodbarber_sync",
+      "message": "Artefact goodbarber_sync_plan:v3",
+      "artifact_ref": "goodbarber_sync_plan:v3"
+    },
+    {
+      "seq": 166,
+      "ts": "2026-12-11T04:27:18.461277Z",
+      "type": "node_completed",
+      "node": "goodbarber_sync",
+      "message": "Fin : goodbarber_sync",
+      "artifact_ref": "goodbarber_sync_plan:v3",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 167,
+      "ts": "2026-12-11T04:27:18.467893Z",
+      "type": "node_started",
+      "node": "qa",
+      "message": "Début : qa"
+    },
+    {
+      "seq": 168,
+      "ts": "2026-12-11T04:27:28.196310Z",
+      "type": "preview_updated",
+      "node": "qa",
+      "message": "Aperçu GoodBarber capturé",
+      "data": {
+        "screenshots": 2
+      }
+    },
+    {
+      "seq": 169,
+      "ts": "2026-12-11T04:27:28.233026Z",
+      "type": "decision_explained",
+      "node": "qa",
+      "message": "Application Readiness Score : 93.5",
+      "data": {
+        "readiness_score": 93.5
+      }
+    },
+    {
+      "seq": 170,
+      "ts": "2026-12-11T04:27:28.249795Z",
+      "type": "artifact_created",
+      "node": "qa",
+      "message": "Artefact qa_report:v1",
+      "artifact_ref": "qa_report:v1"
+    },
+    {
+      "seq": 171,
+      "ts": "2026-12-11T04:27:28.252442Z",
+      "type": "node_completed",
+      "node": "qa",
+      "message": "Fin : qa",
+      "artifact_ref": "qa_report:v1",
+      "data": {
+        "status": "completed_with_warnings"
+      }
+    },
+    {
+      "seq": 172,
+      "ts": "2026-12-11T04:27:28.269267Z",
+      "type": "node_started",
+      "node": "report",
+      "message": "Début : report"
+    },
+    {
+      "seq": 173,
+      "ts": "2026-12-11T04:27:28.303519Z",
+      "type": "cost_update",
+      "node": "report",
+      "message": "Coûts du run",
+      "data": {
+        "cost_usd": null,
+        "llm_calls": 32
+      }
+    },
+    {
+      "seq": 174,
+      "ts": "2026-12-11T04:27:28.317161Z",
+      "type": "artifact_created",
+      "node": "report",
+      "message": "Artefact run_metrics:v1",
+      "artifact_ref": "run_metrics:v1"
+    },
+    {
+      "seq": 175,
+      "ts": "2026-12-11T04:27:28.319159Z",
+      "type": "node_completed",
+      "node": "report",
+      "message": "Fin : report",
+      "artifact_ref": "run_metrics:v1",
+      "data": {
+        "status": "completed"
+      }
+    },
+    {
+      "seq": 176,
+      "ts": "2026-12-11T04:27:28.332524Z",
+      "type": "run_completed",
+      "node": "pipeline",
+      "message": "Run terminé (completed)",
+      "artifact_ref": "run_metrics:v1"
+    }
+  ],
+  "artifacts": {
+    "source_registry:v2": {
+      "coverage": {
+        "qualified": 12
+      },
+      "sources": [
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M4",
+          "url": "https://www.corsica-ferries.fr/",
+          "domain": "corsica-ferries.fr",
+          "source_type": "official_website",
+          "status": "crawled",
+          "display_name": "Corsica Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M5",
+          "url": "https://www.facebook.com/CorsicaFerries.officiel/",
+          "domain": "facebook.com",
+          "source_type": "social_profile",
+          "status": "failed",
+          "display_name": "Corsica Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M6",
+          "domain": "x.com",
+          "source_type": "social_profile",
+          "status": "rejected",
+          "display_name": null
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M7",
+          "url": "https://www.instagram.com/corsicaferries_officiel/",
+          "domain": "instagram.com",
+          "source_type": "social_profile",
+          "status": "qualified",
+          "display_name": "Corsica Ferries ⚓ (@corsicaferries_officiel)"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M8",
+          "domain": "youtube.com",
+          "source_type": "social_profile",
+          "status": "rejected",
+          "display_name": null
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61M9",
+          "domain": "tiktok.com",
+          "source_type": "social_profile",
+          "status": "rejected",
+          "display_name": null
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MA",
+          "url": "https://fr.trustpilot.com/review/corsica-ferries.fr",
+          "domain": "fr.trustpilot.com",
+          "source_type": "review_platform",
+          "status": "crawled",
+          "display_name": "Corsica ferries   Avis   102"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MB",
+          "domain": "tripadvisor.com",
+          "source_type": "review_platform",
+          "status": "rejected",
+          "display_name": "Corsica Ferries - All You SHOULD Know Before Going (2026 Reviews)"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MC",
+          "domain": "fr.igraal.com",
+          "source_type": "review_platform",
+          "status": "rejected",
+          "display_name": "ᐅ Corsica Ferries Avis : 984 évaluations clients certifiées"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MD",
+          "domain": "ebuyclub.com",
+          "source_type": "review_platform",
+          "status": "rejected",
+          "display_name": "Avis Corsica Ferries - 179 avis clients de Corsica Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61ME",
+          "url": "https://www.corsica-ferries.co.uk/",
+          "domain": "corsica-ferries.co.uk",
+          "source_type": "other",
+          "status": "crawled",
+          "display_name": "Corsica Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MF",
+          "domain": "smh.com.au",
+          "source_type": "press",
+          "status": "rejected",
+          "display_name": "Corsica Ferries, France: What to expect on the best value mini-cruise in the Mediterranean"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MG",
+          "domain": "fr.wikipedia.org",
+          "source_type": "other",
+          "status": "rejected",
+          "display_name": "Corsica Ferries - Sardinia Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MH",
+          "domain": "corsicalinea.com",
+          "source_type": "other",
+          "status": "rejected",
+          "display_name": "CorsicaLinea"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MJ",
+          "url": "https://www.tourmag.com/Corsica-Ferries-renforce-son-offre-estivale-2026-et-accelere-sa-transformation-digitale_a131627.html",
+          "domain": "tourmag.com",
+          "source_type": "press",
+          "status": "qualified",
+          "display_name": "Corsica Ferries renforce son offre estivale 2026 et accélère sa transformation digitale"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MK",
+          "url": "https://www.visit-corsica.com/fr/Mon-sejour/Transporteurs/Tous-les-transporteurs/CORSICA-FERRIES",
+          "domain": "visit-corsica.com",
+          "source_type": "directory",
+          "status": "crawled",
+          "display_name": "CORSICA FERRIES | \nSite officiel du tourisme et des vacances en Corse"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MM",
+          "url": "https://www.directferries.com/corsica_ferries.htm",
+          "domain": "directferries.com",
+          "source_type": "booking_platform",
+          "status": "qualified",
+          "display_name": "Corsica Ferries - Ferry Tickets, Prices, Schedules - Direct Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MN",
+          "domain": "instagram.com",
+          "source_type": "other",
+          "status": "rejected",
+          "display_name": "corsica ferry"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MP",
+          "domain": "fr.trustpilot.com",
+          "source_type": "review_platform",
+          "status": "rejected",
+          "display_name": "Corsica ferries est noté « Bas » avec 2,7 / 5 sur Trustpilot"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MQ",
+          "url": "https://www.midilibre.fr/2026/04/23/avec-40-000-passagers-conquis-en-2025-corsica-ferries-etend-sa-strategie-avec-ses-lignes-depuis-sete-vers-ajaccio-et-la-sardaigne-13338604.php",
+          "domain": "midilibre.fr",
+          "source_type": "press",
+          "status": "qualified",
+          "display_name": "Ajaccio, Sardaigne : Corsica Ferries étend son offre avec deux nouvelles lignes au départ de Sète - midilibre.fr"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MR",
+          "domain": "mare-nostrum-corsica.fr",
+          "source_type": "other",
+          "status": "rejected",
+          "display_name": "Histoire et profil de la Corsica Ferries, compagnie maritime corse aux bateaux jaunes"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MS",
+          "domain": "en.wikipedia.org",
+          "source_type": "other",
+          "status": "rejected",
+          "display_name": "Corsica Ferries - Sardinia Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MT",
+          "domain": "facebook.com",
+          "source_type": "social_profile",
+          "status": "rejected",
+          "display_name": "Corsica Ferries on Facebook: \"Corsica Ferries\""
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MV",
+          "url": "https://www.atc.corsica/wp-content/uploads/2024/12/CDT-27-Transports.pdf",
+          "domain": "atc.corsica",
+          "source_type": "other",
+          "status": "qualified",
+          "display_name": "CORSE"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MW",
+          "domain": "pagesjaunes.fr",
+          "source_type": "directory",
+          "status": "rejected",
+          "display_name": "Corsica Ferries France à Bastia - Transport maritime et fluvial (adresse, horaires, avis)"
+        },
+        {
+          "source_id": "src_01M9HMRE3576DM5DXZG4PA61MX",
+          "url": "https://www.corsica-ferries.co.uk/crossing/corsica-ferry",
+          "domain": "corsica-ferries.co.uk",
+          "source_type": "other",
+          "status": "crawled",
+          "display_name": "Ferry crossing to Corsica"
+        },
+        {
+          "source_id": "src_01M9HMRDZZTZ7M2TYPXX4BDS5E",
+          "url": "https://data.corsica/data-fair/api/v1/datasets/0g1384b0lewer8zg85dprj2c/lines",
+          "domain": "data.corsica",
+          "source_type": "open_data",
+          "status": "crawled",
+          "display_name": "GTFS - Programme des rotations Corsica Ferries"
+        },
+        {
+          "source_id": "src_01M9HMRE154RC6Q54Q11JY2YGP",
+          "domain": "data.corsica",
+          "source_type": "open_data",
+          "status": "rejected",
+          "display_name": "Noms de domaine .corsica en 2022"
+        },
+        {
+          "source_id": "src_01M9HMRE2CRQY49PJTZNDV9KDC",
+          "domain": "data.corsica",
+          "source_type": "open_data",
+          "status": "rejected",
+          "display_name": "Noms de domaine .corsica en 2021"
+        }
+      ]
+    },
+    "brand_design:v1": {
+      "mobile_theme": {
+        "colors": {
+          "primary": {
+            "value": "#FFED00",
+            "origin": "observed",
+            "based_on_token": "button-bg",
+            "reason": null
+          },
+          "background": {
+            "value": "#FFFFFF",
+            "origin": "observed",
+            "based_on_token": "body-bg",
+            "reason": null
+          },
+          "text": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "body-text",
+            "reason": null
+          },
+          "navbar_bg": {
+            "value": "#FFED00",
+            "origin": "observed",
+            "based_on_token": "header-bg",
+            "reason": null
+          },
+          "navbar_text": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "header-text",
+            "reason": null
+          },
+          "text_on_primary": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "header-text",
+            "reason": null
+          }
+        },
+        "fonts": {
+          "heading": {
+            "family": "Montserrat",
+            "origin": "observed",
+            "fallback": null,
+            "reason": null
+          },
+          "body": {
+            "family": "Montserrat",
+            "origin": "observed",
+            "fallback": null,
+            "reason": null
+          }
+        },
+        "corner_style": "unknown",
+        "photo_style": null,
+        "style_keywords": [],
+        "contrast_checks": [
+          {
+            "foreground": "text",
+            "background": "background",
+            "ratio": 12.87,
+            "passes_aa": true
+          },
+          {
+            "foreground": "text_on_primary",
+            "background": "primary",
+            "ratio": 10.64,
+            "passes_aa": true
+          },
+          {
+            "foreground": "navbar_text",
+            "background": "navbar_bg",
+            "ratio": 10.64,
+            "passes_aa": true
+          }
+        ]
+      },
+      "logos": {
+        "primary_logo_ref": "asset_01M9HMSJM4WJ4FNHWTD5TYXCXN"
+      }
+    },
+    "asset_inventory:v1": {
+      "assets": [
+        {
+          "asset_id": "asset_01M9HMSJM4WJ4FNHWTD5TYXCXN",
+          "asset_type": "logo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Corsica Ferries"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3H",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "DestinationCorse"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3J",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "DestinationSardaigne"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJM67HAA1MF1KHJB7A3K",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "DestinationBaléares"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNQ",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "sentier douanier du Cap Corse"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNR",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "lac de nino"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNW",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Bonifacio"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSJXTS9YSYBFGXJJDEWNY",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Calanques de Piana"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46H",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Bord de mer Majorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46J",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Cap de Formentor - Majorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46K",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Binibeca - Minorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46M",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Valldemossa - Majorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46N",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Serra de Tramuntana - Majorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46Q",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Port Mahon - Minorque"
+          }
+        },
+        {
+          "asset_id": "asset_01M9HMSKCVMQXDGQDY756NW46R",
+          "asset_type": "photo",
+          "download_status": "referenced_only",
+          "reuse_status": "owned_by_entity_presumed",
+          "detection_context": {
+            "alt": "Cala Macarelleta - Minorque"
+          }
+        }
+      ]
+    },
+    "app_blueprint:v1": {
+      "inputs": {
+        "business_dna_ref": "business_dna:v1",
+        "mobile_strategy_ref": "mobile_strategy:v1",
+        "brand_design_ref": "brand_design:v1",
+        "content_package_ref": "content_package:v1",
+        "capability_registry_ref": "goodbarber_capabilities:v1"
+      },
+      "theme": {
+        "brand_design_ref": "brand_design:v1",
+        "colors": {
+          "primary": "#FFED00",
+          "background": "#FFFFFF",
+          "text": "#252B6A",
+          "navbar_bg": "#FFED00",
+          "navbar_text": "#252B6A",
+          "text_on_primary": "#252B6A"
+        },
+        "fonts": {
+          "heading": "Montserrat",
+          "body": "Montserrat"
+        },
+        "corner_style": "unknown"
+      },
+      "navigation": {
+        "pattern": "tab_bar_with_more",
+        "items": [
+          {
+            "label": "Accueil",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSBV",
+            "order": 1,
+            "icon_keyword": "home"
+          },
+          {
+            "label": "Liaisons",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSBW",
+            "order": 2,
+            "icon_keyword": "ship"
+          },
+          {
+            "label": "Destinations",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+            "order": 3,
+            "icon_keyword": "map"
+          },
+          {
+            "label": "FAQ",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSBY",
+            "order": 4,
+            "icon_keyword": "help"
+          },
+          {
+            "label": "Photos",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ",
+            "order": 5,
+            "icon_keyword": "photo"
+          },
+          {
+            "label": "À propos",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSC0",
+            "order": 6,
+            "icon_keyword": "info"
+          },
+          {
+            "label": "Contact",
+            "section_ref": "sec_01M9HNCQWYKDR1KMASC8D0CSC1",
+            "order": 7,
+            "icon_keyword": "phone"
+          }
+        ]
+      },
+      "home": {
+        "hero_asset_ref": "asset_01M9HMSJXTS9YSYBFGXJJDEWNY",
+        "headline": "Réservez votre ferry en Méditerranée",
+        "headline_origin": "adapted",
+        "subheadline": "Des liaisons vers la Corse, la Sardaigne, l’Île d’Elbe et les Baléares.",
+        "highlight_section_refs": [
+          "sec_01M9HNCQWYKDR1KMASC8D0CSBZ",
+          "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+          "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
+        ],
+        "primary_cta": {
+          "label": "Choisir un trajet",
+          "target": "sec_01M9HNCQWYKDR1KMASC8D0CSBW"
+        }
+      },
+      "app_identity": {
+        "name": "Corsica Ferries",
+        "short_description": "Ferries vers la Corse, la Sardaigne, l’Île d’Elbe et les Baléares.",
+        "language": "fr",
+        "logo_asset_ref": "asset_01M9HMSJM4WJ4FNHWTD5TYXCXN",
+        "icon_asset_ref": "asset_01M9HMSJM4WJ4FNHWTD5TYXCXN"
+      },
+      "sections": [
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSBV",
+          "section_type": "home",
+          "title": "Accueil",
+          "purpose": "Présenter Corsica Ferries et orienter rapidement vers les destinations, les liaisons et les informations de voyage.",
+          "layout_hint": "cards",
+          "detail_style": "classic",
+          "data_source": {
+            "kind": "none",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [],
+          "asset_refs": [],
+          "priority": 1,
+          "rationale": "L’accueil met en avant l’imagerie des destinations et donne un accès immédiat au choix d’une liaison.",
+          "contains_generated_content": false
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSBW",
+          "section_type": "services",
+          "title": "Liaisons",
+          "purpose": "Parcourir les traversées proposées pour choisir un trajet entre le continent et les îles ou entre les îles.",
+          "layout_hint": "list",
+          "detail_style": "classic",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJGBNYXNQ0E02EHTFHV",
+            "cnt_01M9HN6TJHCX0ZWZMRY7G14AAE",
+            "cnt_01M9HN6TJJYA575PP2C7PCFTHP",
+            "cnt_01M9HN6TJKBNQMAJYSBPNMBCZ9",
+            "cnt_01M9HN6TJN2603XCXA851VKX28",
+            "cnt_01M9HN6TJP0D8VEERGRBAGGPWK",
+            "cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MQ",
+            "cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MR",
+            "cnt_01M9HN6TJSPYFW9Y1VPB9RWXGY",
+            "cnt_01M9HN6TJV1NDGVGRFS7VM9FYC",
+            "cnt_01M9HN6TJWG4XAJG3WXNMB488B",
+            "cnt_01M9HN6TJXB59K07EQPYG6FNSM",
+            "cnt_01M9HN6TJYDQ2T32HNE6WQMMZW",
+            "cnt_01M9HN6TJYDQ2T32HNE6WQMMZX",
+            "cnt_01M9HN6TJZG165DKZYDTQFY5S9",
+            "cnt_01M9HN6TK0R44FHT1EC053S8HN"
+          ],
+          "asset_refs": [],
+          "priority": 1,
+          "rationale": "La liste privilégie la comparaison rapide des 16 liaisons textuelles, réparties entre deux familles de trajets.",
+          "contains_generated_content": false
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+          "section_type": "news",
+          "title": "Destinations",
+          "purpose": "Explorer les guides éditoriaux illustrés sur la Corse, la Sardaigne et les Baléares.",
+          "layout_hint": "cards",
+          "detail_style": "visual",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJ7SQY2WNC6NYQEXM1T",
+            "cnt_01M9HN6TJ87SSG3XBYTRFTZAGM",
+            "cnt_01M9HN6TJ95E1E0JXE9250ZADH"
+          ],
+          "asset_refs": [],
+          "priority": 2,
+          "rationale": "Trois guides illustrés, chacun associé à une destination, se prêtent à une consultation en cartes.",
+          "contains_generated_content": false
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSBY",
+          "section_type": "faq",
+          "title": "FAQ",
+          "purpose": "Répondre aux questions pratiques avant réservation et avant départ : passagers, animaux, cabines, services à bord et check-in.",
+          "layout_hint": "list",
+          "detail_style": "classic",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJC46VEYHF7KV0G6N7W",
+            "cnt_01M9HN6TJC46VEYHF7KV0G6N7X",
+            "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYA",
+            "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYB",
+            "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYC"
+          ],
+          "asset_refs": [],
+          "priority": 3,
+          "rationale": "Les cinq réponses sont textuelles et pratiques, ce qui rend une liste plus lisible qu’une présentation illustrée.",
+          "contains_generated_content": true
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ",
+          "section_type": "gallery",
+          "title": "Photos",
+          "purpose": "Découvrir des albums de paysages de Corse, Majorque et Minorque.",
+          "layout_hint": "grid",
+          "detail_style": "visual",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJAB7N8E3HHZ4BCWYNS",
+            "cnt_01M9HN6TJAB7N8E3HHZ4BCWYNT",
+            "cnt_01M9HN6TJBDHPKX0G8KQ1VFQ67"
+          ],
+          "asset_refs": [],
+          "priority": 4,
+          "rationale": "Les trois albums regroupent 11 photos de destinations, suffisamment comparables pour une grille visuelle.",
+          "contains_generated_content": false
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSC0",
+          "section_type": "about",
+          "title": "À propos",
+          "purpose": "Présenter brièvement Corsica Ferries et son offre de traversées à partir de la page fournie.",
+          "layout_hint": "detail_page",
+          "detail_style": "classic",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJ48Z2JNV4BVCZZDC46"
+          ],
+          "asset_refs": [],
+          "priority": 5,
+          "rationale": "Une seule page de présentation est fournie; elle est plus adaptée à un écran de détail qu’à une liste.",
+          "contains_generated_content": false
+        },
+        {
+          "section_id": "sec_01M9HNCQWYKDR1KMASC8D0CSC1",
+          "section_type": "contact",
+          "title": "Contact",
+          "purpose": "Servir de point de départ aux informations de contact, à compléter avec des coordonnées vérifiées.",
+          "layout_hint": "detail_page",
+          "detail_style": "classic",
+          "data_source": {
+            "kind": "content_items",
+            "url": null,
+            "open_data_source_ref": null
+          },
+          "content_refs": [
+            "cnt_01M9HN6TJ6PW6XV6BPCMMPE3E6"
+          ],
+          "asset_refs": [],
+          "priority": 6,
+          "rationale": "Une fiche Contact est fournie, mais elle ne donne pas encore de moyen concret pour joindre l’entreprise ou venir.",
+          "contains_generated_content": true
+        }
+      ]
+    },
+    "content_package:v1": {
+      "items": [
+        {
+          "content_id": "cnt_01M9HN6TJ48Z2JNV4BVCZZDC46",
+          "origin_type": "adapted",
+          "content_type": "page",
+          "title": "Corsica Ferries",
+          "summary": "Réservez votre ferry pour la Corse, la Sardaigne et les Baléares.",
+          "body": "Corsica Ferries est une compagnie maritime de transport de passagers, de véhicules et de fret.\n\n[Réservez votre ferry](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJ6PW6XV6BPCMMPE3E6",
+          "origin_type": "generated_proposal",
+          "content_type": "contact",
+          "title": "Contact Corsica Ferries",
+          "summary": "Site officiel de Corsica Ferries.",
+          "body": "Retrouvez Corsica Ferries sur son [site officiel](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJ7SQY2WNC6NYQEXM1T",
+          "origin_type": "adapted",
+          "content_type": "article",
+          "title": "Corse",
+          "summary": "Montagnes, forêts, plages et villages à flanc de montagne.",
+          "body": "La Corse est la quatrième plus grande île de la Méditerranée par sa superficie, derrière la Sicile, la Sardaigne et Chypre.\n\nVous y trouverez des montagnes sauvages, des forêts denses, des plages de sable fin et des villages à flanc de montagne.\n\nSon point culminant, le Monte Cinto, atteint 2 706 mètres. Le littoral compte 1 000 km de côtes.",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSJM67HAA1MF1KHJB7A3H"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJ87SSG3XBYTRFTZAGM",
+          "origin_type": "adapted",
+          "content_type": "article",
+          "title": "Sardaigne",
+          "summary": "Corsica Ferries propose des traversées vers la Sardaigne.",
+          "body": "Les liaisons mentionnées relient la Sardaigne au continent, à la Corse et aux Baléares.",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSJM67HAA1MF1KHJB7A3J"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJ95E1E0JXE9250ZADH",
+          "origin_type": "adapted",
+          "content_type": "article",
+          "title": "Baléares : itinéraires et îles",
+          "summary": "Des liaisons vers les Baléares et entre Majorque et Minorque.",
+          "body": "Les itinéraires mentionnés relient le continent, la Corse et la Sardaigne aux Baléares, ainsi que Minorque et Majorque entre elles.\n\nLa page consacrée à Majorque mentionne des chemins et une piste de 185 km contournant l’île.",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSJM67HAA1MF1KHJB7A3K"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJAB7N8E3HHZ4BCWYNS",
+          "origin_type": "adapted",
+          "content_type": "gallery",
+          "title": "Paysages de Corse",
+          "summary": "Du Cap Corse à Bonifacio, en passant par les calanques de Piana.",
+          "body": null,
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSJXTS9YSYBFGXJJDEWNQ",
+            "asset_01M9HMSJXTS9YSYBFGXJJDEWNR",
+            "asset_01M9HMSJXTS9YSYBFGXJJDEWNY",
+            "asset_01M9HMSJXTS9YSYBFGXJJDEWNW"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJAB7N8E3HHZ4BCWYNT",
+          "origin_type": "adapted",
+          "content_type": "gallery",
+          "title": "Majorque en images",
+          "summary": "Bord de mer, cap de Formentor, Valldemossa et Serra de Tramuntana.",
+          "body": null,
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSKCVMQXDGQDY756NW46H",
+            "asset_01M9HMSKCVMQXDGQDY756NW46J",
+            "asset_01M9HMSKCVMQXDGQDY756NW46M",
+            "asset_01M9HMSKCVMQXDGQDY756NW46N"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJBDHPKX0G8KQ1VFQ67",
+          "origin_type": "adapted",
+          "content_type": "gallery",
+          "title": "Minorque en images",
+          "summary": "Binibeca, Port Mahon et Cala Macarelleta.",
+          "body": null,
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [
+            "asset_01M9HMSKCVMQXDGQDY756NW46K",
+            "asset_01M9HMSKCVMQXDGQDY756NW46Q",
+            "asset_01M9HMSKCVMQXDGQDY756NW46R"
+          ],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJC46VEYHF7KV0G6N7W",
+          "origin_type": "generated_proposal",
+          "content_type": "faq",
+          "title": "Catégories de passagers",
+          "summary": "Le parcours distingue quatre catégories de passagers.",
+          "body": "Les catégories indiquées sont :\n- Adultes (+ 12ans)\n- Enfants (4-12 ans)\n- Bébés (1-4 ans)\n- Nourrissons (-1 an)",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJC46VEYHF7KV0G6N7X",
+          "origin_type": "generated_proposal",
+          "content_type": "faq",
+          "title": "Animaux de compagnie",
+          "summary": "Le parcours distingue les chiens et les autres animaux de compagnie.",
+          "body": "Les catégories indiquées sont « Chiens » et « Autres animaux de compagnie ». Les sources disponibles ne précisent pas les conditions de transport.",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYA",
+          "origin_type": "generated_proposal",
+          "content_type": "faq",
+          "title": "Choisir une cabine",
+          "summary": "Les options indiquées sont « Avec cabine » et « Sans cabine ».",
+          "body": "Vous pouvez choisir une traversée avec ou sans cabine. Une cabine peut aussi être achetée lors du rappel de réservation.",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYB",
+          "origin_type": "generated_proposal",
+          "content_type": "faq",
+          "title": "Restauration et Wi-Fi à bord",
+          "summary": "Des offres restauration et le Wi-Fi figurent parmi les prestations proposées.",
+          "body": "Vous pouvez acheter des offres restauration et du Wi-Fi lors du rappel de votre réservation.",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYC",
+          "origin_type": "generated_proposal",
+          "content_type": "faq",
+          "title": "Check-in et carte d’embarquement",
+          "summary": "L’enregistrement en ligne et la carte d’embarquement sont proposés.",
+          "body": "Vous pouvez vous enregistrer en ligne et accéder à votre carte d’embarquement.\n\n[Ouvrir le check-in en ligne](https://www.corsica-ferries.fr/checkin.html).",
+          "body_format": "markdown",
+          "status": "needs_review",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/checkin.html",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJD2SSM3JZNRZ1EVJYD",
+          "origin_type": "adapted",
+          "content_type": "external_link",
+          "title": "Réserver une traversée",
+          "summary": "Accédez au site officiel pour réserver votre ferry.",
+          "body": "[Réservez votre ferry sur le site officiel de Corsica Ferries](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJFC75MCXWS1Q4A065G",
+          "origin_type": "adapted",
+          "content_type": "external_link",
+          "title": "Enregistrement en ligne",
+          "summary": "Ouvrez le service officiel de check-in et retrouvez votre carte d’embarquement.",
+          "body": "[Accéder au check-in en ligne](https://www.corsica-ferries.fr/checkin.html).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/checkin.html",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJGBNYXNQ0E02EHTFHT",
+          "origin_type": "adapted",
+          "content_type": "external_link",
+          "title": "Offres CSE et associations",
+          "summary": "Accédez à la page officielle destinée aux CSE, associations et regroupements.",
+          "body": "La source mentionne les membres ou bénéficiaires d’un CSE ou d’une association, ainsi que les responsables d’un regroupement de plus de 50 adhérents.\n\n[Consulter la page dédiée](https://www.corsica-ferries.fr/promo/offre-CE.html).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": [
+            {
+              "kind": "website",
+              "value": "https://www.corsica-ferries.fr/promo/offre-CE.html",
+              "label": null
+            }
+          ]
+        },
+        {
+          "content_id": "cnt_01M9HN6TJGBNYXNQ0E02EHTFHV",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Continent vers Corse",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Continent ➔ Corse.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJHCX0ZWZMRY7G14AAE",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Continent vers Sardaigne",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Continent ➔ Sardaigne.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJJYA575PP2C7PCFTHP",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Continent vers Île d’Elbe",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Continent ➔ Île d'Elbe.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJKBNQMAJYSBPNMBCZ9",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Continent vers Baléares",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Continent ➔ Baléares.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJN2603XCXA851VKX28",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Corse vers Continent",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Corse ➔ Continent.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJP0D8VEERGRBAGGPWK",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Sardaigne vers Continent",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Sardaigne ➔ Continent.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MQ",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Île d’Elbe vers Continent",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Île d'Elbe ➔ Continent.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MR",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Baléares vers Continent",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Baléares ➔ Continent.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJSPYFW9Y1VPB9RWXGY",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Corse vers Sardaigne",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Corse ➔ Sardaigne.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJV1NDGVGRFS7VM9FYC",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Sardaigne vers Corse",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Sardaigne ➔ Corse.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJWG4XAJG3WXNMB488B",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Minorque vers Majorque",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Minorque ➔ Majorque.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJXB59K07EQPYG6FNSM",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Majorque vers Minorque",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Majorque ➔ Minorque.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJYDQ2T32HNE6WQMMZW",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Corse vers Baléares",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Corse ➔ Baléares.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJYDQ2T32HNE6WQMMZX",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Baléares vers Corse",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Baléares ➔ Corse.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TJZG165DKZYDTQFY5S9",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Sardaigne vers Baléares",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Sardaigne ➔ Baléares.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        },
+        {
+          "content_id": "cnt_01M9HN6TK0R44FHT1EC053S8HN",
+          "origin_type": "adapted",
+          "content_type": "service",
+          "title": "Baléares vers Sardaigne",
+          "summary": "Liaison ferry proposée par Corsica Ferries.",
+          "body": "Traversée proposée : Baléares ➔ Sardaigne.\n\n[Réserver une traversée](https://www.corsica-ferries.fr/).",
+          "body_format": "markdown",
+          "status": "ready",
+          "asset_refs": [],
+          "event": null,
+          "offer": null,
+          "place": null,
+          "links": [],
+          "contact_points": []
+        }
+      ],
+      "gaps": [
+        {
+          "description": "Les sources ne donnent pas de parcours de réservation direct avec les paramètres d’itinéraire, de passagers et d’options. Le lien disponible mène au site officiel ; obtenir et valider les liens profonds par traversée.",
+          "section_type": "external_link",
+          "proposed_action": "ask_user"
+        },
+        {
+          "description": "Les conditions détaillées pour les animaux, les règles applicables aux catégories de passagers et les modalités complètes de cabine ne sont pas fournies. Les FAQ proposées restent limitées aux catégories et options explicitement mentionnées.",
+          "section_type": "faq",
+          "proposed_action": "targeted_search"
+        },
+        {
+          "description": "Les conditions, justificatifs, avantages et étapes du parcours CSE, associations et regroupements ne figurent pas dans les extraits. La page officielle est identifiée, mais son contenu doit être vérifié avant publication détaillée.",
+          "section_type": "external_link",
+          "proposed_action": "targeted_search"
+        },
+        {
+          "description": "Les promotions relevées ne forment pas un flux suffisamment daté et maintenu : une offre mentionne une échéance au 30/09/2026 et d’autres n’ont pas de période ou de conditions complètes. Confirmer les offres encore actives, leurs conditions et leurs liens.",
+          "section_type": "news",
+          "proposed_action": "ask_user"
+        },
+        {
+          "description": "Les données GTFS disponibles donnent des noms de routes et quelques coordonnées, mais ne permettent pas ici d’établir des points de départ et d’arrivée vérifiés ni de tracer toutes les liaisons sur une carte.",
+          "section_type": "map_locations",
+          "proposed_action": "targeted_search"
+        },
+        {
+          "description": "Une image de destination est fournie pour la Sardaigne, mais pas une collection suffisante de photos de cette destination pour composer une galerie dédiée.",
+          "section_type": "gallery",
+          "proposed_action": "ask_user"
+        },
+        {
+          "description": "Le contenu éditorial disponible sur la Sardaigne se limite principalement à sa présence dans les destinations et les liaisons proposées. Ajouter des informations de destination validées par l’organisation pour enrichir le guide.",
+          "section_type": "news",
+          "proposed_action": "ask_user"
+        },
+        {
+          "description": "Les sources identifient le site officiel mais ne fournissent pas de téléphone, d’e-mail, d’adresse postale ni de comptes sociaux à afficher dans la fiche de contact.",
+          "section_type": "contact",
+          "proposed_action": "ask_user"
+        },
+        {
+          "description": "Le produit « Chèque voyage » est mentionné sans description, prix, conditions ni lien d’achat.",
+          "section_type": null,
+          "proposed_action": "targeted_search"
+        }
+      ]
+    },
+    "business_dna:v1": {
+      "gaps": [
+        {
+          "description": "Logo visuel non documenté.",
+          "recommended_action": "targeted_search"
+        },
+        {
+          "description": "Adresse de siège ou adresse postale, téléphone et e-mail du service client absents des faits disponibles.",
+          "recommended_action": "targeted_search"
+        },
+        {
+          "description": "Profils officiels sur les réseaux sociaux non identifiés.",
+          "recommended_action": "targeted_search"
+        },
+        {
+          "description": "Horaires de départ détaillés, disponibilité par date et horaires d’ouverture du service client manquants dans les faits fournis.",
+          "recommended_action": "crawl_more_pages"
+        },
+        {
+          "description": "Les prix et promotions ne sont pas reliés de manière suffisamment précise à chaque trajet, date et condition ; plusieurs dates de validité sont inconnues.",
+          "recommended_action": "crawl_more_pages"
+        },
+        {
+          "description": "Les objectifs prioritaires de l’application mobile ne sont pas exprimés dans les faits.",
+          "recommended_action": "ask_user"
+        },
+        {
+          "description": "Les systèmes ou intégrations permettant de réserver, gérer une réservation, accéder au compte Corsica Club ou effectuer le check-in dans une application mobile ne sont pas documentés.",
+          "recommended_action": "ask_user"
+        },
+        {
+          "description": "Lacune critique non comblée par la recherche ciblée : horaires d'ouverture",
+          "recommended_action": "ask_user"
+        }
+      ],
+      "questions_for_user": [
+        "Quels sont vos horaires d'ouverture (et leurs variations saisonnières) ?",
+        "Pouvez-vous fournir votre logo (fichier vectoriel ou PNG haute définition) ?",
+        "Quels sont les objectifs prioritaires de l’application mobile : réserver, gérer un voyage déjà réservé, effectuer le check-in, consulter les horaires ou autre chose ?",
+        "Quels systèmes doivent être intégrés à l’application (moteur de réservation, espace client/Corsica Club, check-in ou service client) ?"
+      ]
+    },
+    "final_decision_package:v1": {
+      "human_decisions_required": [
+        {
+          "topic": "Fournir les liens officiels de réservation et de check-in",
+          "reason": "Les fiches « Réserver une traversée » et « Enregistrement en ligne » sont fournies sans URL vérifiable. Sans ces liens, le parcours ne peut pas mener directement à la réservation ni à la carte d’embarquement.",
+          "related_refs": [],
+          "blocking": true
+        },
+        {
+          "topic": "Valider les informations de Contact",
+          "reason": "La fiche fournie ne contient pas de coordonnées ou de canal permettant réellement de joindre l’entreprise; la rubrique doit être complétée ou retirée avant publication.",
+          "related_refs": [
+            "sec_01M9HNCQWYKDR1KMASC8D0CSC1"
+          ],
+          "blocking": true
+        },
+        {
+          "topic": "Confirmer les droits et la qualité des photos",
+          "reason": "Les droits sont indiqués comme présumés et les dimensions ne sont pas fournies pour l’image d’accueil et les albums.",
+          "related_refs": [
+            "sec_01M9HNCQWYKDR1KMASC8D0CSBV",
+            "sec_01M9HNCQWYKDR1KMASC8D0CSBZ"
+          ],
+          "blocking": true
+        },
+        {
+          "topic": "Fournir le lien et les conditions des offres CSE et associations",
+          "reason": "Une fiche est préparée, mais l’URL et les conditions d’accès ne sont pas présentes; la fonctionnalité peut rester absente jusqu’à validation.",
+          "related_refs": [],
+          "blocking": false
+        },
+        {
+          "topic": "Vérifier les lieux et la source de données de la carte des traversées",
+          "reason": "Les coordonnées n’ont pas de libellés vérifiés et aucune ressource ouverte exploitable n’est fournie.",
+          "related_refs": [],
+          "blocking": false
+        },
+        {
+          "topic": "Désigner un responsable des offres en cours",
+          "reason": "Aucun flux ni responsable de mise à jour n’est identifié; les promotions datées ou sans conditions fiables ne sont donc pas publiées.",
+          "related_refs": [],
+          "blocking": false
+        }
+      ],
+      "unresolved_questions": [
+        "Quelles sont les URL officielles https pour la réservation, le check-in en ligne et l’offre CSE ? Aucune ne figure dans les faits fournis.",
+        "Quels téléphone, adresse, email ou autres moyens de contact Corsica Ferries souhaite-t-elle publier ?",
+        "Les coordonnées disponibles correspondent-elles à des ports ou lieux précis, avec des libellés vérifiés et une source de données exploitable ?",
+        "Qui peut maintenir à jour les offres, leurs dates, conditions et liens ?",
+        "Les droits et les dimensions des photos sélectionnées sont-ils confirmés pour une publication dans l’application ?"
+      ]
+    },
+    "goodbarber_sync_plan:v3": {
+      "manual_checklist": [
+        {
+          "task": "Accueil : passer le bloc « Photos » en carrousel (Design > Accueil)",
+          "reason": "carrousel automatisé seulement pour une rubrique d'articles du plan",
+          "blueprint_element": "design.home_hero",
+          "done": false,
+          "estimated_minutes": 3
+        }
+      ],
+      "operations": [
+        {
+          "tool_name": "preview_icon.update_name",
+          "operation_type": "update",
+          "target_element": "app_identity.name",
+          "status": "verified"
+        },
+        {
+          "tool_name": "general.update_design",
+          "operation_type": "update",
+          "target_element": "app_identity.header_title",
+          "status": "verified"
+        },
+        {
+          "tool_name": "colors.create_palette",
+          "operation_type": "create",
+          "target_element": "theme.colors",
+          "status": "verified"
+        },
+        {
+          "tool_name": "fonts.apply_palette",
+          "operation_type": "update",
+          "target_element": "theme.fonts",
+          "status": "verified"
+        },
+        {
+          "tool_name": "navigation.change_mode",
+          "operation_type": "update",
+          "target_element": "navigation.pattern",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJGBNYXNQ0E02EHTFHV",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJHCX0ZWZMRY7G14AAE",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJJYA575PP2C7PCFTHP",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJKBNQMAJYSBPNMBCZ9",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJN2603XCXA851VKX28",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJP0D8VEERGRBAGGPWK",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MQ",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJQ6NPAHVXSQSQ7D2MR",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJSPYFW9Y1VPB9RWXGY",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJV1NDGVGRFS7VM9FYC",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJWG4XAJG3WXNMB488B",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJXB59K07EQPYG6FNSM",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJYDQ2T32HNE6WQMMZW",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJYDQ2T32HNE6WQMMZX",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TJZG165DKZYDTQFY5S9",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW:cnt_01M9HN6TK0R44FHT1EC053S8HN",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ7SQY2WNC6NYQEXM1T",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ87SSG3XBYTRFTZAGM",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX:cnt_01M9HN6TJ95E1E0JXE9250ZADH",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJC46VEYHF7KV0G6N7W",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJC46VEYHF7KV0G6N7X",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYA",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYB",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY:cnt_01M9HN6TJD2SSM3JZNRZ1EVJYC",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBZ:gallery",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSC0",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSC0:page",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content.add_section",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSC1",
+          "status": "verified"
+        },
+        {
+          "tool_name": "content_add",
+          "operation_type": "create",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSC1:page",
+          "status": "verified"
+        },
+        {
+          "tool_name": "design_haptics.update_design",
+          "operation_type": "update",
+          "target_element": "design",
+          "status": "verified"
+        },
+        {
+          "tool_name": "design_spacing.update_design",
+          "operation_type": "update",
+          "target_element": "design",
+          "status": "verified"
+        },
+        {
+          "tool_name": "design_thumbnails.update_design",
+          "operation_type": "update",
+          "target_element": "design",
+          "status": "verified"
+        },
+        {
+          "tool_name": "design_buttons.update_design",
+          "operation_type": "update",
+          "target_element": "design",
+          "status": "verified"
+        },
+        {
+          "tool_name": "general.update_design",
+          "operation_type": "update",
+          "target_element": "design",
+          "status": "verified"
+        },
+        {
+          "tool_name": "article.page.change_template",
+          "operation_type": "update",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+          "status": "verified"
+        },
+        {
+          "tool_name": "article.list.change_template",
+          "operation_type": "update",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBW",
+          "status": "verified"
+        },
+        {
+          "tool_name": "article.list.change_template",
+          "operation_type": "update",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBX",
+          "status": "verified"
+        },
+        {
+          "tool_name": "article.list.change_template",
+          "operation_type": "update",
+          "target_element": "sec_01M9HNCQWYKDR1KMASC8D0CSBY",
+          "status": "verified"
+        }
+      ],
+      "status": "verified"
+    },
+    "run_metrics:v1": {
+      "totals": {
+        "duration_ms": 1008139,
+        "cost_usd": null,
+        "cost_breakdown": {
+          "llm:gpt-6-luna": 0.183059
+        }
+      }
+    },
+    "qa_report:v1": {
+      "readiness_score": 93.5,
+      "blocking_issues": [
+        "1 rubrique(s) sans contenu ni source"
+      ],
+      "recommended_actions": [
+        "Alimenter ou retirer les rubriques sans source de contenu.",
+        "Compléter les informations essentielles manquantes (questions à l'organisation).",
+        "Accueil : passer le bloc « Photos » en carrousel (Design > Accueil)"
+      ],
+      "coverage_summary": {
+        "facts": 1047,
+        "documents": 18,
+        "assets": 83
+      },
+      "checks": [
+        {
+          "check_id": "brand.contrast_aa",
+          "status": "passed",
+          "severity": "medium",
+          "message": "Contrastes AA respectés (text_on_primary/primary 10.6:1, text/background 12.9:1)",
+          "related_refs": []
+        },
+        {
+          "check_id": "content.no_empty_section",
+          "status": "failed",
+          "severity": "high",
+          "message": "1 rubrique(s) sans contenu ni source",
+          "related_refs": [
+            "sec_01M9HNCQWYKDR1KMASC8D0CSBV"
+          ]
+        },
+        {
+          "check_id": "coverage.key_families_found",
+          "status": "warning",
+          "severity": "medium",
+          "message": "Manquant : horaires d'ouverture",
+          "related_refs": [
+            "opening_hours"
+          ]
+        },
+        {
+          "check_id": "nav.sections_reachable",
+          "status": "passed",
+          "severity": "medium",
+          "message": "Toutes les rubriques sont accessibles",
+          "related_refs": []
+        }
+      ]
+    }
+  },
+  "scores": {
+    "available": true,
+    "readiness_score": 93.5,
+    "axes": [
+      {
+        "axis_id": "visual_identity",
+        "label": "Identité visuelle",
+        "score": 100,
+        "check_ids": [
+          "brand.logo_present",
+          "brand.colors_observed",
+          "brand.contrast_aa",
+          "brand.theme_matches_brand"
+        ]
+      },
+      {
+        "axis_id": "section_structure",
+        "label": "Structure des rubriques",
+        "score": 70,
+        "check_ids": [
+          "structure.section_count",
+          "content.no_empty_section",
+          "structure.sections_justified",
+          "structure.unique_section_titles",
+          "gb.all_sections_mapped_or_manual"
+        ]
+      },
+      {
+        "axis_id": "content_quality",
+        "label": "Qualité des contenus",
+        "score": 100,
+        "check_ids": [
+          "content.generated_flagged_and_in_review",
+          "content.generated_share",
+          "content.mobile_format",
+          "content.no_outdated_used",
+          "assets.no_unknown_rights_published"
+        ]
+      },
+      {
+        "axis_id": "information_reliability",
+        "label": "Fiabilité des informations",
+        "score": 92.9,
+        "check_ids": [
+          "prov.observed_have_verified_quote",
+          "prov.refs_resolve",
+          "prov.no_disputed_facts_used",
+          "coverage.key_families_found"
+        ]
+      },
+      {
+        "axis_id": "navigation",
+        "label": "Navigation",
+        "score": 100,
+        "check_ids": [
+          "nav.items_point_to_existing_sections",
+          "nav.pattern_fits_items",
+          "nav.sections_reachable",
+          "nav.label_length"
+        ]
+      }
+    ]
+  },
+  "websiteAccessibilityStatement": {
+    "value": "partiellement conforme",
+    "sourceDomain": "www.corsica-ferries.fr"
+  }
+}

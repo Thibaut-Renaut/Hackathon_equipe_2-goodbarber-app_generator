@@ -12,7 +12,7 @@ export function SampleDataBanner({ onUseApi }: { onUseApi?: () => void }) {
       <p className="flex items-center gap-2 text-sm">
         <FlaskIcon aria-hidden="true" size={20} weight="bold" />
         <strong className="font-semibold">Données d'exemple</strong>
-        <span className="text-ink-muted">— fixtures de schemas/examples/valid, pas un run réel.</span>
+        <span className="text-ink-muted">— issues de schemas/examples/valid, pas d’une génération réelle.</span>
       </p>
       {onUseApi && (
         <Button size="sm" variant="ghost" onClick={onUseApi} className="text-origin-inferred underline underline-offset-2">

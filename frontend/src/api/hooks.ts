@@ -2,6 +2,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { useDataSource, type DataSource } from '../data/DataSourceContext'
 import { useRunContext } from '../data/runContext'
 import { fixtures } from '../fixtures'
+import { useRecordedRun } from '../data/recordedRun'
 import type { KnowledgeFact, WorkflowEvent } from '../types/generated'
 import { FIXTURE_ARTIFACTS, FIXTURE_EVENTS, type ArtifactKind, type ArtifactTypes } from './artifacts'
 import { parseArtifactRef, FIXTURE_BY_REF_KIND, type ParsedArtifactRef } from './artifactRefs'
@@ -64,20 +65,21 @@ export function useArtifactRef<T = unknown>(ref: string | null | undefined): Res
   const { source } = useDataSource()
   const { projectId } = useRunContext()
   const parsed = parseArtifactRef(ref)
+  const recording = useRecordedRun()
   const missingContext: 'project' | null = source === 'api' && !projectId ? 'project' : null
   const query = useQuery({
     queryKey: ['artifact-ref', source, projectId, parsed?.ref ?? null],
     queryFn: ({ signal }) => {
       if (!parsed) return Promise.reject(new ApiError('not_found', `Référence d’artefact invalide : ${ref ?? '(vide)'}`))
       if (source === 'fixtures') {
-        const fixture = FIXTURE_BY_REF_KIND[parsed.kind]
+        const fixture = recording ? recording.artifacts[parsed.ref] : FIXTURE_BY_REF_KIND[parsed.kind]
         return fixture === undefined
           ? Promise.reject(new ApiError('not_found', `Aucun exemple pour le type ${parsed.kind}`))
           : Promise.resolve(fixture as T)
       }
       return apiGet<T>(endpoints.artifactVersion(projectId!, parsed.kind, parsed.version), { signal })
     },
-    enabled: missingContext === null && Boolean(ref),
+    enabled: missingContext === null && Boolean(ref) && (!recording || Object.hasOwn(recording.artifacts, ref!)),
     retry: shouldRetry,
     // une version d'artefact est immuable (ADR-021) : inutile de la relire
     staleTime: Infinity,

@@ -43,6 +43,7 @@ describe('découpage du bundle', () => {
       'components/create/CylinderBackground.tsx',
       'components/create/GenerationScene.tsx',
       'components/create/ImageFlights.tsx',
+      'components/create/LiveLog.tsx',
       'components/create/OneStepForm.tsx',
       'components/create/ScoresPanel.tsx',
       'components/create/StepInput.tsx',
@@ -55,8 +56,14 @@ describe('découpage du bundle', () => {
     expect(importers('StepInput')).toEqual(['components/create/OneStepForm.tsx'])
     expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
     // métriques de l'app prête (ADR-090) : seulement dans la scène de génération
+    // logs simplifiés (P10I) : seulement dans la scène de génération ; uqr (QR code) toujours chargé à la demande
+    expect(importers('LiveLog')).toEqual(['components/create/GenerationScene.tsx'])
+    expect(all.filter((file) => staticImports(read(file)).includes('uqr'))).toEqual([])
     expect(importers('ScoresPanel')).toEqual(['components/create/GenerationScene.tsx'])
-    // le cadre iPhone (sans motion) n'est plus utilisé que par le téléphone de la génération
-    expect(importers('DeviceIphone')).toEqual(['components/create/AssemblyPhone.tsx'])
+    // cadre de téléphone GoodBarber : seulement le téléphone de la génération ; l'ancien cadre iPhone a disparu
+    expect(importers('GbPhoneFrame')).toEqual(['components/create/AssemblyPhone.tsx'])
+    expect(importers('DeviceIphone')).toEqual([])
+    // grille des sources : seulement dans le récapitulatif final
+    expect(importers('SourceGrid')).toEqual(['components/create/ScoresPanel.tsx'])
   })
 })

@@ -24,7 +24,7 @@ export function GbPage({ steps, phone, footer, children }: { steps: GbStep[]; ph
       <main className="gb-main">
         <div className="gb-columns">
           <div className="gb-left">{children}</div>
-          <aside className="gb-preview" aria-label="App preview">
+          <aside className="gb-preview" aria-label="Aperçu de l’app">
             {phone}
           </aside>
         </div>
@@ -50,7 +50,7 @@ export function GbHeader({ steps, right }: { steps?: GbStep[]; right?: ReactNode
         </div>
         {steps && (
           <div className="gb-steps-wrapper">
-            <ol className="gb-steps" aria-label="Steps">
+            <ol className="gb-steps" aria-label="Étapes">
               {steps.map((step, index) => (
                 <li
                   key={step.label}
@@ -60,14 +60,14 @@ export function GbHeader({ steps, right }: { steps?: GbStep[]; right?: ReactNode
                   <StepNumber number={index + 1} />
                   <span className="gb-step-label">
                     {step.label}
-                    {step.state === 'done' && <span className="sr-only"> (done)</span>}
+                    {step.state === 'done' && <span className="sr-only"> (terminée)</span>}
                   </span>
                 </li>
               ))}
             </ol>
             <div className="gb-steps-legend" aria-hidden="true">
               <span className="gb-steps-legend-count">
-                Step {currentIndex + 1} of {steps.length}
+                Étape {currentIndex + 1} sur {steps.length}
               </span>
               <span>·</span>
               <span className="gb-steps-legend-name">{steps[currentIndex]?.label}</span>

@@ -12,6 +12,7 @@
  * - Champs non montrés au client : valeurs par défaut de INTAKE_DEFAULTS ci-dessous.
  */
 import type { ProjectIntake } from '../../types/generated'
+import { COPY } from './copy'
 
 /** Valeurs des champs de `project-intake` non montrés au client. */
 export const INTAKE_DEFAULTS = {
@@ -70,7 +71,7 @@ export function normalizeUrl(raw: string): string | null {
   return url.href
 }
 
-const INVALID_URL = 'Enter a valid web address.'
+const INVALID_URL = COPY.form.errors.invalidUrl
 
 /** Erreurs du formulaire (aucune clé `form`, `description`, `website` et références vides si tout est valable). */
 export function validateIntake(form: IntakeForm): IntakeErrors {
@@ -88,19 +89,19 @@ export function validateIntake(form: IntakeForm): IntakeErrors {
     if (!raw.trim()) return
     const url = normalizeUrl(raw)
     if (!url) errors.references[index] = INVALID_URL
-    else if (seen.has(url)) errors.references[index] = 'This link is already in the form.'
+    else if (seen.has(url)) errors.references[index] = COPY.form.errors.duplicateLink
     else seen.add(url)
   })
 
   const description = form.description.trim()
-  if (!description) errors.description = 'Tell us what your business does.'
-  else if (description.length < MIN_DESCRIPTION) errors.description = `Add a little more detail (at least ${MIN_DESCRIPTION} characters).`
+  if (!description) errors.description = COPY.form.errors.descriptionRequired
+  else if (description.length < MIN_DESCRIPTION) errors.description = COPY.form.errors.descriptionTooShort(MIN_DESCRIPTION)
   else if (form.description.length > INTAKE_LIMITS.maxDescription) {
-    errors.description = `Keep the description under ${INTAKE_LIMITS.maxDescription} characters.`
+    errors.description = COPY.form.errors.descriptionTooLong(INTAKE_LIMITS.maxDescription)
   }
 
   const hasLink = Boolean(website) || form.references.some((raw) => raw.trim())
-  if (!form.name.trim() && !hasLink) errors.form = 'Add at least a name, a website or a link.'
+  if (!form.name.trim() && !hasLink) errors.form = COPY.form.errors.nothingGiven
 
   return errors
 }

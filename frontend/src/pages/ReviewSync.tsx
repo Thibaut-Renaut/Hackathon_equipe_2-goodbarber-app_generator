@@ -4,7 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 export default function ReviewSyncPage() {
   return (
     <>
-      <PageHeader title="Review & Sync" description="Relire le plan de synchronisation GoodBarber et le valider en une fois." />
+      <PageHeader title="Validation et synchronisation" description="Relire le plan de synchronisation GoodBarber et le valider en une fois." />
       <ArtifactPanel kind="goodbarber_sync_plan">
         {(plan) => (
           <dl className="grid gap-4 sm:grid-cols-4">

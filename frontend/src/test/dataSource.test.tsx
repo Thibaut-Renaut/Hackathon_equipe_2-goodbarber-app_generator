@@ -1,7 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { DATA_SOURCE_STORAGE_KEY } from '../data/DataSourceContext'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 describe('sélecteur de source', () => {
   it('« Exemples » par défaut, avec le bandeau', async () => {

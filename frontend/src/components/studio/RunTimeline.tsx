@@ -56,7 +56,7 @@ export function RunTimeline({ run, status }: RunTimelineProps) {
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="run-timeline-title" className="text-xl text-ink">
-            Déroulé du run
+            Déroulé de la génération
           </h2>
           <Badge tone={runStatus.tone}>{runStatus.label}</Badge>
         </div>
@@ -74,13 +74,13 @@ export function RunTimeline({ run, status }: RunTimelineProps) {
 
       {run.timeline.length === 0 ? (
         status === 'connecting' || status === 'reconnecting' ? (
-          <Skeleton lines={2} label="Connexion au flux du run…" />
+          <Skeleton lines={2} label="Connexion au flux de la génération…" />
         ) : (
-          <EmptyState title="Aucune étape pour l’instant" description="Les étapes du run s’afficheront ici dès son démarrage." />
+          <EmptyState title="Aucune étape pour l’instant" description="Les étapes de la génération s’afficheront ici dès son démarrage." />
         )
       ) : (
         <>
-          <ol aria-label="Étapes du run" className="flex items-stretch gap-2 overflow-x-auto px-1 pt-1 pb-2" onMouseLeave={() => setInspectedKey(null)}>
+          <ol aria-label="Étapes de la génération" className="flex items-stretch gap-2 overflow-x-auto px-1 pt-1 pb-2" onMouseLeave={() => setInspectedKey(null)}>
             {run.timeline.map((item, index) => (
               <li key={itemKey(item)} className="flex shrink-0 items-center gap-2">
                 {index > 0 && <span aria-hidden="true" className="h-px w-3 bg-line-strong" />}

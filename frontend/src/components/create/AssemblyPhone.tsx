@@ -7,7 +7,9 @@ import { LAYOUT_IDS } from '../../features/create/stage'
 import { themeCssVars, type LoadedFonts } from '../../features/blueprint/theme'
 import type { AppBlueprint } from '../../types/generated'
 import { DesignedPreview } from '../phone/DesignedPreview'
-import { DeviceIphone, IphoneStatusBar } from './DeviceIphone'
+import { GbPhoneFrame } from './GbPhoneFrame'
+import { tween } from '../../features/create/motionTokens'
+import { COPY } from '../../features/create/copy'
 
 
 /** Icône d'onglet du BlueprintPhone, chargée avec son module (déjà préchargé par la scène quand le blueprint arrive). */
@@ -32,6 +34,7 @@ export interface AssemblyPhoneProps {
   imageSrc: (asset: InventoryAsset) => string | null
   /** Images posées (P10G) : à la position exacte qu'elles ont dans le BlueprintPhone. */
   imageFates: Record<string, ImageFate>
+  unavailable?: boolean
 }
 
 /**
@@ -74,9 +77,9 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
       data-testid="scene-phone"
       data-handoff={reveal.handoff ? 'done' : 'pending'}
     >
-      <DeviceIphone>
+      <GbPhoneFrame>
+        {props.unavailable ? <div className="gb-phone-unavailable">Aucun plan d’app disponible</div> :
         <div className="gb-asm" style={style}>
-          <IphoneStatusBar background={navbarBg} color={navbarText} right={<SyncIndicator count={data.syncCount} />} />
           <div className="gb-asm-app">
             <div className="gb-asm-layer" aria-hidden={reveal.handoff ? true : undefined} inert={reveal.handoff || undefined} data-testid="assembly-screen">
               {theme && <m.div layoutId={LAYOUT_IDS.swatch('background')} className="gb-asm-bg" style={{ background: theme.roles.background, borderRadius: 0 }} />}
@@ -93,7 +96,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={tween('base')}
                     >
                       {data.appName}
                     </m.p>
@@ -107,7 +110,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                 <div className="gb-asm-skel gb-asm-hero" />
                 <div className="gb-asm-home">
                   {reveal.headline === 'docked' && data.headline ? (
-                    <m.h2 layoutId={LAYOUT_IDS.headline} className="gb-asm-headline" data-testid="assembly-headline" transition={{ type: 'spring', bounce: 0.15, duration: 0.8 }}>
+                    <m.h2 layoutId={LAYOUT_IDS.headline} className="gb-asm-headline" data-testid="assembly-headline" transition={tween('slow')}>
                       {data.headline.quoted ? `“${data.headline.text}”` : data.headline.text}
                     </m.h2>
                   ) : (
@@ -123,7 +126,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                   )}
                 </div>
                 {!tabs && placed.length > 0 ? (
-                  <ul className="gb-asm-cards" aria-label="Your sections" data-testid="assembly-sections">
+                  <ul className="gb-asm-cards" aria-label={COPY.assembly.sections} data-testid="assembly-sections">
                     {placed.map((section) => (
                       <SectionCard key={section.key} label={section.label} />
                     ))}
@@ -146,7 +149,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               )}
 
               {tabs && (
-                <ul className="gb-asm-tabs" aria-label="Your sections" data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
+                <ul className="gb-asm-tabs" aria-label={COPY.assembly.sections} data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
                   {placed.slice(0, MAX_TABS).map((section, index) => {
                     return (
                       <m.li
@@ -173,7 +176,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                 className="gb-asm-layer is-real"
                 initial={false}
                 animate={{ opacity: reveal.handoff ? 1 : 0 }}
-                transition={{ duration: reduce ? 0 : 0.4, ease: 'easeInOut' }}
+                transition={reduce ? { duration: 0 } : tween('slow')}
                 aria-hidden={reveal.handoff ? undefined : true}
                 inert={!reveal.handoff || undefined}
                 data-testid="real-phone"
@@ -182,11 +185,8 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               </m.div>
             )}
           </div>
-          <div className="gb-asm-home-indicator" style={{ background: tabs ? navbarBg : (theme?.roles.background ?? '#ffffff') }} aria-hidden="true">
-            <span />
-          </div>
-        </div>
-      </DeviceIphone>
+        </div>}
+      </GbPhoneFrame>
     </m.div>
   )
 }
@@ -221,7 +221,7 @@ function AssemblyImageView({ image, place, radius, reduce }: { image: AssemblyIm
       data-asset={image.assetId}
       initial={reduce ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={tween('base')}
     />
   )
 }
@@ -231,16 +231,5 @@ function SectionCard({ label }: { label: string }) {
     <m.li className="gb-asm-card is-placed" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22 }}>
       {label}
     </m.li>
-  )
-}
-
-/** Indicateur discret des opérations GoodBarber réelles (barre d'état ; le détail est dans la ligne secondaire). */
-function SyncIndicator({ count }: { count: number }) {
-  if (count <= 0) return null
-  return (
-    <span className="gb-asm-sync" data-testid="sync-indicator" data-count={count}>
-      <span className="gb-asm-sync-dot" />
-      {count}
-    </span>
   )
 }

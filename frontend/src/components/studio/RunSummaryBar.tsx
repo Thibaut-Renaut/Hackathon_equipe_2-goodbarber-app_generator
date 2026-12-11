@@ -20,9 +20,9 @@ export function RunSummaryBar({ run, metrics, children }: { run: DerivedRunState
       ? { icon: <HandIcon size={16} weight="fill" />, text: `validation · ${current.node}` }
       : current
         ? { icon: <GearSixIcon size={16} weight="bold" />, text: current.node }
-        : { icon: <GearSixIcon size={16} weight="bold" />, text: run.status === 'completed' ? 'run terminé' : run.status === 'failed' ? 'run en échec' : run.status === 'idle' ? 'pas encore démarré' : '—' }
+        : { icon: <GearSixIcon size={16} weight="bold" />, text: run.status === 'completed' ? 'génération terminée' : run.status === 'failed' ? 'génération en échec' : run.status === 'idle' ? 'pas encore démarré' : '—' }
   return (
-    <section aria-label="Résumé du run" className="rounded-lg border border-line bg-surface shadow-card">
+    <section aria-label="Résumé de la génération" className="rounded-lg border border-line bg-surface shadow-card">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-2.5 text-sm">
         <span className="flex min-w-0 items-center gap-1.5">
           <span aria-hidden="true" className="text-ink-faint">{step.icon}</span>
@@ -49,7 +49,7 @@ export function RunSummaryBar({ run, metrics, children }: { run: DerivedRunState
           icon={open ? <CaretUpIcon size={14} weight="bold" /> : <CaretDownIcon size={14} weight="bold" />}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? 'Masquer le détail' : 'Détail du run'}
+          {open ? 'Masquer le détail' : 'Détail de la génération'}
         </Button>
       </div>
       {open && (

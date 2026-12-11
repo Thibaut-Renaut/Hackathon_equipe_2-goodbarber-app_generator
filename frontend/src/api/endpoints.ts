@@ -61,4 +61,6 @@ export const endpoints = {
    * PROVISOIRE (P10D) : P11 prévoit `POST /api/runs/{id}/decisions` ; seul `approveReview` (api/runs.ts) l'appelle.
    */
   approveRun: (runId: string) => `/api/runs/${seg(runId)}/approve`,
+  /** P10I, provisoire (EVENTS_CONTRACT.md §6) : « prévenez-moi par e-mail ». Non servie par le backend. */
+  notifyRun: (runId: string) => `/api/runs/${seg(runId)}/notify`,
 }

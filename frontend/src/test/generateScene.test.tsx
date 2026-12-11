@@ -1,7 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { contrastRatio, WCAG_AA } from '../features/blueprint/contrast'
-import { AURORA_MAX_STRENGTH, AURORA_PALETTES, supportsFlutedBackdrop } from '../features/create/aurora'
 import { clientProgress } from '../features/create/clientSteps'
 import { beatsBetween, introName, SCENE_PACING, sceneCopy, sourceChips, targetBeat, type SceneBeat } from '../features/create/scene'
 import { usePacedBeats } from '../features/create/usePacedBeats'
@@ -34,14 +32,14 @@ describe('scène : beats', () => {
   it('phrases : chiffres seulement s’ils viennent des événements, sinon phrase générale', () => {
     const empty = progressAt(1).progress
     const context = { demo: true, previewAvailable: false }
-    expect(sceneCopy('research', empty, context)).toEqual({ headline: 'Looking for you online', secondary: 'Searching the web for your business' })
-    expect(sceneCopy('building', empty, context).secondary).toBe('Setting up your sections')
+    expect(sceneCopy('research', empty, context)).toEqual({ headline: 'Nous vous cherchons en ligne', secondary: 'Nous cherchons votre activité sur le web' })
+    expect(sceneCopy('building', empty, context).secondary).toBe('Nous préparons vos rubriques')
 
     const done = progressAt(DEMO_RUN_SCENARIO.length).progress
-    expect(sceneCopy('research', done, context).secondary).toMatch(/^We (noted \d+ facts? about you|read \d+ pages?)$/)
-    expect(sceneCopy('building', done, context).secondary).toBe('We made 2 changes in GoodBarber')
-    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Your app is ready', secondary: 'This is an example: no real app was created.' })
-    expect(sceneCopy('ready', done, { demo: false, previewAvailable: true }).secondary).toBe('It has been created in GoodBarber.')
+    expect(sceneCopy('research', done, context).secondary).toMatch(/^Nous avons (relevé \d+ informations? à votre sujet|lu \d+ pages?)$/)
+    expect(sceneCopy('building', done, context).secondary).toBe('Nous avons fait 2 modifications dans GoodBarber')
+    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Votre app est prête', secondary: 'Ceci est un exemple\u00A0: aucune app réelle n’a été créée' })
+    expect(sceneCopy('ready', done, { demo: false, previewAvailable: true }).secondary).toBe('Elle a été créée dans GoodBarber')
   })
 
   it('pastilles de l’étape Research : domaines des sources retenues, sans les sources écartées', () => {
@@ -51,7 +49,7 @@ describe('scène : beats', () => {
     expect(chips).not.toContain('jardins-du-golfe-paris.example')
   })
 
-  it('nom montré à l’étape « Your info » : le nom saisi, sinon le domaine du site', () => {
+  it('nom montré à l’étape « Vos infos » : le nom saisi, sinon le domaine du site', () => {
     expect(introName('  Hôtel  ', null)).toBe('Hôtel')
     expect(introName('', 'https://www.hotel.example/')).toBe('hotel.example')
     expect(introName('', null)).toBeNull()
@@ -97,42 +95,5 @@ describe('scène : file d’attente des phrases (usePacedBeats)', () => {
     expect(result.current).toBe('failed')
     act(() => vi.advanceTimersByTime(5000))
     expect(result.current).toBe('failed')
-  })
-})
-
-describe('fond aurore', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
-  const stub = (supports: boolean, userAgent: string, brands?: string[]) => {
-    vi.stubGlobal('CSS', { supports: () => supports })
-    vi.stubGlobal('navigator', { userAgent, userAgentData: brands ? { brands: brands.map((brand) => ({ brand })) } : undefined })
-  }
-
-  it('effet cannelé seulement dans Chromium (Chrome, Edge) ; repli ailleurs', () => {
-    stub(true, 'Mozilla/5.0 Chrome/140.0 Safari/537.36 Edg/140.0', ['Chromium', 'Microsoft Edge'])
-    expect(supportsFlutedBackdrop()).toBe(true)
-    stub(true, 'Mozilla/5.0 (Windows NT 10.0; rv:140.0) Gecko/20100101 Firefox/140.0')
-    expect(supportsFlutedBackdrop()).toBe(false)
-    stub(true, 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15')
-    expect(supportsFlutedBackdrop()).toBe(false)
-    stub(false, 'Mozilla/5.0 Chrome/140.0', ['Chromium'])
-    expect(supportsFlutedBackdrop()).toBe(false)
-  })
-
-  it('contraste AA du texte sur le fond, au pire cas (couleur la plus forte, intensité maximale)', () => {
-    const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-    const toHex = (values: number[]) => `#${values.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-    // couleur sur blanc à l'intensité maximale, puis voile blanc à 22 % (generate.css, .gb-aurora-glass)
-    const composite = (hex: string) => {
-      const onWhite = channels(hex).map((c) => c * AURORA_MAX_STRENGTH + 255 * (1 - AURORA_MAX_STRENGTH))
-      return toHex(onWhite.map((c) => c * 0.78 + 255 * 0.22))
-    }
-    for (const color of Object.values(AURORA_PALETTES).flat()) {
-      const background = composite(color)
-      expect(contrastRatio('#1c2a39', background), `phrase principale sur ${color}`).toBeGreaterThanOrEqual(WCAG_AA)
-      expect(contrastRatio('#3f4754', background), `ligne secondaire sur ${color}`).toBeGreaterThanOrEqual(WCAG_AA)
-    }
   })
 })

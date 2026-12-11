@@ -18,8 +18,8 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/studio/nouveau', label: 'Nouveau projet', icon: FolderSimplePlusIcon },
   { path: '/studio', label: 'Studio', icon: SquaresFourIcon },
-  { path: '/studio/business-dna', label: 'Business DNA', icon: FingerprintIcon },
+  { path: '/studio/business-dna', label: 'ADN de l’activité', icon: FingerprintIcon },
   { path: '/studio/charte', label: 'Charte', icon: PaletteIcon },
-  { path: '/studio/review', label: 'Review & Sync', icon: CheckSquareOffsetIcon },
+  { path: '/studio/review', label: 'Validation et synchronisation', icon: CheckSquareOffsetIcon },
   { path: '/studio/rapport', label: 'Rapport', icon: ChartBarIcon },
 ]

@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventSourceLike } from '../api/events'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
@@ -8,7 +8,11 @@ import { scoresFromReport } from '../api/scores'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import { DESCRIPTION, fillAndCreate, fillForm, stepTitle } from './generateForm'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+import { formatNumber } from '../features/create/copy'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(() => Promise.all([preload.create(), preload.generate()]))
 
 /** Rythmes d'affichage à zéro (P10E : file des phrases ; P10F : mode API et assemblage), puis valeurs d'origine. */
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
@@ -21,58 +25,58 @@ function restorePacing() {
   Object.assign(ASSEMBLY_PACING, PACING_DEFAULTS.assembly)
 }
 
-const cards = () => within(screen.getByRole('list', { name: 'App types' })).getAllByRole('button')
+const cards = () => within(screen.getByRole('list', { name: 'Types d’app' })).getAllByRole('button')
 
 describe('page 1 : clone de la page « Create » (/)', () => {
   it('affiche la page de référence, sans la navigation du Studio', async () => {
     renderApp('/?order=fixed')
-    expect(await screen.findByRole('heading', { level: 1, name: 'What kind of app are you building?' })).toBeInTheDocument()
-    expect(screen.getByText(/Pick the closest match/)).toBeInTheDocument()
-    const steps = within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')
-    expect(steps.map((step) => step.textContent)).toEqual(['1Start', '2Look', '3Navigation', '4Name', '5Account'])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Quelle app voulez-vous créer ?' })).toBeInTheDocument()
+    expect(screen.getByText(/Choisissez ce qui s'en rapproche le plus/)).toBeInTheDocument()
+    const steps = within(screen.getByRole('list', { name: 'Étapes' })).getAllByRole('listitem')
+    expect(steps.map((step) => step.textContent)).toEqual(['1App', '2Style', '3Navigation', '4Nom', '5Compte'])
     expect(steps[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('img', { name: 'Android' })).toBeInTheDocument()
     expect(cards()).toHaveLength(19)
-    expect(cards()[0]).toHaveTextContent('Events')
-    expect(screen.getByTestId('phone-placeholder')).toHaveTextContent('Choose an app type to start')
-    expect(screen.queryByRole('link', { name: /Next/ })).not.toBeInTheDocument()
+    expect(cards()[0]).toHaveTextContent('Évènements')
+    expect(screen.getByTestId('phone-placeholder')).toHaveTextContent("Choisissez un type d'app pour commencer")
+    expect(screen.queryByRole('link', { name: /Suivant/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).not.toBeInTheDocument()
     expect(screen.queryByRole('note', { name: "Données d'exemple" })).not.toBeInTheDocument()
     // aucune ressource chargée depuis un autre domaine
     for (const img of document.querySelectorAll('img')) expect(img.getAttribute('src')).toMatch(/^\/gb-create\//)
   })
 
-  it('filtres fonctionnels : Content (14), eCommerce (5), All (19)', async () => {
+  it('filtres fonctionnels : Contenu (14), eCommerce (5), Tous (19)', async () => {
     renderApp('/?order=fixed')
     await screen.findByRole('heading', { level: 1 })
-    const filters = within(screen.getByRole('group', { name: 'Filter app types' }))
-    expect(filters.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(filters.getByRole('button', { name: 'Content' }))
+    const filters = within(screen.getByRole('group', { name: 'Filtrer les types d’app' }))
+    expect(filters.getByRole('button', { name: 'Tous' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(filters.getByRole('button', { name: 'Contenu' }))
     expect(cards()).toHaveLength(14)
-    expect(filters.getByRole('button', { name: 'Content' })).toHaveAttribute('aria-pressed', 'true')
+    expect(filters.getByRole('button', { name: 'Contenu' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(filters.getByRole('button', { name: 'eCommerce' }))
     expect(cards().map((card) => card.querySelector('.gb-card-label')?.textContent)).toEqual([
-      'Grocery',
+      'Épicerie',
       'eCommerce',
       'Restaurant',
-      'Local delivery + pickup',
-      'Other Shop',
+      'Commerce Local',
+      'Autre eCommerce',
     ])
-    fireEvent.click(filters.getByRole('button', { name: 'All' }))
+    fireEvent.click(filters.getByRole('button', { name: 'Tous' }))
     expect(cards()).toHaveLength(19)
   })
 
-  it('sélection d’une carte : bordure, téléphone mis à jour, « Next » vers la vraie page GoodBarber', async () => {
+  it('sélection d’une carte : bordure, téléphone mis à jour, « Suivant » vers la vraie page GoodBarber', async () => {
     renderApp('/?order=fixed')
     await screen.findByRole('heading', { level: 1 })
-    const tourism = cards().find((card) => card.textContent?.startsWith('Tourism'))!
-    expect(tourism).toHaveAccessibleDescription('Provide information on local destinations, events and restaurants.')
+    const tourism = cards().find((card) => card.textContent?.startsWith('Guide touristique'))!
+    expect(tourism).toHaveAccessibleDescription('Fournissez des informations sur les attractions locales, les événements et les restaurants.')
     fireEvent.click(tourism)
     expect(tourism).toHaveAttribute('aria-pressed', 'true')
     expect(tourism).toHaveClass('is-selected')
     expect(screen.getByTestId('template-preview')).toHaveAttribute('src', '/gb-create/previews/165.webp')
     expect(screen.queryByTestId('phone-placeholder')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Next' })).toHaveAttribute('href', GOODBARBER_CREATE_URL)
+    expect(screen.getByRole('link', { name: 'Suivant' })).toHaveAttribute('href', GOODBARBER_CREATE_URL)
   })
 
   it('ordre aléatoire par défaut (comme la référence), mêmes 19 cartes', async () => {
@@ -80,7 +84,7 @@ describe('page 1 : clone de la page « Create » (/)', () => {
     renderApp('/')
     await screen.findByRole('heading', { level: 1 })
     expect(cards()).toHaveLength(19)
-    expect(cards()[0]).not.toHaveTextContent('Events')
+    expect(cards()[0]).not.toHaveTextContent('Évènements')
     random.mockRestore()
   })
 
@@ -89,15 +93,15 @@ describe('page 1 : clone de la page « Create » (/)', () => {
     await screen.findByRole('heading', { level: 1 })
     expect(cards()).toHaveLength(19)
     expect(cards()[0]).toHaveTextContent('Restaurant')
-    expect(cards()[1]).toHaveTextContent('School')
-    expect(cards()[2]).toHaveTextContent('Events')
+    expect(cards()[1]).toHaveTextContent('École')
+    expect(cards()[2]).toHaveTextContent('Évènements')
   })
 
   it('le bouton ajouté mène à /generate', async () => {
     const { router } = renderApp('/?order=fixed')
-    const link = await screen.findByRole('link', { name: 'Already online? Generate your app automatically' })
+    const link = await screen.findByRole('link', { name: 'Déjà en ligne ? Générez votre app automatiquement' })
     fireEvent.click(link)
-    expect(await screen.findByRole('heading', { level: 1, name: 'What’s your app called?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Comment s’appelle votre app\u202F?' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/generate')
   })
 })
@@ -126,38 +130,41 @@ describe('scène de génération, mode Exemples', () => {
     fireEvent.click(create)
 
     // le rejeu s'arrête sur la validation humaine : la carte apparaît et prend le focus
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
+    expect(screen.queryByTestId('scores-panel')).not.toBeInTheDocument()
     await waitFor(() => expect(card).toHaveFocus())
-    expect(screen.getByRole('heading', { level: 1, name: 'Take a look at your app' })).toBeInTheDocument()
-    expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 4 of 5: Building')
-    expect(screen.queryByRole('button', { name: 'Create my app' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Découvrez votre app' })).toBeInTheDocument()
+    expect(screen.getByTestId('scene-step')).toHaveTextContent('Étape 4 sur 5 : Construction')
+    expect(screen.queryByRole('button', { name: 'Créer mon app' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('cylinder')).not.toBeInTheDocument()
     // plus de liste d'étapes ni de barre de progression
-    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Étapes' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('progress-research')).not.toBeInTheDocument()
-    expect(screen.getByTestId('aurora')).toHaveAttribute('data-tone', 'hot')
-    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    // P10J : plus de fond aurore (fond neutre)
+    expect(screen.queryByTestId('aurora')).not.toBeInTheDocument()
+    expect(screen.getByText('Données de démo')).toBeInTheDocument()
     // téléphone : l'app conçue, sans badges d'origine ni outils du Studio
-    const phone = await screen.findByRole('region', { name: `Preview of your app “${fixtures.appBlueprint.app_identity.name}”` })
+    const phone = await screen.findByRole('region', { name: `Aperçu de votre app «\u00A0${fixtures.appBlueprint.app_identity.name}\u00A0»` })
     expect(screen.queryByRole('switch', { name: 'Afficher les origines' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('font-note')).not.toBeInTheDocument()
     expect(within(phone).queryByTestId('generated-notice')).not.toBeInTheDocument()
     expect(phone).not.toHaveTextContent(/mode Exemples|manquant|asset_|sec_|https?:\/\//)
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Looks good' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
+    fireEvent.click(within(card).getByRole('button', { name: 'C’est bon' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre app est prête' })).toBeInTheDocument()
     recorder.stop()
     // file d'attente : chaque étape est montrée, dans l'ordre, même en rejeu instantané
     expect(recorder.beats).toEqual(['info', 'research', 'design', 'review', 'building', 'ready'])
-    expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 5 of 5: Ready')
-    expect(screen.queryByRole('region', { name: 'Your app is ready for review' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('scene-step')).toHaveTextContent('Étape 5 sur 5 : Prête')
+    expect(screen.queryByRole('region', { name: 'Votre app est prête à être vérifiée' })).not.toBeInTheDocument()
     // exemple : pas de vraie app, le bouton est désactivé avec une explication
-    const open = screen.getByRole('button', { name: 'Open my app in GoodBarber' })
+    const open = screen.getByRole('button', { name: 'Ouvrir mon app dans GoodBarber' })
     expect(open).toBeDisabled()
-    expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
-    // métriques (ADR-090) : à gauche du téléphone, avant « Open my app in GoodBarber »
-    const scores = await screen.findByRole('region', { name: 'App readiness' })
-    expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${Math.round(fixtures.qaReport.readiness_score!)}/100`)
+    expect(open).toHaveAccessibleDescription('Ceci est un exemple\u00A0: aucune app réelle n’a été créée')
+    // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
+    const scores = await screen.findByRole('region', { name: 'Score de préparation' })
+    // le score arrive d'une requête (fixture résolue au tour suivant) : on attend la valeur, la région s'affiche avant
+    await waitFor(() => expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${formatNumber(fixtures.qaReport.readiness_score!)}/100`))
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
       'visual_identity',
       'section_structure',
@@ -165,14 +172,14 @@ describe('scène de génération, mode Exemples', () => {
       'information_reliability',
       'navigation',
     ])
-    expect(within(scores).getByText('Visual identity')).toBeInTheDocument()
-    expect(scores.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(scores).getByText('Identité visuelle')).toBeInTheDocument()
+    expect(open.compareDocumentPosition(scores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(document.querySelector('.gb-scene-stage')).toHaveClass('has-scores')
 
-    fireEvent.click(screen.getByRole('link', { name: 'See how it was built' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Voir comment elle a été construite' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/studio')
-    expect(await screen.findAllByText('run terminé')).not.toHaveLength(0)
+    expect(await screen.findAllByText('génération terminée')).not.toHaveLength(0)
   })
 
   it('les lignes secondaires ne reprennent que les chiffres des événements ; la phrase principale est annoncée', async () => {
@@ -188,22 +195,15 @@ describe('scène de génération, mode Exemples', () => {
     })
     observer.observe(document.body, { subtree: true, childList: true, characterData: true })
     fireEvent.click(create)
-    fireEvent.click(await screen.findByRole('button', { name: 'Looks good' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'C’est bon' }))
     await waitFor(() => expect(document.querySelector('[data-beat]')).toHaveAttribute('data-beat', 'ready'))
     observer.disconnect()
-    expect(secondaries).toContain('Reading what you told us')
-    expect(secondaries).toContain('We made 2 changes in GoodBarber')
-    expect(secondaries.at(-1)).toBe('This is an example: no real app was created.')
+    expect(secondaries).toContain('Nous lisons vos réponses')
+    expect(secondaries).toContain('Nous avons fait 2 modifications dans GoodBarber')
+    expect(secondaries.at(-1)).toBe('Ceci est un exemple\u00A0: aucune app réelle n’a été créée')
+    // l'ancienne phrase quitte le DOM à l'image suivante (AnimatePresence) : on attend qu'il n'en reste qu'une
+    await waitFor(() => expect(screen.getAllByTestId('scene-headline')).toHaveLength(1))
     expect(screen.getByTestId('scene-headline').closest('[aria-live="polite"]')).not.toBeNull()
-  })
-
-  it('?aurora=flat : repli du fond sans effet cannelé', async () => {
-    renderApp('/generate?replay=instant&aurora=flat')
-    await screen.findByRole('heading', { level: 1 })
-    await fillAndCreate({ name: 'Hôtel' })
-    const aurora = await screen.findByTestId('aurora')
-    expect(aurora).toHaveAttribute('data-effect', 'flat')
-    expect(aurora.querySelector('filter')).toBeNull()
   })
 })
 
@@ -246,7 +246,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     )
     const { router } = renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+    expect(screen.queryByText('Données de démo')).not.toBeInTheDocument()
     await fillAndCreate({ website: 'jardins-du-golfe.example', links: ['https://facebook.example/hotel'] })
 
     await waitFor(() => expect(router.state.location.search).toBe('?project=prj_demo&run=run_demo1'))
@@ -268,17 +268,17 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     expect(stream.url).toBe('/api/runs/run_demo1/events')
     const reviewIndex = DEMO_RUN_SCENARIO.findIndex((event) => event.type === 'review_required')
     act(() => stream.push(DEMO_RUN_SCENARIO.slice(0, reviewIndex + 1)))
-    fireEvent.click(await screen.findByRole('button', { name: 'Looks good' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'C’est bon' }))
     await waitFor(() => expect(calls.some((call) => call.url === '/api/runs/run_demo1/approve')))
     expect(calls.find((call) => call.url.endsWith('/approve'))).toEqual({ url: '/api/runs/run_demo1/approve', method: 'POST', body: { review_id: 'rev_sync1' } })
 
     act(() => stream.push(DEMO_RUN_SCENARIO.slice(reviewIndex + 1)))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre app est prête' })).toBeInTheDocument()
     // mode API : le lien d'aperçu (https) est proposé, dans un nouvel onglet
-    expect(screen.getByRole('link', { name: 'Open my app in GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
-    expect(screen.getByRole('link', { name: 'See how it was built' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
+    expect(screen.getByRole('link', { name: 'Ouvrir mon app dans GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
+    expect(screen.getByRole('link', { name: 'Voir comment elle a été construite' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
     // métriques lues sur GET /api/runs/{id}/scores
-    expect(await screen.findByRole('region', { name: 'App readiness' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Score de préparation' })).toBeInTheDocument()
     expect(calls.some((call) => call.url === '/api/runs/run_demo1/scores' && call.method === 'GET')).toBe(true)
   })
 
@@ -287,13 +287,13 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate({ name: 'Hôtel' })
-    expect(await screen.findByRole('alert')).toHaveTextContent('Automatic generation is not available yet on this server.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('La génération automatique n’est pas encore disponible sur ce serveur.')
     // le récapitulatif reste affiché, réponses conservées
-    expect(screen.getByRole('button', { name: /^Name: Hôtel/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Create my app' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Nom\s: Hôtel/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Créer mon app' })).toBeEnabled()
   })
 
-  it('échec du run : la scène se calme (fond figé), « Try again » ramène au formulaire pré-rempli', async () => {
+  it('échec du run : la scène se calme (fond figé), « Réessayer » ramène au formulaire pré-rempli', async () => {
     FakeEventSource.instances = []
     vi.stubGlobal('EventSource', FakeEventSource)
     vi.stubGlobal(
@@ -317,16 +317,15 @@ describe('génération en direct, mode API (routes provisoires)', () => {
         { ...last, seq: last.seq + 1, type: 'run_failed', node: 'crawl', message: 'Échec', data: {} },
       ]),
     )
-    expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
-    expect(screen.getByTestId('aurora')).toHaveAttribute('data-paused', 'true')
-    expect(screen.getByTestId('scene-secondary')).toHaveTextContent('Nothing was published.')
-    expect(screen.getByRole('link', { name: 'See what happened' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Un problème est survenu' })).toBeInTheDocument()
+    expect(screen.getByTestId('scene-secondary')).toHaveTextContent('Rien n’a été publié')
+    expect(screen.getByRole('link', { name: 'Voir ce qui s’est passé' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     // retour sur le récapitulatif, réponses conservées ; la ligne des liens ramène à l'étape, pastille comprise
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ready to create your app?' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Other links: facebook\.example\/hotel/ }))
-    expect(await screen.findByLabelText(stepTitle('links'))).toHaveValue('')
-    expect(within(screen.getByRole('list', { name: 'Links added' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Prêt à créer votre app\u202F?' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Autres liens\s: facebook\.example\/hotel/ }))
+    expect(await screen.findByRole('textbox', { name: stepTitle('links') })).toHaveValue('')
+    expect(within(screen.getByRole('list', { name: 'Liens ajoutés' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
   })
 })

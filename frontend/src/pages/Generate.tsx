@@ -1,5 +1,7 @@
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, useReducedMotion } from 'motion/react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { devPreviews } from '../features/create/capabilities'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { parseReplaySpeed, useRunEvents } from '../api/events'
@@ -10,14 +12,19 @@ import { GenerationScene } from '../components/create/GenerationScene'
 import { OneStepForm } from '../components/create/OneStepForm'
 import { useGbRootClass } from '../components/create/useGbRootClass'
 import '../components/create/generate.css'
-import { useDataSource } from '../data/DataSourceContext'
+import { DataSourceProvider, useDataSource } from '../data/DataSourceContext'
+import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
+import { loadRecordedRun, RecordedRunContext, useRecordedRun } from '../data/recordedRun'
+import { deriveRunState } from '../features/run/derive'
 import { useRunContext } from '../data/runContext'
 import { lastPreviewEvent, safePreviewUrl } from '../features/blueprint/preview'
-import { clientProgress, verifiedChanges } from '../features/create/clientSteps'
+import { clientProgress } from '../features/create/clientSteps'
 import { buildIntakeRequest, normalizeUrl, type IntakeForm } from '../features/create/intake'
 import { introName } from '../features/create/scene'
+import { COPY } from '../features/create/copy'
 import { formReady, RECAP_STEP } from '../features/create/steps'
-import type { AppBlueprint } from '../types/generated'
+import { tween } from '../features/create/motionTokens'
+import type { AppBlueprint, GoodbarberSyncPlan } from '../types/generated'
 
 /** Formulaire vide de la page : les références sont des pastilles (aucune ligne vide à l'avance). */
 const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', references: [] }
@@ -29,30 +36,64 @@ const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', refer
  * cylindre d'apps GoodBarber ; description obligatoire.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.
- * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples), `?aurora=fluted|flat` (force l'effet du fond).
+ * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples) ;
+ * en développement (P10I) : `?capabilities=email` (champ e-mail simulé), `?qr=https://…` (QR code de l'app).
  * motion (LazyMotion + domMax : transitions de layout et d'élément partagé) n'est chargé qu'avec cette page.
  */
 export default function GeneratePage() {
+  const [params] = useSearchParams()
+  const { source } = useDataSource()
+  const example = params.get('examples')
+  const incomplete = import.meta.env.DEV && example === 'corsica-ferries-incomplete' && params.get('view') === 'final'
+  const recorded = incomplete || example === 'corsica-ferries-final' ||
+    (source === 'fixtures' && !example && EXAMPLE_SCENARIO.current === 'corsica-ferries-final')
+  const recording = useQuery({
+    queryKey: ['recorded-generation', incomplete],
+    queryFn: () => loadRecordedRun(incomplete),
+    enabled: recorded,
+    staleTime: Infinity,
+  })
+  if (!recorded) return <Generate />
+  if (!recording.data) return <p role="status">{recording.isError ? COPY.header.recordingError : COPY.header.loadingRecording}</p>
+  return (
+    <DataSourceProvider initial="fixtures">
+      <RecordedRunContext.Provider value={recording.data}><Generate key={recording.data.run.run_id} /></RecordedRunContext.Provider>
+    </DataSourceProvider>
+  )
+}
+
+function Generate() {
   useGbRootClass()
   const { source } = useDataSource()
   const { projectId, runId: contextRunId } = useRunContext()
   const [params, setParams] = useSearchParams()
+  const recording = useRecordedRun()
+  const speed = parseReplaySpeed(params.get('replay'))
+  const direct = import.meta.env.DEV && Boolean(recording) && params.get('view') === 'final'
   const [form, setForm] = useState<IntakeForm>(INITIAL_FORM)
   // Mode Exemples : la génération démarre à l'envoi. Mode API : dès qu'un run est dans l'adresse.
   const [demoStarted, setDemoStarted] = useState(false)
   const [launching, setLaunching] = useState(false)
   const [launchError, setLaunchError] = useState<string | null>(null)
-  const activeRunId = source === 'fixtures' ? (demoStarted ? contextRunId : null) : contextRunId
+  const started = demoStarted || direct || Boolean(recording && speed)
+  const activeRunId = source === 'fixtures' && !started ? null : contextRunId
 
-  const live = useRunEvents(activeRunId, { pauseAtReview: true, initialSpeed: parseReplaySpeed(params.get('replay')) })
-  const blueprintRef = live.derived.latestArtifacts.app_blueprint ?? null
+  const live = useRunEvents(direct ? null : activeRunId, {
+    scenario: recording?.events,
+    pauseAtReview: !recording || !speed,
+    initialSpeed: speed,
+  })
+  const events = direct && recording ? recording.events : live.events
+  const derived = useMemo(() => direct ? deriveRunState(events) : live.derived, [direct, events, live.derived])
+  const blueprintRef = derived.latestArtifacts.app_blueprint ?? null
   const blueprint = useArtifactRef<AppBlueprint>(blueprintRef)
   const progress = useMemo(
-    () => clientProgress(live.derived, live.events, { sectionCount: blueprint.data?.sections.length ?? null }),
-    [live.derived, live.events, blueprint.data],
+    () => clientProgress(derived, events, { sectionCount: blueprint.data?.sections.length ?? null }),
+    [derived, events, blueprint.data],
   )
   const generating = activeRunId !== null
-  const syncCount = useMemo(() => verifiedChanges(live.events), [live.events])
+  const previewEvent = events.findLast(event => event.type === 'preview_updated')
+  const plan = useArtifactRef<GoodbarberSyncPlan>(source === 'api' && progress.completed ? derived.latestArtifacts.goodbarber_sync_plan : null)
 
   const submit = async (submitted: IntakeForm) => {
     if (!formReady(submitted) || launching) return
@@ -90,7 +131,7 @@ export default function GeneratePage() {
   }
 
   const studioLink = source === 'fixtures' ? '/studio?replay=instant' : `/studio?${new URLSearchParams({ project: projectId ?? '', run: activeRunId ?? '' })}`
-  const aurora = params.get('aurora')
+  const dev = useMemo(() => devPreviews(params), [params])
 
   return (
     <LazyMotion features={domMax} strict>
@@ -100,12 +141,12 @@ export default function GeneratePage() {
             right={
               <div className="gb-gen-header-right">
                 {source === 'fixtures' && (
-                  <span className="gb-demo-badge" title="This page replays an example: no real app is created.">
-                    Demo data
+                  <span className="gb-demo-badge" title="Cette page rejoue un exemple : aucune app réelle n’est créée.">
+                    {COPY.header.demoBadge}
                   </span>
                 )}
                 <Link className="gb-back" to="/">
-                  ← Back to templates
+                  {COPY.header.back}
                 </Link>
               </div>
             }
@@ -116,19 +157,24 @@ export default function GeneratePage() {
                 <SceneEnter key="scene">
                   <GenerationScene
                     progress={progress}
-                    sources={live.derived.liveSources}
+                    sources={derived.liveSources}
                     blueprint={blueprint.data ?? null}
                     blueprintRef={blueprint.data ? blueprintRef : null}
-                    latestArtifacts={live.derived.latestArtifacts}
+                    latestArtifacts={derived.latestArtifacts}
+                    skipAssembly={direct || Boolean(recording && speed === 'instant')}
+                    partialSummary={direct && recording?.run.status === 'stopped'}
+                    captureCount={typeof previewEvent?.data?.screenshots === 'number' ? previewEvent.data.screenshots : undefined}
+                    openReviews={derived.interventions.filter(review => review.status === 'waiting').map(review => review.message)}
                     introName={introName(form.name, normalizeUrl(form.website))}
-                    syncCount={syncCount}
                     runId={activeRunId}
                     demo={source === 'fixtures'}
                     onRelease={() => live.replay?.release()}
-                    previewUrl={safePreviewUrl(lastPreviewEvent(live.events)?.url)}
+                    events={events}
+                    replaySpeed={speed}
+                    devPreviews={dev}
+                    previewUrl={safePreviewUrl(lastPreviewEvent(events)?.url) ?? safePreviewUrl(plan.data?.preview?.preview_url)}
                     studioLink={studioLink}
                     onTryAgain={tryAgain}
-                    fluted={aurora === 'fluted' ? true : aurora === 'flat' ? false : undefined}
                   />
                 </SceneEnter>
               ) : (
@@ -155,7 +201,7 @@ export default function GeneratePage() {
 function FormLeave({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
-    <m.div className="gb-gen-view" exit={{ opacity: 0, y: -24, scale: 0.985 }} transition={reduce ? { duration: 0.15 } : { duration: 0.45, ease: [0.4, 0, 0.2, 1] }}>
+    <m.div className="gb-gen-view" exit={{ opacity: 0, y: -16 }} transition={tween('base', Boolean(reduce))}>
       {children}
     </m.div>
   )
@@ -164,14 +210,14 @@ function FormLeave({ children }: { children: ReactNode }) {
 function SceneEnter({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
-    <m.div className="gb-gen-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.2 : 0.6 }}>
+    <m.div className="gb-gen-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={tween('slow', Boolean(reduce))}>
       {children}
     </m.div>
   )
 }
 
 function launchErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'not_found') return 'Automatic generation is not available yet on this server.'
-  if (error instanceof ApiError && error.code === 'provider_error') return 'We could not reach our service. Check your connection.'
-  return 'We could not start the generation. Please try again.'
+  if (error instanceof ApiError && error.code === 'not_found') return COPY.form.launchErrors.notFound
+  if (error instanceof ApiError && error.code === 'provider_error') return COPY.form.launchErrors.unreachable
+  return COPY.form.launchErrors.other
 }

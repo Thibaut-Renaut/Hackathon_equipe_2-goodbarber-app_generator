@@ -29,3 +29,12 @@ export async function launchRun(intake: IntakeRequest): Promise<LaunchedRun> {
 export async function approveReview(runId: string, reviewId: string | null): Promise<void> {
   await apiPost<unknown>(endpoints.approveRun(runId), reviewId ? { review_id: reviewId } : {})
 }
+
+/**
+ * « Prévenez-moi » (P10I) : demande l'envoi d'un e-mail quand l'app est prête (`POST /api/runs/{id}/notify`,
+ * corps `{ email }`, EVENTS_CONTRACT.md §6). Route PROVISOIRE, pas encore servie : n'est appelée que si
+ * `CLIENT_CAPABILITIES.emailWhenReady` est vrai. Aucune nouvelle tentative automatique.
+ */
+export async function requestReadyEmail(runId: string, email: string): Promise<void> {
+  await apiPost<unknown>(endpoints.notifyRun(runId), { email })
+}

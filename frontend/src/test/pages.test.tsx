@@ -1,15 +1,18 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { NAV_ITEMS } from '../app/navigation'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 const PAGES = [
   { path: '/studio/nouveau', title: 'Nouveau projet', fixtureText: /Jardins du Golfe/ },
   // rejeu instantané : la colonne App n'affiche le blueprint qu'une fois annoncé par le run
   { path: '/studio?replay=instant', title: 'Studio', fixtureText: /Face au golfe d'Ajaccio/ },
-  { path: '/studio/business-dna', title: 'Business DNA', fixtureText: /Familles en vacances/ },
+  { path: '/studio/business-dna', title: 'ADN de l’activité', fixtureText: /Familles en vacances/ },
   { path: '/studio/charte', title: 'Charte', fixtureText: /#1F5E4B/ },
-  { path: '/studio/review', title: 'Review & Sync', fixtureText: /approved/ },
+  { path: '/studio/review', title: 'Validation et synchronisation', fixtureText: /approved/ },
   { path: '/studio/rapport', title: 'Rapport', fixtureText: /passed_with_warnings/ },
 ]
 
@@ -34,7 +37,7 @@ describe('pages sur fixtures', () => {
   it('/studio/_ui affiche les composants de base', async () => {
     renderApp('/studio/_ui')
     expect(await screen.findByRole('heading', { level: 1, name: 'Design system' })).toBeInTheDocument()
-    for (const name of ['Origines (OriginBadge)', 'Boutons', 'Badges', 'Onglets', 'Tooltip', 'Chargement', 'État vide', 'Erreur']) {
+    for (const name of ['Origines (OriginBadge)', 'Boutons', 'Badges', 'Onglets', 'Info-bulle', 'Chargement', 'État vide', 'Erreur']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     }
     expect(screen.getByRole('tablist', { name: 'Exemple d’onglets' })).toBeInTheDocument()

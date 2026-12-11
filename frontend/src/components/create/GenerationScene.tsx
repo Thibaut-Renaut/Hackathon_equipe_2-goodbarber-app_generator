@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
-import { useRunScores } from '../../api/scores'
+import { useRecordedRun } from '../../data/recordedRun'
 import { useDataSource } from '../../data/DataSourceContext'
 import { useRunContext } from '../../data/runContext'
 import { findFontAsset, resolveBlueprint, type InventoryAsset } from '../../features/blueprint/resolve'
@@ -17,13 +17,26 @@ import { useImageFates, type ImageFate } from '../../features/create/imageFlight
 import { useAssemblyReveal } from '../../features/create/useAssemblyReveal'
 import { useImageLoads } from '../../features/create/useImageLoads'
 import { useLongWait } from '../../features/create/useLongWait'
+import { currentStage, liveLogLines, logGapMs } from '../../features/create/liveLog'
+import { useLiveLog, useStageTimer } from '../../features/create/useLiveLog'
+import { CLIENT_CAPABILITIES, notifyEmailMode, safeHttpsUrl, type DevPreviews } from '../../features/create/capabilities'
+import type { ReplaySpeed } from '../../api/events'
+import type { WorkflowEvent } from '../../types/generated'
+import { AppQrCode } from './AppQrCode'
+import { LiveLog } from './LiveLog'
+import { NotifyEmail } from './NotifyEmail'
 import { usePacedBeats } from '../../features/create/usePacedBeats'
+import { DURATION_MS, tween } from '../../features/create/motionTokens'
 import type { LiveSource } from '../../features/run/derive'
 import type { AppBlueprint, AssetInventory, BrandDesign, ContentPackage, SourceRegistry } from '../../types/generated'
 import { useScopedFont } from '../phone/useScopedFont'
 import { AssemblyPhone } from './AssemblyPhone'
-import { AuroraBackground, type AuroraTone } from './AuroraBackground'
 import { ScoresPanel } from './ScoresPanel'
+import { ReviewPanel } from './ReviewPanel'
+import { RunDetails } from './RunDetails'
+import { COPY } from '../../features/create/copy'
+
+const TEXT = COPY.scene
 
 export interface GenerationSceneProps {
   progress: ClientProgress
@@ -33,26 +46,26 @@ export interface GenerationSceneProps {
   latestArtifacts: Record<string, string>
   /** Nom saisi (ou domaine du site) : nom de l'app dans le header tant que le blueprint n'en donne pas. */
   introName: string | null
-  /** Opérations GoodBarber vérifiées (sync_operation). */
-  syncCount: number
   demo: boolean
   runId: string | null
   onRelease: () => void
   previewUrl: string | null
   studioLink: string
   onTryAgain: () => void
-  /** Force l'effet cannelé du fond (true) ou son repli (false) ; par défaut : détection. */
-  fluted?: boolean
+  skipAssembly?: boolean
+  partialSummary?: boolean
+  captureCount?: number
+  openReviews?: string[]
+  /** Événements de la génération (P10I : logs simplifiés et chronomètre d'étape). */
+  events?: readonly WorkflowEvent[]
+  /** Vitesse du rejeu (mode Exemples) : rythme des logs. */
+  replaySpeed?: ReplaySpeed
+  /** Vérifications de rendu en développement (?capabilities=email, ?qr=…). */
+  devPreviews?: DevPreviews
 }
 
-const EASE_OUT: Transition['ease'] = [0.22, 1, 0.36, 1]
+const NO_EVENTS: readonly WorkflowEvent[] = []
 
-
-function toneOf(stepIndex: number): AuroraTone {
-  if (stepIndex <= 1) return 'cool'
-  if (stepIndex === 2) return 'warm'
-  return 'hot'
-}
 
 /** Le BlueprintPhone est chargé une fois (même module que DesignedPreview) : le relais attend son code. */
 let blueprintPhoneChunk: Promise<unknown> | null = null
@@ -82,8 +95,9 @@ function useBlueprintPhoneChunk(wanted: boolean): ChunkState {
  * Rythme : mode API, aucun ralentissement (600 ms de lisibilité pour la phrase) ; mode Exemples, file de P10E.
  */
 export function GenerationScene(props: GenerationSceneProps) {
-  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, syncCount, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
-  const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs)
+  const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, demo, runId, onRelease, previewUrl, studioLink, onTryAgain } = props
+  const recording = useRecordedRun()
+  const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs, props.skipAssembly)
   const reduce = useReducedMotion() ?? false
   const { source } = useDataSource()
   const { projectId } = useRunContext()
@@ -93,7 +107,12 @@ export function GenerationScene(props: GenerationSceneProps) {
   const stepIndex = failed ? -1 : beatStepIndex(beat)
   const shownStep = failed ? progress.currentIndex : stepIndex
   const link = demo ? null : previewUrl
-  const copy = sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
+  const showSummary = ready || props.partialSummary
+  const copy = props.partialSummary
+    ? TEXT.partial
+    : ready && recording
+      ? { headline: TEXT.headlines.ready, secondary: TEXT.recorded(blueprint?.app_identity.name ?? null) }
+      : sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
 
   // artefacts annoncés (lus seulement après leur artifact_created, à la version annoncée)
   const brand = useArtifactRef<BrandDesign>(latestArtifacts.brand_design ?? null)
@@ -131,12 +150,11 @@ export function GenerationScene(props: GenerationSceneProps) {
         blueprint,
         inventory: inventory.data ?? null,
         introName,
-        syncCount,
         images,
       }),
     // images : relues seulement quand la liste des images chargées change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sources, registry.data, brand.data, blueprint, inventory.data, introName, syncCount, imagesKey],
+    [sources, registry.data, brand.data, blueprint, inventory.data, introName, imagesKey],
   )
   // logo : seulement s'il peut être affiché (servi par le backend) ; sinon le nom reste seul, sans emplacement vide
   // (mode Exemples : logo de démonstration de la fixture, P10G)
@@ -154,7 +172,7 @@ export function GenerationScene(props: GenerationSceneProps) {
   const landed = data.images.findIndex((image) => fates[image.key]?.kind !== 'placed' && fates[image.key]?.kind !== 'skipped')
   const imagesLanded = landed === -1 ? data.images.length : landed
   const gates = { stepIndex, phoneReady, imagesSettled, imagesLanded }
-  const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs)
+  const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs, props.skipAssembly)
   useImageFates(sceneRef, data.images, reveal.imagesPlaced, reduce, fatesState)
   // la carte de validation (à côté du téléphone) attend la fin de l'assemblage
   // (relais fait, ou plus rien à montrer ni à charger : données absentes, code du BlueprintPhone indisponible)
@@ -171,24 +189,36 @@ export function GenerationScene(props: GenerationSceneProps) {
 
   const longWait = useLongWait(!ready && !failed && beat !== 'review')
 
-  // métriques (ADR-090) : une fois l'app prête, le téléphone glisse à droite et les scores s'affichent à gauche
-  const scores = useRunScores(runId, latestArtifacts.qa_report ?? null).data ?? null
-  const showScores = ready && scores !== null
+  // logs simplifiés (P10I) : une ligne par événement réel, canal indépendant de l'assemblage
+  const events = props.events ?? NO_EVENTS
+  const logLines = useMemo(() => {
+    const names = new Map((blueprint?.sections ?? []).map((section) => [section.section_id, section.title]))
+    return liveLogLines(events, { sectionName: (id) => names.get(id) ?? null, fontName: blueprint?.theme.fonts.heading ?? null, sectionCount: blueprint?.sections.length ?? null })
+  }, [events, blueprint])
+  const shownLines = useLiveLog(logLines, props.skipAssembly ? 0 : logGapMs(demo, props.replaySpeed))
+  const stage = useMemo(() => currentStage(events), [events])
+  const elapsedMs = useStageTimer(ready || failed || beat === 'review' ? null : stage, !demo)
+  const email = notifyEmailMode({ demo, enabled: CLIENT_CAPABILITIES.emailWhenReady, devPreview: Boolean(props.devPreviews?.email) })
+  // pendant la validation, la carte seule (une seule chose importante à la fois)
+  const showEmail = email !== 'hidden' && !showSummary && !failed && beat !== 'review'
+  // QR code : un lien réel seulement (aperçu de l'API), ou le lien de vérification en développement
+  const qrUrl = props.devPreviews?.qrUrl ?? safeHttpsUrl(link)
 
   const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
   const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)
   const summaries = [sourcesSummary(reveal.sources), themeSummary(reveal)].filter(Boolean).join('. ')
 
-  const fade: Transition = reduce ? { duration: 0.2 } : { duration: 0.6, ease: EASE_OUT }
-  const spring: Transition = reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 110, damping: 20, mass: 1 }
+  // P10J : durées et courbe des tokens (motionTokens.ts) ; texte en « base », scène et téléphone en « slow »
+  const fade: Transition = tween('base', reduce)
+  const slow: Transition = tween('slow', reduce)
 
   return (
-    <section ref={sceneRef} className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label="Creating your app" data-beat={beat}>
+    <section ref={sceneRef} className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label={TEXT.label} data-beat={beat}>
       <FlightLayer images={data.images} fates={fates} />
-      <AuroraBackground tone={toneOf(shownStep)} paused={failed} fluted={fluted} />
       <LayoutGroup>
-        <div className={['gb-scene-stage', showScores ? 'has-scores' : ''].filter(Boolean).join(' ')}>
-          <m.div layout="position" transition={spring} className="gb-scene-copy">
+        <div className={['gb-scene-stage', showSummary ? 'has-scores' : ''].filter(Boolean).join(' ')}>
+          <m.div layout="position" transition={slow} className="gb-scene-copy">
+            <ProgressDots index={Math.max(0, shownStep)} failed={failed} transition={slow} hidden={showSummary} />
             <div aria-live="polite" aria-atomic="true">
               <div className="gb-scene-stack">
                 <AnimatePresence initial={false}>
@@ -196,96 +226,87 @@ export function GenerationScene(props: GenerationSceneProps) {
                     key={copy.headline}
                     className="gb-scene-headline"
                     data-testid="scene-headline"
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={fade}
+                    // l'ancienne phrase sort vite, la nouvelle entre ensuite : jamais deux phrases lisibles l'une sur l'autre
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0, transition: tween('base', reduce, DURATION_MS.fast) }}
+                    exit={{ opacity: 0, y: -8, transition: tween('fast', reduce) }}
                   >
                     {copy.headline}
                   </m.h1>
                 </AnimatePresence>
               </div>
-              <div className="gb-scene-stack">
-                <AnimatePresence initial={false}>
-                  <m.p
-                    key={copy.secondary}
-                    className="gb-scene-secondary"
-                    data-testid="scene-secondary"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ ...fade, delay: reduce ? 0 : 0.08 }}
-                  >
-                    {copy.secondary}
-                  </m.p>
-                </AnimatePresence>
-              </div>
+              <m.p key={beat} className="gb-scene-secondary" data-testid="scene-secondary"
+                initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={tween('base', reduce, DURATION_MS.fast)}>
+                {copy.secondary}
+              </m.p>
             </div>
 
-            <AnimatePresence>
-              {longWait && (
-                <m.p key="wait" className="gb-scene-wait" data-testid="long-wait" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                  This can take a few minutes. Your app keeps building, you can leave this tab open.
-                </m.p>
-              )}
-            </AnimatePresence>
-            {/* « We'll email you when it's ready » : prévu derrière CLIENT_CAPABILITIES.emailWhenReady (features/create/capabilities.ts),
-                désactivé tant que le backend n'envoie pas d'e-mail ; aucun champ e-mail n'est affiché d'ici là. */}
+            {!showSummary && <LiveLog lines={shownLines} stage={stage} elapsedMs={elapsedMs} />}
 
             <p className="sr-only" data-testid="assembly-summary">
               {summaries}
             </p>
 
-            <ProgressDots index={Math.max(0, shownStep)} failed={failed} transition={spring} />
-
-            {/* carte de validation : sous le texte (à gauche), jamais sur le téléphone que le client valide ;
-                sur petit écran, elle passe sous le téléphone (ordre CSS) */}
-            <div className="gb-scene-review-slot">
-              <AnimatePresence>
-                {beat === 'review' && progress.waitingReview && !assembling && (
-                  <ReviewCard key="review" runId={runId} reviewId={progress.waitingReview.reviewId} demo={demo} onRelease={onRelease} transition={spring} />
-                )}
-              </AnimatePresence>
-            </div>
-
-            <AnimatePresence>{showScores && <ScoresPanel key="scores" scores={scores} delay={reduce ? 0 : 0.45} />}</AnimatePresence>
+            {/* sous le texte, posé en absolu (la phrase et les logs ne bougent pas) ; une seule chose à la fois :
+                attente longue, ou carte de validation (jamais sur le téléphone que le client valide), et l'e-mail hors validation.
+                Sur petit écran, ce bloc passe sous le téléphone (ordre CSS). */}
+            {!showSummary && !failed && (
+              <div className="gb-scene-below">
+                <AnimatePresence>
+                  {longWait && (
+                    <m.p key="wait" className="gb-scene-wait" data-testid="long-wait" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+                      {TEXT.longWait}
+                    </m.p>
+                  )}
+                  {beat === 'review' && progress.waitingReview && !assembling && (
+                    <ReviewCard key="review" runId={runId} reviewId={progress.waitingReview.reviewId} demo={demo} onRelease={onRelease} transition={slow} />
+                  )}
+                </AnimatePresence>
+                {/* « prévenez-moi » : mode Exemples, toujours (envoi simulé) ; mode API, derrière CLIENT_CAPABILITIES.emailWhenReady */}
+                {showEmail && <NotifyEmail runId={runId} simulated={email === 'simulated'} />}
+              </div>
+            )}
 
             <AnimatePresence>
-              {ready && (
-                <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
+              {showSummary && (
+                <m.div key="ready" className="gb-scene-actions" initial={props.skipAssembly ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={tween('base', reduce, DURATION_MS.base)}>
                   {link ? (
                     <a className="gb-next" href={link} target="_blank" rel="noopener noreferrer">
-                      Open my app in GoodBarber
+                      {TEXT.openApp}
                     </a>
                   ) : (
                     <button type="button" className="gb-next" disabled aria-describedby="gb-open-why">
-                      Open my app in GoodBarber
+                      {TEXT.openApp}
                     </button>
                   )}
-                  <Link className="gb-link" to={studioLink}>
-                    See how it was built
-                  </Link>
                   {!link && (
-                    <span id="gb-open-why" hidden>
-                      {demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
+                    <span id="gb-open-why" className="gb-preview-note" hidden={!recording}>
+                      {recording ? TEXT.noPreviewInRecording : demo ? TEXT.secondary.readyDemo : TEXT.previewNotYet}
                     </span>
                   )}
+                  {!props.partialSummary && (recording
+                    ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">{TEXT.replayAssembly}</a>
+                    : <Link className="gb-link" to={studioLink}>{TEXT.howItWasBuilt}</Link>)}
+                  {qrUrl && !props.partialSummary && <AppQrCode url={qrUrl} />}
                 </m.div>
               )}
-              {failed && (
+              {failed && !props.partialSummary && (
                 <m.div key="failed" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
                   <button type="button" className="gb-next" onClick={onTryAgain}>
-                    Try again
+                    {TEXT.tryAgain}
                   </button>
                   <Link className="gb-link" to={studioLink}>
-                    See what happened
+                    {TEXT.whatHappened}
                   </Link>
                 </m.div>
               )}
             </AnimatePresence>
+            {showSummary && <ReviewPanel refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} />}
+            {/* détails du run dans la colonne de gauche : en s'ouvrant, c'est elle qui défile, jamais le téléphone qui rétrécit */}
+            {showSummary && <RunDetails refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
           </m.div>
 
-          <m.div layout="position" transition={spring} className="gb-scene-center">
+          <m.div layout="position" transition={slow} className="gb-scene-center">
             <AssemblyPhone
               data={data}
               reveal={reveal}
@@ -297,10 +318,11 @@ export function GenerationScene(props: GenerationSceneProps) {
               highlighted={ready}
               imageSrc={srcOf}
               imageFates={fates}
+              unavailable={props.partialSummary}
             />
           </m.div>
 
-          <div className="gb-scene-side" aria-hidden="true">
+          {showSummary ? <ScoresPanel refs={latestArtifacts} immediate={props.skipAssembly} /> : <div className="gb-scene-side" aria-hidden="true">
             <m.ul layout className="gb-scene-sources" data-testid="source-cards">
               <AnimatePresence initial={false} mode="popLayout">
                 {showSources &&
@@ -312,8 +334,8 @@ export function GenerationScene(props: GenerationSceneProps) {
                       data-testid="source-chip"
                       initial={{ opacity: 0, x: -40, scale: 0.9 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.35 } }}
-                      transition={spring}
+                      exit={{ opacity: 0, scale: 0.9, transition: tween('base', reduce) }}
+                      transition={slow}
                     >
                       <span className="gb-scene-chip-domain">{card.domain}</span>
                       {card.typeLabel && <span className="gb-scene-chip-type">{card.typeLabel}</span>}
@@ -324,7 +346,7 @@ export function GenerationScene(props: GenerationSceneProps) {
 
             <AnimatePresence>
               {reveal.palette === 'shown' && (
-                <m.div key="palette" className="gb-scene-palette" data-testid="palette" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+                <m.div key="palette" className="gb-scene-palette" data-testid="palette" exit={{ opacity: 0, transition: tween('base', reduce) }}>
                   {data.swatches.map((swatch, index) => (
                     <m.span
                       key={swatch.role}
@@ -336,7 +358,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                       initial={{ opacity: 0, scale: 0.4 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, x: -80, scale: 0.3 }}
-                      transition={{ ...spring, delay: reduce ? 0 : index * 0.08 }}
+                      transition={tween('slow', reduce, index * 80)}
                     />
                   ))}
                 </m.div>
@@ -346,7 +368,7 @@ export function GenerationScene(props: GenerationSceneProps) {
             <AnimatePresence>
               {reveal.font === 'shown' && data.fontName && (
                 <m.p key="font" className="gb-scene-font" data-testid="font-name" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} transition={fade}>
-                  <span className="gb-scene-font-label">Font</span>
+                  <span className="gb-scene-font-label">{TEXT.font}</span>
                   <span style={{ fontFamily: data.theme ? `"${data.fontName}", ${data.theme.fonts.heading.fallback}` : undefined }}>{data.fontName}</span>
                 </m.p>
               )}
@@ -356,7 +378,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                 celles sans place visible dans le téléphone restent jusqu'au relais, puis s'effacent */}
             <AnimatePresence>
               {reveal.imagesShown && !reveal.handoff && (
-                <m.ul key="images" className="gb-scene-images" data-testid="image-thumbs" exit={{ opacity: 0, transition: { duration: 0.4 } }}>
+                <m.ul key="images" className="gb-scene-images" data-testid="image-thumbs" exit={{ opacity: 0, transition: tween('base', reduce) }}>
                   {data.images.map((image, index) => {
                     const gone = fates[image.key] && fates[image.key].kind !== 'skipped'
                     return (
@@ -370,7 +392,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                           data-fate={fates[image.key]?.kind ?? 'waiting'}
                           initial={{ opacity: 0, scale: reduce ? 1 : 0.85 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ ...spring, delay: reduce ? 0 : index * 0.06 }}
+                          transition={tween('slow', reduce, index * 60)}
                         />
                       </li>
                     )
@@ -386,33 +408,35 @@ export function GenerationScene(props: GenerationSceneProps) {
                 data-testid="big-headline"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ type: 'spring', bounce: 0.15, duration: 0.8 }}
+                transition={slow}
               >
                 {data.headline.quoted ? `“${data.headline.text}”` : data.headline.text}
               </m.p>
             )}
-          </div>
+          </div>}
         </div>
       </LayoutGroup>
     </section>
   )
 }
 
-/** 5 points ; le point courant (allongé, corail) glisse d'un point à l'autre (transform seulement). */
-function ProgressDots({ index, failed, transition }: { index: number; failed: boolean; transition: Transition }) {
+/**
+ * 5 points au-dessus du titre ; le point courant (allongé, corail) glisse d'un point à l'autre (transform seulement).
+ * Vue finale (P10J) : l'étape reste annoncée aux lecteurs d'écran, les points ne sont plus dessinés (doublon de « ready »).
+ */
+function ProgressDots({ index, failed, transition, hidden = false }: { index: number; failed: boolean; transition: Transition; hidden?: boolean }) {
   const step = CLIENT_STEPS[index] ?? CLIENT_STEPS[0]
   return (
-    <div className="gb-scene-dots-wrap">
+    <div className={hidden ? undefined : 'gb-scene-dots-wrap'}>
       <p className="sr-only" data-testid="scene-step">
-        Step {index + 1} of {CLIENT_STEPS.length}: {step.label}
-        {failed ? ' (stopped)' : ''}
+        {COPY.steps.sceneStep(index + 1, CLIENT_STEPS.length, step.label, failed)}
       </p>
-      <div className={['gb-scene-dots', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-hidden="true">
+      {!hidden && <div className={['gb-scene-dots', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-hidden="true">
         {CLIENT_STEPS.map((item, i) => (
           <span key={item.id} className={['gb-scene-dot', i < index ? 'is-done' : ''].filter(Boolean).join(' ')} />
         ))}
         <m.span className="gb-scene-dot-current" initial={false} animate={{ x: index * 20 }} transition={transition} />
-      </div>
+      </div>}
     </div>
   )
 }
@@ -420,6 +444,7 @@ function ProgressDots({ index, failed, transition }: { index: number; failed: bo
 /** Carte de validation (verre dépoli), sous le texte de la scène ; elle reçoit le focus à son apparition. */
 function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: string | null; reviewId: string | null; demo: boolean; onRelease: () => void; transition: Transition }) {
   const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion() ?? false
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -439,7 +464,7 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
     try {
       await approveReview(runId, reviewId)
     } catch {
-      setError('We could not send your answer. Please try again.')
+      setError(TEXT.review.error)
     } finally {
       setSending(false)
     }
@@ -454,14 +479,14 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
       aria-describedby="gb-review-text"
       initial={{ opacity: 0, y: -12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, transition: { duration: 0.25 } }}
+      exit={{ opacity: 0, y: -8, transition: tween('fast', reduce) }}
       transition={transition}
     >
       <h2 className="gb-review-title" id="gb-review-title">
-        Your app is ready for review
+        {TEXT.review.title}
       </h2>
       <p className="gb-review-text" id="gb-review-text">
-        Have a look at the phone, then let us know.
+        {TEXT.review.text}
       </p>
       {error && (
         <p className="gb-error" role="alert">
@@ -469,7 +494,7 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
         </p>
       )}
       <button type="button" className="gb-next" onClick={() => void approve()} disabled={sending}>
-        {sending ? 'Sending…' : 'Looks good'}
+        {sending ? TEXT.review.sending : TEXT.review.approve}
       </button>
     </m.section>
   )

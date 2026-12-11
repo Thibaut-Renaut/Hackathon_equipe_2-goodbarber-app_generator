@@ -4,14 +4,17 @@
  * sans glissement ; l'assemblage reste complet (simples fondus) ; images posées en fondu, sans vol.
  */
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
 import { ONE_STEP } from '../features/create/stage'
 import { fillAndCreate, pressEnter, stepTitle } from './generateForm'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
 import { stubPhoneLayout } from './phoneLayout'
 import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.generate)
 
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
 
@@ -45,12 +48,12 @@ describe('prefers-reduced-motion', () => {
     await waitFor(() => expect(screen.getByTestId('step-placeholder')).toHaveTextContent('Le Petit Café'))
 
     // validation : simple fondu du texte, sans glissement
-    const input = screen.getByLabelText(stepTitle('name'))
+    const input = screen.getByRole('textbox', { name: stepTitle('name') })
     fireEvent.change(input, { target: { value: 'Hôtel' } })
     pressEnter(input)
     expect(screen.getByTestId('step-field')).toHaveClass('is-leaving', 'is-reduced')
     expect(document.querySelector('canvas')).toBeNull()
-    expect(await screen.findByLabelText(stepTitle('description'))).toHaveFocus()
+    expect(await screen.findByRole('textbox', { name: stepTitle('description') })).toHaveFocus()
   })
 
   it('génération : assemblage complet, couleurs appliquées, images posées en fondu (aucun vol), carte de validation à côté du téléphone', async () => {
@@ -66,9 +69,12 @@ describe('prefers-reduced-motion', () => {
     renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate()
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     observer.disconnect()
     restoreLayout()
+    // logs (P10I) : simple remplacement du texte, aucun glissement vertical
+    for (const line of document.querySelectorAll<HTMLElement>('.gb-live-log-line')) expect(line.style.transform).not.toMatch(/translateY\((?!0)/)
+    expect(screen.getByTestId('live-log-current')).toBeInTheDocument()
     const device = screen.getByTestId('scene-phone')
     expect(device).not.toContainElement(card)
     // images posées à leur place par simple fondu : aucune image en vol
@@ -77,6 +83,6 @@ describe('prefers-reduced-motion', () => {
     await waitFor(() => expect(screen.queryByTestId('image-thumbs')).not.toBeInTheDocument())
     expect(device).toHaveAttribute('data-handoff', 'done')
     expect(device.querySelector<HTMLElement>('.gb-asm')!.style.getPropertyValue('--bp-primary')).toBe('#1F5E4B')
-    expect(within(screen.getByTestId('real-phone')).getByRole('region', { name: /^Preview of your app/ })).toBeInTheDocument()
+    expect(within(screen.getByTestId('real-phone')).getByRole('region', { name: /^Aperçu de votre app/ })).toBeInTheDocument()
   })
 })

@@ -1,81 +1,68 @@
-import { m, useReducedMotion, type Transition } from 'motion/react'
-import { AXIS_LABELS, type AxisScore, type RunScores } from '../../api/scores'
+import { m, useReducedMotion } from 'motion/react'
+import { useArtifactRef } from '../../api/hooks'
+import { AXIS_LABELS, useRunScores } from '../../api/scores'
+import { useRecordedRun } from '../../data/recordedRun'
+import { useRunContext } from '../../data/runContext'
+import type { BrandDesign, QaReport, SourceRegistry } from '../../types/generated'
+import { contrastSummary } from '../../features/create/finalSummary'
+import { SourceGrid } from './SourceGrid'
+import { DURATION_MS, tween } from '../../features/create/motionTokens'
+import { COPY, formatNumber } from '../../features/create/copy'
 
-const EASE_OUT: Transition['ease'] = [0.22, 1, 0.36, 1]
+const TEXT = COPY.final
 
-/** Score affiché : entier (le détail au dixième n'apporte rien à l'écran). */
-function shown(score: number | null | undefined): string {
-  return score === null || score === undefined ? '—' : String(Math.round(score))
-}
+export function ScoresPanel({ refs, immediate }: { refs: Record<string, string>; immediate?: boolean }) {
+  const { runId } = useRunContext()
+  const recording = useRecordedRun()
+  const reduced = useReducedMotion()
+  const qa = useArtifactRef<QaReport>(refs.qa_report)
+  const scoreQuery = useRunScores(runId, recording ? null : refs.qa_report)
+  const scores = recording?.scores ?? scoreQuery.data
+  const readiness = scores?.readiness_score ?? qa.data?.readiness_score
+  const axes = scores?.axes ?? qa.data?.axis_scores ?? []
+  const brand = useArtifactRef<BrandDesign>(refs.brand_design)
+  const contrast = brand.data?.mobile_theme?.contrast_checks ?? []
+  const contrastQA = qa.data?.checks?.find(check => check.check_id === 'brand.contrast_aa')
+  const contrastAxis = contrastQA && axes.find(axis => axis.check_ids?.includes(contrastQA.check_id))
+  const navigationQA = qa.data?.checks?.find(check => check.check_id === 'nav.sections_reachable')
+  const statement = recording?.websiteAccessibilityStatement
+  const registry = useArtifactRef<SourceRegistry>(refs.source_registry)
+  const { text: accessibility, failed: contrastFailed } = contrastSummary(contrast, contrastQA)
 
-/** Une phrase courte sous les scores : ce qui reste à faire, compté sur les contrôles des 5 axes. */
-function summary(scores: RunScores): string {
-  const checks = (scores.axes ?? []).flatMap((axis) => axis.checks)
-  const blocking = (scores.blocking_issues ?? []).length
-  const toReview = checks.filter((check) => check.status === 'warning' || check.status === 'failed').length
-  if (blocking > 0) return `${blocking} blocking ${blocking > 1 ? 'issues' : 'issue'} to fix before publishing.`
-  if (toReview > 0) return `${toReview} ${toReview > 1 ? 'points' : 'point'} to review before publishing.`
-  return 'All automatic checks passed.'
-}
-
-/**
- * Métriques de l'app générée (ADR-090), à gauche du téléphone une fois l'app prête : Application Readiness
- * Score puis les 5 axes (barre fine + valeur). Verre dépoli comme la carte de validation ; les barres se
- * remplissent l'une après l'autre (transform seulement).
- */
-export function ScoresPanel({ scores, delay = 0 }: { scores: RunScores; delay?: number }) {
-  const reduce = useReducedMotion() ?? false
-  const axes = scores.axes ?? []
-  const enter: Transition = reduce ? { duration: 0.2 } : { duration: 0.6, ease: EASE_OUT, delay }
-
-  return (
-    <m.section
-      className="gb-scores"
-      aria-labelledby="gb-scores-title"
-      data-testid="scores-panel"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8, transition: { duration: 0.25 } }}
-      transition={enter}
-    >
-      <div className="gb-scores-head">
-        <h2 className="gb-scores-title" id="gb-scores-title">
-          App readiness
-        </h2>
-        <p className="gb-scores-total" data-testid="readiness-score">
-          <span className="gb-scores-total-value">{shown(scores.readiness_score)}</span>
-          <span className="gb-scores-total-max">/100</span>
-        </p>
-      </div>
-
-      <ul className="gb-scores-axes">
-        {axes.map((axis, index) => (
-          <AxisRow key={axis.axis_id} axis={axis} delay={reduce ? 0 : delay + 0.25 + index * 0.08} reduce={reduce} />
-        ))}
-      </ul>
-
-      <p className="gb-scores-note">{summary(scores)}</p>
-    </m.section>
-  )
-}
-
-function AxisRow({ axis, delay, reduce }: { axis: AxisScore; delay: number; reduce: boolean }) {
-  const label = AXIS_LABELS[axis.axis_id] ?? axis.label
-  const ratio = axis.score === null ? 0 : Math.max(0, Math.min(1, axis.score / 100))
-  return (
-    <li className="gb-scores-axis" data-testid="axis-score" data-axis={axis.axis_id}>
-      <span className="gb-scores-axis-label">{label}</span>
-      <span className="gb-scores-bar" aria-hidden="true">
-        <m.span
-          className="gb-scores-bar-fill"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: ratio }}
-          transition={reduce ? { duration: 0 } : { duration: 0.9, ease: EASE_OUT, delay }}
-        />
-      </span>
-      <span className="gb-scores-axis-value" aria-label={axis.score === null ? `${label}: not measured` : `${label}: ${shown(axis.score)} out of 100`}>
-        {shown(axis.score)}
-      </span>
-    </li>
-  )
+  return <m.section className="gb-scores" aria-label={TEXT.readiness} data-testid="scores-panel"
+    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={immediate || reduced ? { duration: 0 } : tween('base', false, DURATION_MS.base)}>
+    <h2>{TEXT.readiness}</h2>
+    <p className="gb-readiness-value" data-testid="readiness-score">
+      {readiness == null ? <small>{qa.isLoading || scoreQuery.isLoading ? TEXT.loading : TEXT.notYet}</small> : <>{formatNumber(readiness)}<small>/100</small></>}
+    </p>
+    <p className="gb-score-caption">{TEXT.readinessCaption}</p>
+    {axes.length > 0 && <details>
+      <summary>{TEXT.byAxis}</summary>
+      <ul className="gb-score-list">{axes.map(axis => <li key={axis.axis_id} data-testid="axis-score" data-axis={axis.axis_id}>
+        <span>{AXIS_LABELS[axis.axis_id] ?? axis.label}</span>
+        <strong>{axis.score == null ? TEXT.notYet : TEXT.score(axis.score)}</strong>
+      </li>)}</ul>
+      {navigationQA && <p className="gb-check-note"><b>Navigation</b> · {navigationQA.message}</p>}
+    </details>}
+    <div className="gb-accessibility">
+      <h2>{TEXT.accessibility}</h2>
+      <p className={['gb-accessibility-value', accessibility && contrastFailed ? 'is-failed' : ''].filter(Boolean).join(' ')} data-testid="accessibility-result">
+        {accessibility ?? TEXT.notYet}
+      </p>
+      {accessibility && <p className="gb-score-caption">{TEXT.accessibilityCaption}</p>}
+      {/* P10J : la liste des paires détaille le résultat ci-dessus (même chiffre) : repliée avec les autres détails */}
+      {(contrast.length > 0 || contrastQA || statement) && <details>
+        <summary>{TEXT.accessibilityDetails}</summary>
+        {contrast.length > 0 && <ul className="gb-score-list gb-contrast-list" aria-label={TEXT.contrastList}>{contrast.map((pair, i) => <li key={i} className={pair.passes_aa ? undefined : 'is-failed'} data-testid="contrast-check">
+        <span>{pair.foreground.replaceAll('_', ' ')} / {pair.background.replaceAll('_', ' ')}</span>
+        <strong>{TEXT.contrastPair(pair.ratio, pair.passes_aa)}</strong>
+      </li>)}</ul>}
+        {contrastQA && <p className={['gb-check-note', contrastQA.status === 'failed' ? 'is-failed' : ''].filter(Boolean).join(' ')}>
+          {contrastAxis && <><b>{TEXT.contrastCheck(AXIS_LABELS[contrastAxis.axis_id] ?? contrastAxis.label)}</b> · </>}{contrastQA.status === 'failed' && <b>{TEXT.failed}</b>}{contrastQA.message}
+        </p>}
+        {statement && <p className="gb-check-note">{TEXT.siteStatement(statement.sourceDomain)}<span lang="fr">{statement.value}</span></p>}
+      </details>}
+    </div>
+    <SourceGrid registry={registry.data} />
+  </m.section>
 }

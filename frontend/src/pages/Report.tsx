@@ -6,7 +6,7 @@ const formatDuration = (ms: number) => `${Math.floor(ms / 60_000)} min ${Math.ro
 export default function ReportPage() {
   return (
     <>
-      <PageHeader title="Rapport" description="Qualité, couverture, contenus à valider, temps et coût du run." />
+      <PageHeader title="Rapport" description="Qualité, couverture, contenus à valider, temps et coût de la génération." />
       <div className="grid gap-5 xl:grid-cols-2">
         <ArtifactPanel kind="qa_report">
           {(qa) => (

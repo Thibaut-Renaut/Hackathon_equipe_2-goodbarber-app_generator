@@ -4,7 +4,10 @@
  * - le nom est demandé à la première étape (la règle « un nom ou un lien » du schéma reste vérifiée par validateIntake) ;
  * - la description est obligatoire (MIN_DESCRIPTION caractères).
  */
+import { COPY } from './copy'
 import { addReferences, hasErrors, MAX_REFERENCES, validateIntake, type IntakeForm } from './intake'
+
+const TEXT = COPY.form.steps
 
 export type StepId = 'name' | 'description' | 'website' | 'links'
 
@@ -29,44 +32,44 @@ export interface FormStep {
 export const FORM_STEPS: readonly FormStep[] = [
   {
     id: 'name',
-    title: 'What’s your app called?',
-    label: 'Name',
-    placeholders: ['Corsica Ferries', 'Le Petit Café', 'Hôtel Les Jardins du Golfe', 'Yoga Studio Ajaccio'],
+    title: TEXT.name.title,
+    label: TEXT.name.label,
+    placeholders: TEXT.name.placeholders,
     input: { type: 'text', autoComplete: 'organization' },
   },
   {
     id: 'description',
-    title: 'Tell us about your business',
-    label: 'Description',
-    placeholders: ['A ferry company linking Corsica and the mainland', 'A family café with homemade cakes and brunch', 'A seaside hotel with a pool and a restaurant'],
+    title: TEXT.description.title,
+    label: TEXT.description.label,
+    placeholders: TEXT.description.placeholders,
     input: { type: 'text', autoComplete: 'off' },
   },
   {
     id: 'website',
-    title: 'Where can we find you online?',
-    label: 'Website',
-    placeholders: ['corsica-ferries.fr', 'lepetitcafe.com', 'www.your-business.com'],
+    title: TEXT.website.title,
+    label: TEXT.website.label,
+    placeholders: TEXT.website.placeholders,
     optional: true,
-    hint: 'Optional: press Enter to skip.',
+    hint: TEXT.website.hint,
     input: { type: 'url', inputMode: 'url', autoComplete: 'url' },
   },
   {
     id: 'links',
-    title: 'Any other links?',
-    label: 'Other links',
-    placeholders: ['instagram.com/yourbusiness', 'facebook.com/yourpage', 'data.gouv.fr/datasets/…'],
+    title: TEXT.links.title,
+    label: TEXT.links.label,
+    placeholders: TEXT.links.placeholders,
     optional: true,
     multiple: true,
-    hint: 'Social pages, listings, open data. Press Enter to add each one.',
+    hint: TEXT.links.hint,
     input: { type: 'url', inputMode: 'url', autoComplete: 'off' },
   },
 ]
 
 /** Index du récapitulatif (après la dernière question). */
 export const RECAP_STEP = FORM_STEPS.length
-export const RECAP_TITLE = 'Ready to create your app?'
+export const RECAP_TITLE = COPY.form.recapTitle
 
-const NAME_REQUIRED = 'Enter the name of your app or business.'
+const NAME_REQUIRED = COPY.form.errors.nameRequired
 
 /** Valeur du champ de l'étape (pour les liens : le texte en cours de saisie). */
 export function stepValue(id: StepId, form: IntakeForm, draft: string): string {
@@ -97,7 +100,9 @@ export function firstInvalidStep(form: IntakeForm): number | null {
 /** Phrase annoncée à chaque changement d'étape. */
 export function stepAnnouncement(step: number): string {
   const current = FORM_STEPS[step]
-  return current ? `Step ${step + 1} of ${FORM_STEPS.length}: ${current.title}` : `Review your answers: ${RECAP_TITLE}`
+  return current
+    ? COPY.form.stepAnnouncement(step + 1, FORM_STEPS.length, current.title)
+    : COPY.form.recapAnnouncement(RECAP_TITLE)
 }
 
 /**
@@ -107,15 +112,15 @@ export function stepAnnouncement(step: number): string {
 export function commitLinks(form: IntakeForm, draft: string): { references: string[]; rest: string; error?: string } {
   const { references, rest } = addReferences(form, draft)
   if (!rest) return { references, rest }
-  const error = stepError('links', { ...form, references }, rest) ?? `You can add up to ${MAX_REFERENCES} links.`
+  const error = stepError('links', { ...form, references }, rest) ?? COPY.form.errors.tooManyLinks(MAX_REFERENCES)
   return { references, rest, error }
 }
 
 /** Texte court d'une réponse pour le récapitulatif. */
 export function recapValue(id: StepId, form: IntakeForm): string {
   const display = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
-  if (id === 'links') return form.references.length ? form.references.map(display).join(', ') : 'None'
+  if (id === 'links') return form.references.length ? form.references.map(display).join(', ') : COPY.form.recapNone
   const value = form[id].trim()
-  if (id === 'website') return value ? display(value) : 'None'
+  if (id === 'website') return value ? display(value) : COPY.form.recapNone
   return value
 }
