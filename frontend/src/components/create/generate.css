@@ -34,27 +34,32 @@
   --gen-lh-tight: 1.2;
   --gen-lh-body: 1.5;
 
-  --gen-text: #1c2a39;
-  --gen-text-2: #4a5361;
-  --gen-text-3: #5e6573;
-  --gen-border: #e3e6ea;
-  --gen-border-strong: #c9ced6;
+  /* Couleurs : valeurs exactes de la page / (gb-create.css, relevées sur fr.goodbarber.com/create/templates/,
+     docs/CREATE_PAGE_REFERENCE.md §3). Aucune autre couleur. */
+  --gen-text: #1c2a39; /* encre GoodBarber : titres, texte, texte du bouton corail */
+  --gen-text-2: #6a707f; /* gris GoodBarber (texte d'attente du téléphone) : 4,96:1 sur blanc */
+  --gen-text-3: #6a707f; /* GoodBarber n'a qu'un gris de texte ; jamais posé sur le crème (4,499:1) */
+  --gen-border: #fff2e3; /* crème : filets, contours discrets (bord des cartes, trait des étapes) */
+  --gen-border-strong: #bfd0d7; /* brume : contour des filtres inactifs (champs, boutons secondaires, carrés) */
+  --gen-border-hover: #9fb2bb; /* survol des filtres */
   --gen-bg: #ffffff;
-  --gen-bg-soft: #f6f7f9;
-  --gen-accent: #fe6c75;
-  --gen-accent-hover: #fe8a91;
-  --gen-on-accent: #1c2a39;
-  --gen-disabled-bg: #eceef1;
-  --gen-disabled-text: #5e6573;
+  --gen-bg-soft: #fff2e3; /* crème : fond des cartes de modèles, haut du dégradé de page ; texte encre seulement */
+  --gen-accent: #fe6c75; /* rouge saumon : bouton « Suivant », étape active, carte survolée ou sélectionnée */
+  --gen-accent-veil: rgba(255, 255, 255, 0.3); /* survol du bouton : voile blanc à 30 % (inset 400 px), comme GoodBarber */
+  --gen-on-accent: #1c2a39; /* texte encre sur le saumon, comme GoodBarber : 5,29:1 */
+  --gen-disabled-bg: #fff2e3;
+  --gen-disabled-text: #6a707f;
   --gen-error: #b42318;
-  --gen-focus: #1c2a39;
+  --gen-focus: #1c2a39; /* anneau encre (≥ 3:1) doublé d'un liseré saumon */
 
+  /* Rayons de GoodBarber : info-bulle 8 px, cartes 15 px, pilules 100 px. */
   --gen-r-sm: 8px;
-  --gen-r-md: 16px;
-  --gen-r-full: 999px;
+  --gen-r-md: 15px;
+  --gen-r-full: 100px;
 
-  --gen-shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --gen-shadow-2: 0 12px 32px -12px rgba(16, 24, 40, 0.16);
+  /* Ombres de GoodBarber : info-bulle (1), bouton « Suivant » (2). */
+  --gen-shadow-1: 0 2px 8px rgba(63, 73, 96, 0.15);
+  --gen-shadow-2: 0 5px 10px rgba(28, 42, 57, 0.15);
 
   --gen-d-fast: 150ms;
   --gen-d-base: 300ms;
@@ -69,17 +74,13 @@
   min-height: 100dvh;
   /* place de l'en-tête fixe : un padding (une marge du contenu fusionnerait avec celle de la racine) */
   padding-top: var(--gen-header-h);
-  /* fond neutre : plus de dégradé crème ni d'aurore (P10J) */
-  background: var(--gen-bg);
+  /* fond de la page / (gb-create.css), hérité de .gb-create : blanc et dégradé crème fixe en haut de fenêtre */
   color: var(--gen-text);
   font-size: var(--gen-fs-sm);
   line-height: var(--gen-lh-body);
 }
 
 /* ——— En-tête ——— */
-.gb-create.gb-gen .gb-header {
-  box-shadow: inset 0 -1px 0 var(--gen-border);
-}
 .gb-create.gb-gen .gb-header-right {
   display: flex;
   justify-content: flex-end;
@@ -108,9 +109,11 @@
 }
 
 /* ——— Composants communs : focus, bouton principal, bouton secondaire, lien, repliables ——— */
+/* anneau encre (contraste ≥ 3:1) et, dans l'écart de 2 px, un liseré saumon : la touche GoodBarber du focus */
 .gb-create.gb-gen :focus-visible {
   outline: 2px solid var(--gen-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--gen-accent);
 }
 
 /* Bouton principal : une seule forme (pilule corail, texte foncé), états survol / appui / désactivé. */
@@ -122,13 +125,13 @@
   gap: var(--gen-sp-2);
   border-radius: var(--gen-r-full);
   background: var(--gen-accent);
-  box-shadow: none;
+  box-shadow: var(--gen-shadow-2);
   color: var(--gen-on-accent);
   font-size: var(--gen-fs-md);
   font-weight: var(--gen-fw-bold);
   line-height: var(--gen-lh-tight);
   transition:
-    background-color var(--gen-d-fast) var(--gen-ease),
+    box-shadow var(--gen-d-fast) var(--gen-ease),
     transform var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen .gb-next::after {
@@ -136,9 +139,11 @@
   height: 16px;
   transition: transform var(--gen-d-fast) var(--gen-ease);
 }
+/* survol GoodBarber : voile blanc intérieur à 30 %, ombre conservée */
 .gb-create.gb-gen .gb-next:hover:not(:disabled) {
-  background: var(--gen-accent-hover);
-  box-shadow: none;
+  box-shadow:
+    inset 0 0 400px var(--gen-accent-veil),
+    var(--gen-shadow-2);
 }
 .gb-create.gb-gen .gb-next:hover::after {
   transform: translateX(4px);
@@ -150,6 +155,7 @@
 .gb-create.gb-gen .gb-next:disabled,
 .gb-create.gb-gen .gb-next[aria-disabled='true'] {
   background: var(--gen-disabled-bg);
+  box-shadow: none;
   color: var(--gen-disabled-text);
   opacity: 1;
   cursor: not-allowed;
@@ -179,7 +185,7 @@
     transform var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen .gb-secondary:hover:not(:disabled) {
-  border-color: var(--gen-text);
+  border-color: var(--gen-border-hover);
 }
 .gb-create.gb-gen .gb-secondary:active:not(:disabled) {
   transform: scale(0.98);
@@ -326,6 +332,9 @@
   background:
     radial-gradient(ellipse 50% 56% at 50% 50%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0.7) 88%, rgba(255, 255, 255, 0.5) 100%),
     linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4));
+  /* le haut reste au dégradé crème de la page (comme sur /) : le voile n'arrive qu'au niveau du cylindre */
+  -webkit-mask-image: linear-gradient(transparent, #000 25%);
+  mask-image: linear-gradient(transparent, #000 25%);
 }
 
 /*
@@ -403,12 +412,14 @@
 }
 .gb-create.gb-gen .gb-step-field:hover {
   box-shadow:
-    0 0 0 1px var(--gen-text-3),
+    0 0 0 1px var(--gen-border-hover),
     var(--gen-shadow-2);
 }
+/* focus : bord saumon (comme une carte sélectionnée) cerclé d'encre pour le contraste */
 .gb-create.gb-gen .gb-step-field:focus-within {
   box-shadow:
-    0 0 0 2px var(--gen-focus),
+    0 0 0 2px var(--gen-accent),
+    0 0 0 3px var(--gen-focus),
     var(--gen-shadow-2);
 }
 .gb-create.gb-gen .gb-step-field.is-invalid {
@@ -419,6 +430,7 @@
 /* le champ porte son propre anneau (sur la pilule) : pas de second contour sur l'input */
 .gb-create.gb-gen .gb-step-input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 .gb-create.gb-gen .gb-step-input {
   position: relative;
@@ -484,11 +496,11 @@
   cursor: pointer;
   transform: translateY(-50%);
   transition:
-    background-color var(--gen-d-fast) var(--gen-ease),
+    box-shadow var(--gen-d-fast) var(--gen-ease),
     transform var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen .gb-step-submit:hover:not(:disabled) {
-  background: var(--gen-accent-hover);
+  box-shadow: inset 0 0 400px var(--gen-accent-veil);
 }
 .gb-create.gb-gen .gb-step-submit:active:not(:disabled) {
   transform: translateY(-50%) scale(0.94);
@@ -573,7 +585,7 @@
   height: 12px;
 }
 .gb-create.gb-gen .gb-tag-remove:hover {
-  background: var(--gen-border);
+  background: var(--gen-border-strong);
   color: var(--gen-text);
 }
 
@@ -598,15 +610,16 @@
   border: none;
   border-radius: var(--gen-r-md);
   background: var(--gen-bg);
-  box-shadow: 0 0 0 1px var(--gen-border);
+  box-shadow: 0 0 0 1px var(--gen-border-strong);
   color: var(--gen-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition: box-shadow var(--gen-d-fast) var(--gen-ease);
 }
+/* survol : bord saumon de 2 px, comme une carte de modèle survolée sur GoodBarber */
 .gb-create.gb-gen .gb-recap-row:hover {
-  box-shadow: 0 0 0 1px var(--gen-text-3);
+  box-shadow: 0 0 0 2px var(--gen-accent);
 }
 .gb-create.gb-gen .gb-recap-label {
   color: var(--gen-text-2);
@@ -663,7 +676,7 @@
   cursor: pointer;
 }
 .gb-create.gb-gen .gb-onestep-dots .gb-scene-dot:not(:disabled):hover {
-  background: var(--gen-text-3);
+  background: var(--gen-accent);
 }
 .gb-create.gb-gen .gb-onestep-dots .gb-scene-dot-current {
   pointer-events: none;
@@ -705,8 +718,8 @@
   height: 100%;
   overflow: hidden;
   isolation: isolate;
-  /* dégradé neutre à peine perceptible : le téléphone reste le point focal */
-  background: linear-gradient(180deg, var(--gen-bg) 0%, var(--gen-bg-soft) 100%);
+  /* fond de la page (blanc, dégradé crème de GoodBarber en haut) : rien par-dessus */
+  background: transparent;
 }
 .gb-create.gb-gen .gb-scene-stage {
   --side-w: 400px;
@@ -772,11 +785,11 @@
   width: 8px;
   height: 8px;
   border-radius: var(--gen-r-full);
-  background: var(--gen-border);
+  background: var(--gen-border-strong);
   transition: background-color var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen .gb-scene-dot.is-done {
-  background: var(--gen-border-strong);
+  background: var(--gen-border-hover);
 }
 .gb-create.gb-gen .gb-scene-dot-current {
   position: absolute;
@@ -1167,9 +1180,11 @@
   background: var(--gen-bg);
   box-shadow: var(--gen-shadow-2);
 }
+/* la carte reçoit le focus en apparaissant : anneau encre seul, elle garde son ombre */
 .gb-create.gb-gen .gb-review-card:focus-visible {
   outline: 2px solid var(--gen-focus);
   outline-offset: 4px;
+  box-shadow: var(--gen-shadow-2);
 }
 .gb-create.gb-gen .gb-review-title {
   margin: 0;
@@ -1265,7 +1280,7 @@
   transition: border-color var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen .gb-notify-input:hover {
-  border-color: var(--gen-text-3);
+  border-color: var(--gen-border-hover);
 }
 .gb-create.gb-gen .gb-notify-input:focus-visible {
   border-color: var(--gen-focus);
@@ -1318,7 +1333,7 @@
 .gb-create.gb-gen .gb-score-caption {
   margin: 0;
   color: var(--gen-text-3);
-  font-size: var(--gen-fs-xs);
+  font-size: var(--gen-fs-sm); /* vue finale : aucun texte sous 14 px */
   line-height: var(--gen-lh-body);
 }
 .gb-create.gb-gen .gb-check-note {
@@ -1509,11 +1524,11 @@
   place-items: center;
   width: var(--gen-hit);
   height: var(--gen-hit);
-  border: 1px solid var(--gen-border);
+  border: 1px solid var(--gen-border-strong);
   border-radius: var(--gen-r-sm);
   background: var(--gen-bg);
-  color: var(--gen-text-2);
-  font-size: var(--gen-fs-xs);
+  color: var(--gen-text);
+  font-size: var(--gen-fs-sm);
   font-weight: var(--gen-fw-bold);
   text-decoration: none;
   transition:
@@ -1521,7 +1536,7 @@
     transform var(--gen-d-fast) var(--gen-ease);
 }
 .gb-create.gb-gen a.gb-source-tile:hover {
-  border-color: var(--gen-text-3);
+  border-color: var(--gen-accent);
   transform: translateY(-1px);
 }
 .gb-create.gb-gen a.gb-source-tile:active {
@@ -1557,7 +1572,7 @@
   place-content: center;
   padding: var(--gen-sp-5);
   background: var(--gen-bg-soft);
-  color: var(--gen-text-2);
+  color: var(--gen-text);
   font-size: var(--gen-fs-sm);
   text-align: center;
 }

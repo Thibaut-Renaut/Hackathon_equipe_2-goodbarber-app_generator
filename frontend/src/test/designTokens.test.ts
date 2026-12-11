@@ -9,6 +9,7 @@ import { contrastRatio, WCAG_AA } from '../features/blueprint/contrast'
 import { DURATION_MS, EASE } from '../features/create/motionTokens'
 
 const css = readFileSync(path.resolve(process.cwd(), 'src/components/create/generate.css'), 'utf8')
+const goodbarberCss = readFileSync(path.resolve(process.cwd(), 'src/components/create/gb-create.css'), 'utf8')
 
 function token(name: string): string {
   const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`))
@@ -17,19 +18,36 @@ function token(name: string): string {
 }
 
 describe('tokens de /generate', () => {
-  it('contraste AA de chaque couleur de texte sur chaque fond où elle apparaît', () => {
-    const backgrounds = ['gen-bg', 'gen-bg-soft']
-    for (const text of ['gen-text', 'gen-text-2', 'gen-text-3', 'gen-error']) {
-      for (const background of backgrounds) {
-        expect(contrastRatio(token(text), token(background)), `${text} sur ${background}`).toBeGreaterThanOrEqual(WCAG_AA)
-      }
+  it('charte GoodBarber : chaque couleur des tokens vient de la page / (gb-create.css), aucune n\'est inventée', () => {
+    const block = css.slice(css.indexOf('--gen-text:'), css.indexOf('--gen-r-sm:'))
+    const colors = [...block.matchAll(/--gen-[\w-]+:\s*(#[0-9a-f]{6}|rgba\([^)]+\))/gi)].map((match) => match[1].toLowerCase())
+    expect(colors.length).toBeGreaterThan(10)
+    for (const color of colors) {
+      if (color === '#ffffff') continue // blanc (#fff dans gb-create.css)
+      expect(goodbarberCss.toLowerCase(), color).toContain(color)
     }
-    // bouton principal, bouton désactivé, texte d'exemple du champ
+    expect(token('gen-accent')).toBe('#fe6c75')
+    expect(token('gen-text')).toBe('#1c2a39')
+  })
+
+  it('contraste AA de chaque couleur de texte sur chaque fond où elle apparaît', () => {
+    // blanc : tous les textes ; crème (cartes, pastilles, carrés) : texte encre et erreur seulement,
+    // le gris GoodBarber #6a707f n'y fait que 4,499:1 et n'y est jamais posé
+    for (const text of ['gen-text', 'gen-text-2', 'gen-text-3', 'gen-error']) {
+      expect(contrastRatio(token(text), token('gen-bg')), `${text} sur blanc`).toBeGreaterThanOrEqual(WCAG_AA)
+    }
+    for (const text of ['gen-text', 'gen-error']) {
+      expect(contrastRatio(token(text), token('gen-bg-soft')), `${text} sur crème`).toBeGreaterThanOrEqual(WCAG_AA)
+    }
+    // bouton principal : texte encre sur le saumon (comme GoodBarber), y compris survolé (voile blanc à 30 %)
     expect(contrastRatio(token('gen-on-accent'), token('gen-accent')), 'texte du bouton principal').toBeGreaterThanOrEqual(WCAG_AA)
-    expect(contrastRatio(token('gen-on-accent'), token('gen-accent-hover')), 'bouton principal survolé').toBeGreaterThanOrEqual(WCAG_AA)
-    expect(contrastRatio(token('gen-disabled-text'), token('gen-disabled-bg')), 'bouton désactivé').toBeGreaterThanOrEqual(WCAG_AA)
-    // anneau de focus : contraste non textuel ≥ 3:1 sur les fonds
-    for (const background of backgrounds) expect(contrastRatio(token('gen-focus'), token(background))).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('gen-on-accent'), '#fe989e'), 'bouton principal survolé (#fe6c75 sous 30 % de blanc)').toBeGreaterThanOrEqual(WCAG_AA)
+    expect(token('gen-accent-veil')).toBe('rgba(255, 255, 255, 0.3)')
+    // bouton désactivé : exempté par WCAG (composant inactif) ; gris sur crème, 4,499:1
+    expect(contrastRatio(token('gen-disabled-text'), token('gen-disabled-bg')), 'bouton désactivé').toBeGreaterThanOrEqual(4.49)
+    // anneau de focus : encre, contraste non textuel ≥ 3:1 sur les fonds (le saumon seul ne fait que 2,76:1)
+    for (const background of ['gen-bg', 'gen-bg-soft']) expect(contrastRatio(token('gen-focus'), token(background))).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('gen-accent'), token('gen-bg'))).toBeLessThan(3)
   })
 
   it('aucun texte sous 12 px, une échelle de tailles limitée', () => {

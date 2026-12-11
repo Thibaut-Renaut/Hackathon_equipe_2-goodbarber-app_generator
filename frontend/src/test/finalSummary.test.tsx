@@ -51,8 +51,10 @@ describe('récapitulatif des générations enregistrées', () => {
     const review = within(reviewRegion)
     expect(review.getByRole('heading', { level: 2, name: 'Avant de publier' })).toBeVisible()
     const blocking = within(review.getByRole('region', { name: 'À corriger avant de publier' }))
-    expect(blocking.getAllByRole('listitem')).toHaveLength(3)
+    // deux bloquants d'emblée (la colonne tient à l'écran repliée), les autres derrière « +2 de plus »
+    expect(blocking.getAllByRole('listitem')).toHaveLength(2)
     expect(blocking.getAllByRole('listitem')[0]).toBeVisible()
+    expect(blocking.getByRole('button', { name: /Afficher plus/ })).toHaveTextContent('+2 de plus')
     const info = reviewRegion.querySelector('details[data-group="information"]')!
     expect(info).not.toHaveAttribute('open')
     expect(within(info as HTMLElement).getAllByRole('listitem')[0]).not.toBeVisible()

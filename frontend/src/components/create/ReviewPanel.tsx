@@ -6,8 +6,8 @@ import { COPY } from '../../features/create/copy'
 
 const TEXT = COPY.final
 
-/** Bloquants montrés d'emblée (au plus 3, puis « +N more ») ; les suggestions sont dans les détails du run. */
-const BLOCKING_VISIBLE = 3
+/** Bloquants montrés d'emblée (au plus 2, puis « +N de plus » : la colonne tient à l'écran repliée) ; les suggestions sont dans les détails du run. */
+const BLOCKING_VISIBLE = 2
 
 export function ReviewPanel({ refs, blueprint, openReviews }: { refs: Record<string, string>; blueprint: AppBlueprint | null; openReviews?: string[] }) {
   const items = useReviewItems(refs, blueprint, openReviews)
