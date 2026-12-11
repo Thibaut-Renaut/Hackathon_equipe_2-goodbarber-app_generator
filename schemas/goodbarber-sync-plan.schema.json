@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "project_id", "version", "blueprint_ref", "capability_registry_ref", "status", "mappings", "operations", "manual_checklist"],
   "properties": {
-    "schema_version": { "const": "2.0.0" },
+    "schema_version": { "const": "2.1.0" },
     "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
     "version": { "type": "integer", "minimum": 1 },
     "blueprint_ref": { "$ref": "common.schema.json#/$defs/ArtifactRef" },
@@ -85,6 +85,55 @@
           "blueprint_element": { "type": ["string", "null"] },
           "done": { "type": "boolean" },
           "estimated_minutes": { "type": ["number", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "diff": {
+      "description": "Diff lisible calculé par le service contre le snapshot distant (lecture avant écriture) : ce qui sera créé, mis à jour, laissé inchangé ou fait à la main.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["summary", "entries"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["create", "update", "unchanged", "manual"],
+          "properties": {
+            "create": { "type": "integer", "minimum": 0 },
+            "update": { "type": "integer", "minimum": 0 },
+            "unchanged": { "type": "integer", "minimum": 0 },
+            "manual": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["blueprint_element", "change", "label"],
+            "properties": {
+              "blueprint_element": { "type": ["string", "null"] },
+              "change": { "enum": ["create", "update", "unchanged", "manual"] },
+              "label": { "type": "string", "minLength": 1 },
+              "before": { "type": ["string", "null"] },
+              "after": { "type": ["string", "null"] },
+              "op_refs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SyncOperationId" } }
+            }
+          }
+        }
+      }
+    },
+    "rejected_proposals": {
+      "description": "Opérations proposées par l'agent sync_mapper et rejetées par le service (capacité inconnue ou non autorisée, arguments invalides, suppression/publication…) : tracées, jamais corrigées ni exécutées.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target_element", "capability_id", "reason"],
+        "properties": {
+          "target_element": { "type": "string" },
+          "capability_id": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 }
         }
       }
     },

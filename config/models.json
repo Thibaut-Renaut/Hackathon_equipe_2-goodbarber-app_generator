@@ -1,70 +1,88 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Fournisseur et modèle par rôle. Choix du 2026-12-10 d'après https://developers.openai.com/api/docs/models (gpt-6-luna : « cost-sensitive, high-volume » ; gpt-6.2-sol : « balance intelligence and cost » ; gpt-6.1-terra : « visual reasoning »). Modèles à raisonnement : temperature non documentée, donc non envoyée (null) ; l'effort se règle par reasoning_effort (gpt-6.2-sol refuse « none »).",
+  "_doc": "Fournisseur et modèle par rôle. Choix du 2026-12-10 d'après https://developers.openai.com/api/docs/models (gpt-6-luna : « cost-sensitive, high-volume » ; gpt-6.2-sol : « balance intelligence and cost » ; gpt-6.1-terra : « visual reasoning »). Modèles à raisonnement : temperature non documentée, donc non envoyée (null) ; l'effort se règle par reasoning_effort (gpt-6.2-sol refuse « none »). timeout_seconds par rôle ≈ 2× la durée normale mesurée : un appel qui pend chez OpenAI est relancé vite au lieu de bloquer le run 5 min (défaut : providers.json openai.timeout_seconds). 2026-12-10 (ADR-081) : gpt-6.2-astra (flagship) en high seulement pour app_architect (UI : rubriques, navigation, design) ; gpt-6.2-sol en high pour content_architect, en medium pour les autres rôles ; gpt-6.1-terra (raisonnement visuel) en high pour brand. max_output_tokens inclut les tokens de réflexion : 64000 pour app_architect et content_architect (effort high), 32000 pour les rôles medium/high (un run s'est arrêté à 16000, 2026-12-11).",
   "default_provider": "openai",
   "roles": {
     "source_qualifier": {
+      "_doc": "Trie les sources trouvées (site officiel, réseaux, avis, annuaires) : garde les fiables et pertinentes pour l'organisation.",
       "provider": "default",
-      "model": "gpt-6-luna",
-      "reasoning_effort": "low",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 16000,
+      "timeout_seconds": 120
     },
     "fact_extractor": {
+      "_doc": "Lit chaque page du site et relève les faits prouvés (horaires, adresse, offres, prix…) avec leur citation exacte.",
       "provider": "default",
       "model": "gpt-6-luna",
-      "reasoning_effort": "low",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 16000,
+      "timeout_seconds": 150
     },
     "business_dna": {
+      "_doc": "ADN de l'organisation : activité, public, ton, valeurs, offre clé, à partir des faits.",
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "low",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 32000,
+      "timeout_seconds": 240
     },
     "brand": {
+      "_doc": "Charte graphique : couleurs, polices, coins, style d'images, à partir des captures et styles mesurés sur le site.",
       "provider": "default",
       "model": "gpt-6.1-terra",
-      "reasoning_effort": "low",
+      "reasoning_effort": "high",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 32000,
+      "timeout_seconds": 240
     },
     "mobile_strategy": {
+      "_doc": "Stratégie de l'app : à quoi elle sert, parcours principaux, fonctionnalités prioritaires.",
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "low",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 32000,
+      "timeout_seconds": 240
     },
     "content_architect": {
+      "_doc": "Écrit les contenus de l'app (articles, pages, lieux, événements, photos) à partir des faits, avec leurs images.",
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "low",
+      "reasoning_effort": "high",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 64000,
+      "timeout_seconds": 600
     },
     "app_architect": {
+      "_doc": "Conçoit l'app : rubriques, navigation, accueil et design (transitions, densité, formes, carrousel). Prompt : agent_prompts/app_architect.md.",
       "provider": "default",
-      "model": "gpt-6.2-sol",
-      "reasoning_effort": "low",
+      "model": "gpt-6.2-astra",
+      "reasoning_effort": "high",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 64000,
+      "timeout_seconds": 480
     },
     "sync_mapper": {
+      "_doc": "Traduit le blueprint en actions GoodBarber (outils du registre de capacités) pour le plan de synchronisation.",
       "provider": "default",
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "low",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 32000,
+      "timeout_seconds": 240
     },
     "qa_reviewer": {
+      "_doc": "Relit l'app produite et signale les problèmes de qualité (pas encore branché dans le pipeline).",
       "provider": "default",
-      "model": "gpt-6-luna",
-      "reasoning_effort": "low",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "temperature": null,
-      "max_output_tokens": 16000
+      "max_output_tokens": 32000,
+      "timeout_seconds": 180
     }
   }
 }

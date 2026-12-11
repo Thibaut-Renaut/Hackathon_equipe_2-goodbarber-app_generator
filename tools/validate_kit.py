@@ -21,7 +21,11 @@ EXAMPLES = SCHEMAS / "examples"
 BASE_URI = "https://example.local/schemas/"
 SCHEMA_VERSION = "2.0.0"
 # Schémas dont la version a évolué depuis 2.0.0 (une ligne par évolution, voir docs/DECISIONS.md).
-SCHEMA_VERSIONS = {"agent-result": "2.1.0"}  # ADR-043 : output_type « none »
+SCHEMA_VERSIONS = {
+    "agent-result": "2.1.0",  # ADR-043 : output_type « none »
+    "goodbarber-sync-plan": "2.1.0",  # ADR-073 : diff lisible + propositions rejetées du sync_mapper
+    "app-blueprint": "2.1.0",  # ADR-077 : bloc design (transitions, animations, formes, accueil) + detail_style
+}
 
 # Exemples qui ne sont pas dans examples/valid (le fichier de config fait office d'exemple).
 EXAMPLE_OVERRIDES = {"tool-policy": ROOT / "config" / "tool_policies.json"}

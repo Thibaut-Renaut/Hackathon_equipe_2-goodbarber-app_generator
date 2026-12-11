@@ -35,7 +35,16 @@
     "/account",
     "/mon-compte",
     "?replytocom",
-    "/wp-json"
+    "/wp-json",
+    "guide-shopping",
+    "/bons-plans",
+    "/sponsor",
+    "sponsorise",
+    "publi-redactionnel",
+    "publireportage",
+    "contenu-partenaire",
+    "/brand-content",
+    "/partenariat/"
   ],
   "priority_keywords": [
     {
@@ -177,6 +186,22 @@
       "lafourchette.com",
       "directferries.fr",
       "ferryhopper.com"
+    ]
+  },
+  "sponsored_markers": {
+    "_doc": "Contenus publicitaires écartés de l'app (ADR-083) : un contenu dont le titre, le résumé, le texte ou un lien contient l'un de ces marqueurs n'est pas synchronisé. Les pages correspondantes sont aussi exclues du crawl (excluded_path_keywords).",
+    "markers": [
+      "guide shopping",
+      "guide-shopping",
+      "contenu partenaire",
+      "contenu sponsorisé",
+      "article sponsorisé",
+      "publi-rédactionnel",
+      "publirédactionnel",
+      "publireportage",
+      "en partenariat avec",
+      "sponsored",
+      "code promo"
     ]
   }
 }

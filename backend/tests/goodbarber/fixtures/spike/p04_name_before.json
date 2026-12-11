@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "function": "preview_icon.update_name",
+  "title": "Rename the app",
+  "unit": "global:preview-icon|preview-icon|(fixed)",
+  "target": "app",
+  "template": "(fixed)",
+  "values": {
+    "app.name": {
+      "value": "testhackaton",
+      "is_default": false
+    }
+  }
+}

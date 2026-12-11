@@ -121,6 +121,52 @@ class ManualChecklistItem(BaseModel):
     estimated_minutes: Annotated[float | None, Field(ge=0.0)] = None
 
 
+class Summary(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    create: Annotated[int, Field(ge=0)]
+    update: Annotated[int, Field(ge=0)]
+    unchanged: Annotated[int, Field(ge=0)]
+    manual: Annotated[int, Field(ge=0)]
+
+
+class Change(Enum):
+    create = 'create'
+    update = 'update'
+    unchanged = 'unchanged'
+    manual = 'manual'
+
+
+class Entry(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    blueprint_element: str | None
+    change: Change
+    label: Annotated[str, Field(min_length=1)]
+    before: str | None = None
+    after: str | None = None
+    op_refs: list[common_schema.SyncOperationId] | None = None
+
+
+class Diff(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    summary: Summary
+    entries: list[Entry]
+
+
+class RejectedProposal(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    target_element: str
+    capability_id: str | None
+    reason: Annotated[str, Field(min_length=1)]
+
+
 class Approval(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -141,7 +187,7 @@ class GoodbarberSyncPlan(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    schema_version: Literal['2.0.0']
+    schema_version: Literal['2.1.0']
     project_id: common_schema.ProjectId
     version: Annotated[int, Field(ge=1)]
     blueprint_ref: common_schema.ArtifactRef
@@ -160,5 +206,17 @@ class GoodbarberSyncPlan(BaseModel):
         Field(description='blueprint_element → identifiant GoodBarber retourné.'),
     ] = None
     manual_checklist: list[ManualChecklistItem]
+    diff: Annotated[
+        Diff | None,
+        Field(
+            description='Diff lisible calculé par le service contre le snapshot distant (lecture avant écriture) : ce qui sera créé, mis à jour, laissé inchangé ou fait à la main.'
+        ),
+    ] = None
+    rejected_proposals: Annotated[
+        list[RejectedProposal] | None,
+        Field(
+            description="Opérations proposées par l'agent sync_mapper et rejetées par le service (capacité inconnue ou non autorisée, arguments invalides, suppression/publication…) : tracées, jamais corrigées ni exécutées."
+        ),
+    ] = None
     approval: Approval | None = None
     preview: Preview | None = None

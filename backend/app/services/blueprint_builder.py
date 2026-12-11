@@ -1,8 +1,11 @@
 """BlueprintBuilder — sortie `llm-app-architect` → `app-blueprint` + `final-decision-package` (version P04).
 
 Le service crée les identifiants `sec_*`, vérifie chaque référence (faits, contenus, médias, fonctionnalités)
-et n'accepte que des rubriques RÉALISABLES d'après le Capability Registry ; la navigation pointe vers des
-rubriques existantes. Le thème est une copie figée de `brand-design.mobile_theme`. P09 complète.
+et la navigation (rubriques existantes). Le thème est une copie figée de `brand-design.mobile_theme`.
+P09 : une rubrique d'un type non réalisable dans GoodBarber est CONSERVÉE (le blueprint reste indépendant de
+GoodBarber) si elle a un fallback réalisable ou si l'agent a signalé une décision humaine à son sujet ; le
+SyncPlanner applique le fallback, sinon l'agent sync_mapper, sinon une tâche manuelle. Le package de
+décision relie chaque décision humaine aux rubriques concernées (`related_refs`).
 """
 
 from __future__ import annotations
@@ -15,10 +18,14 @@ from app.core.errors import AppError, ErrorCode
 from app.core.ids import new_id
 from app.services.capability_registry import CapabilityRegistry
 from app.services.converters import Known
+from app.services.design_rules import apply_design_rules
+from app.services.section_rules import apply_section_rules
 
 MIN_SECTIONS = 3  # rubriques avec contenus créables automatiquement (critère M1)
-MAX_SECTIONS = 5  # P04 : 3–5 rubriques retenues, choisies par règle (contenu automatisable, puis priorité)
-MAX_PROPOSED = 9  # borne du prompt app_architect (5–9 rubriques en général)
+MAX_SECTIONS = (
+    10  # ADR-080 : app complète (P04 limitait à 5) ; au-delà, rubriques les moins prioritaires écartées
+)
+MAX_PROPOSED = 10  # borne du prompt app_architect (6–10 rubriques en général)
 _EXCLUSION_REASONS = {
     "low_relevance",
     "outdated",
@@ -55,10 +62,15 @@ def check_app_architect(data: dict[str, Any], known: Known, registry: Capability
         )
     for i, sec in enumerate(data["sections"]):
         where = f"sections[{i}] ({sec['key']})"
-        if not registry.realizable(sec["section_type"]):
+        if (
+            not registry.realizable(sec["section_type"])
+            and not realizable_fallback(sec, registry)
+            and not _mentioned(sec["title"], data["human_decisions_required"])
+        ):
             errors.append(
                 f"{where} : type « {sec['section_type']} » non réalisable dans GoodBarber (voir la table "
-                "de support) ; choisis un type réalisable"
+                "de support) ; choisis un type réalisable, donne un fallback réalisable ou signale une "
+                "décision humaine qui cite le titre de la rubrique"
             )
         errors += [
             f"{where} : content_id inconnu « {c} »" for c in sec["content_ids"] if c not in known.contents
@@ -92,6 +104,38 @@ def check_app_architect(data: dict[str, Any], known: Known, registry: Capability
     return errors
 
 
+def realizable_fallback(sec: dict[str, Any], registry: CapabilityRegistry) -> str | None:
+    key = "fallback_section_types"
+    return next((t for t in sec.get(key) or [] if registry.realizable(t)), None)
+
+
+def _mentioned(title: str, decisions: list[dict[str, Any]]) -> bool:
+    needle = " ".join(title.split()).casefold()
+    return bool(needle) and any(
+        needle in f"{d.get('topic', '')} {d.get('reason', '')}".casefold() for d in decisions
+    )
+
+
+def _design(design: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Choix de design de l'architecte (enums déjà contraints par la sortie structurée) ; justification
+    tronquée à la limite du schéma (ADR-077)."""
+    if not design:
+        return None
+    return {**design, "rationale": _clip(design.get("rationale") or "—", 600)}
+
+
+def _cta(cta: dict[str, Any] | None, section_ids: dict[str, str]) -> dict[str, Any] | None:
+    """Bouton d'action de l'accueil (ADR-080) : cible = rubrique du plan (clé locale) ou URL http(s)."""
+    if not cta or not (cta.get("label") or "").strip():
+        return None
+    target = (cta.get("target") or "").strip()
+    if target in section_ids:
+        target = section_ids[target]
+    elif not re.match(r"^https?://", target):
+        return None
+    return {"label": _clip(cta["label"].strip(), 30), "target": target}
+
+
 def _clip(text: str, limit: int) -> str:
     text = " ".join(text.split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
@@ -112,12 +156,14 @@ def build_blueprint(
     facts_sent: int,
     selection_rule: str,
     decision_version: int,
+    assets: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     """Retourne (blueprint, final-decision-package, avertissements). Le ref du blueprint est renseigné par
     l'appelant dans le package après enregistrement (`app_blueprint_ref`)."""
     warnings: list[str] = []
     section_ids: dict[str, str] = {}
     sections: list[dict[str, Any]] = []
+    manual_sections: list[tuple[str, dict[str, Any]]] = []
 
     def rank(sec: dict[str, Any]) -> tuple[bool, bool, int]:
         automatable = registry.content_automatable(sec["section_type"]) and any(
@@ -129,15 +175,22 @@ def build_blueprint(
     kept_content = 0
     for sec in ordered:
         if sec["section_type"] != "home" and kept_content >= MAX_SECTIONS:
-            warnings.append(
-                f"Rubrique « {sec['title']} » non retenue : P04 limite à {MAX_SECTIONS} rubriques"
-            )
+            warnings.append(f"Rubrique « {sec['title']} » non retenue : au plus {MAX_SECTIONS} rubriques")
             continue
+        manual = False
         if not registry.realizable(sec["section_type"]):
+            fallback = realizable_fallback(sec, registry)
+            if fallback is None and not _mentioned(sec["title"], data["human_decisions_required"]):
+                warnings.append(
+                    f"Rubrique « {sec['title']} » écartée : type {sec['section_type']} non réalisable, "
+                    "sans fallback ni décision humaine"
+                )
+                continue
+            manual = fallback is None
             warnings.append(
-                f"Rubrique « {sec['title']} » écartée : type {sec['section_type']} non réalisable"
+                f"Rubrique « {sec['title']} » : type {sec['section_type']} non réalisable ⇒ "
+                + (f"fallback {fallback}" if fallback else "décision humaine / action manuelle")
             )
-            continue
         content_refs = [c for c in dict.fromkeys(sec["content_ids"]) if c in known.contents]
         kind = sec["data_source_kind"]
         if kind == "content_items" and not content_refs:
@@ -145,6 +198,8 @@ def build_blueprint(
             continue
         sid = new_id("sec")
         section_ids[sec["key"]] = sid
+        if manual:
+            manual_sections.append((sid, sec))
         if sec["section_type"] != "home":
             kept_content += 1
         url = (
@@ -159,6 +214,7 @@ def build_blueprint(
                 "title": _clip(sec["title"], 40),
                 "purpose": sec["purpose"],
                 "layout_hint": sec["layout_hint"],
+                "detail_style": sec.get("detail_style"),
                 "data_source": {"kind": kind, "url": url, "open_data_source_ref": None},
                 "content_refs": content_refs,
                 "asset_refs": [a for a in dict.fromkeys(sec["asset_ids"]) if a in known.assets],
@@ -248,6 +304,7 @@ def build_blueprint(
             },
             "corner_style": theme.get("corner_style"),
         },
+        "design": _design(data.get("design")),
         "navigation": {"pattern": data["navigation"]["pattern"], "items": nav_items},
         "home": {
             "hero_asset_ref": home["hero_asset_id"] if home["hero_asset_id"] in known.assets else None,
@@ -257,10 +314,10 @@ def build_blueprint(
             "highlight_section_refs": [
                 section_ids[k] for k in home["highlight_section_keys"] if k in section_ids
             ],
-            "primary_cta": None,
+            "primary_cta": _cta(home.get("primary_cta"), section_ids),
         },
         "sections": sections,
-        "selection": {"final_decision_ref": None},
+        "selection": {"final_decision_ref": f"final_decision_package:v{decision_version}"},
         "decision_log": [
             {
                 "decision": d["decision"],
@@ -281,6 +338,8 @@ def build_blueprint(
             }
         ],
     }
+    warnings += apply_section_rules(blueprint, contents, assets or [])  # ADR-080
+    warnings += apply_design_rules(blueprint, contents)  # ADR-078 : seuils de config/design_rules.json
     errors = validate("app-blueprint", blueprint)
     if errors:
         raise AppError(ErrorCode.schema_validation, "app-blueprint invalide : " + " ; ".join(errors[:5]))
@@ -312,16 +371,41 @@ def build_blueprint(
             if e["fact_id"] in known.facts
         ],
         "unresolved_questions": data["unresolved_questions"],
-        "human_decisions_required": [
-            {
-                "topic": h["topic"],
-                "reason": h["reason"],
-                "related_refs": [],
-                "blocking": bool(h.get("blocking")),
-            }
-            for h in data["human_decisions_required"]
-        ],
+        "human_decisions_required": _human_decisions(data, sections, manual_sections),
         "app_blueprint_ref": f"app_blueprint:v{version}",
         "decision_summary": data["decision_summary"] or "—",
     }
     return blueprint, package, warnings
+
+
+def _human_decisions(
+    data: dict[str, Any],
+    sections: list[dict[str, Any]],
+    manual_sections: list[tuple[str, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Décisions de l'agent reliées aux rubriques qu'elles citent (titre, règle déterministe), plus une
+    décision par rubrique non réalisable sans fallback (création manuelle ou remplacement)."""
+    out = []
+    for h in data["human_decisions_required"]:
+        related = [s["section_id"] for s in sections if _mentioned(s["title"], [h])]
+        out.append(
+            {
+                "topic": h["topic"],
+                "reason": h["reason"],
+                "related_refs": related,
+                "blocking": bool(h.get("blocking")),
+            }
+        )
+    for sid, sec in manual_sections:
+        if any(sid in d["related_refs"] for d in out):
+            continue
+        out.append(
+            {
+                "topic": f"Rubrique « {sec['title']} »",
+                "reason": f"Type {sec['section_type']} non réalisable automatiquement dans GoodBarber, sans "
+                "fallback : à créer à la main ou à remplacer",
+                "related_refs": [sid],
+                "blocking": False,
+            }
+        )
+    return out

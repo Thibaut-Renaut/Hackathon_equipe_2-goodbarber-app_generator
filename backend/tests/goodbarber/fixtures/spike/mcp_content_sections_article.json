@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-10T11:57:33Z",
+  "tool": "content_get",
+  "arguments": {
+    "type": "section",
+    "section_type": "article"
+  },
+  "ok": true,
+  "result": {
+    "content": [
+      {
+        "text": "{\"sections\": [{\"id\": 79733656, \"title\": \"Blog\", \"categories\": [{\"title\": \"Cat\\u00e9gorie principale\", \"id\": 17078556}]}]}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -201,7 +201,7 @@
         "llm_structured"
       ],
       "allowed_domains": [],
-      "max_calls": 10,
+      "max_calls": 20,
       "timeout_seconds": 60,
       "max_retries": 1,
       "max_input_tokens_per_call": 60000,
@@ -216,7 +216,7 @@
         "goodbarber_write"
       ],
       "allowed_domains": [],
-      "max_calls": 80,
+      "max_calls": 1000,
       "timeout_seconds": 30,
       "max_retries": 1,
       "max_input_tokens_per_call": null,

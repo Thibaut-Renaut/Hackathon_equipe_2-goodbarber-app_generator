@@ -192,6 +192,27 @@ def build_router() -> APIRouter:
         spawn(r.resume(run_id, body.model_dump()))
         return {"run_id": run_id, "decision": body.decision, "interrupt": status.interrupt}
 
+    @router.post("/runs/{run_id}/resume", status_code=202)
+    async def resume(run_id: str, request: Request) -> dict[str, Any]:
+        """Reprend un run arrêté (échec d'une étape) depuis son dernier checkpoint : les étapes déjà faites ne
+        sont pas rejouées. Refusé si le run attend une approbation (route approve) ou tourne déjà."""
+        r = runner(request)
+        try:
+            status = await r.status(run_id)
+        except AppError as exc:
+            raise _http(exc) from exc
+        if status.status not in ("stopped", "failed"):
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "not_found",
+                    "message": f"Rien à reprendre (statut : {status.status})",
+                    "retryable": False,
+                },
+            )
+        spawn(r.resume(run_id))
+        return {"run_id": run_id, "resumed": True}
+
     @router.get("/projects/{project_id}/artifacts/{kind}/latest")
     def latest_artifact(project_id: str, kind: str, request: Request) -> dict[str, Any]:
         store = runner(request).deps.store

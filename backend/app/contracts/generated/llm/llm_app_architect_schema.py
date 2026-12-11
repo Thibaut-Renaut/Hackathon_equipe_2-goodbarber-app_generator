@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from enum import Enum, IntEnum, StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
@@ -72,6 +72,113 @@ class Home(BaseModel):
     primary_cta: PrimaryCta | None
 
 
+class PageTransition(StrEnum):
+    slide = 'slide'
+    cover = 'cover'
+
+
+class Density(StrEnum):
+    compact = 'compact'
+    standard = 'standard'
+    spacious = 'spacious'
+
+
+class ButtonShape(StrEnum):
+    sharp = 'sharp'
+    rounded = 'rounded'
+    round = 'round'
+
+
+class ThumbnailShape(StrEnum):
+    sharp = 'sharp'
+    rounded = 'rounded'
+    round = 'round'
+
+
+class ImageHover(StrEnum):
+    none = 'none'
+    zoom = 'zoom'
+    dezoom = 'dezoom'
+    fade = 'fade'
+
+
+class HeaderSize(StrEnum):
+    small = 'small'
+    medium = 'medium'
+    big = 'big'
+
+
+class HeaderOnScroll(StrEnum):
+    static = 'static'
+    hide = 'hide'
+    shrink = 'shrink'
+
+
+class TitleAlignment(StrEnum):
+    left = 'left'
+    center = 'center'
+
+
+class MapPinStyle(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
+    integer_3 = 3
+    integer_4 = 4
+    integer_5 = 5
+
+
+class Style(StrEnum):
+    carousel = 'carousel'
+    cards = 'cards'
+    list = 'list'
+
+
+class AutoplaySeconds(Enum):
+    NoneType_None = None
+    int_2 = 2
+    int_3 = 3
+    int_4 = 4
+    int_5 = 5
+    int_6 = 6
+    int_8 = 8
+    int_10 = 10
+
+
+class ImageEffect(StrEnum):
+    none = 'none'
+    fade = 'fade'
+    gradient = 'gradient'
+
+
+class HomeHero(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    style: Style
+    autoplay_seconds: AutoplaySeconds | None
+    fullscreen: bool
+    image_effect: ImageEffect
+
+
+class Design(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    page_transition: PageTransition
+    appear_animation: bool
+    haptic_feedback: bool
+    density: Density
+    button_shape: ButtonShape
+    thumbnail_shape: ThumbnailShape
+    image_hover: ImageHover
+    header_size: HeaderSize
+    header_on_scroll: HeaderOnScroll
+    title_alignment: TitleAlignment
+    map_pin_style: MapPinStyle
+    home_hero: HomeHero
+    rationale: str
+
+
 class LayoutHint(StrEnum):
     list = 'list'
     cards = 'cards'
@@ -93,6 +200,11 @@ class DataSourceKind(StrEnum):
     rss_feed = 'rss_feed'
     form = 'form'
     none = 'none'
+
+
+class DetailStyle(StrEnum):
+    classic = 'classic'
+    visual = 'visual'
 
 
 class Reason(StrEnum):
@@ -179,6 +291,7 @@ class Section(BaseModel):
     priority: int
     rationale: str
     fallback_section_types: list[SectionType]
+    detail_style: DetailStyle
 
 
 class LlmOutputFinalAppArchitect(BaseModel):
@@ -190,6 +303,7 @@ class LlmOutputFinalAppArchitect(BaseModel):
     app_identity: AppIdentity
     navigation: Navigation
     home: Home
+    design: Design
     sections: list[Section]
     selected_fact_ids: list[str]
     excluded_facts: list[ExcludedFact]

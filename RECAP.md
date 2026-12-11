@@ -32,12 +32,12 @@ Stack : backend **uv + Python 3.12** (FastAPI + SSE, SQLAlchemy/SQLite, Pydantic
 | P06 extraction complète (chunker, normalizer, consolidation) | ✅ (`docs/P06_RUN.md`) | `main` |
 | P07 charte (Ylan) **branchée dans le pipeline** | ✅ ADR-059→062 | `main` |
 | P08 ADN, stratégie, contenus, gap filler (Ylan) | ✅ ADR-063→067 | `main` |
-| **P09 architecte final + synchro GoodBarber** | **🔜 À FAIRE MAINTENANT** (branche `p09-sync` créée depuis `main`, vide) | voir § 5 |
-| P10 Studio (front, Thibaut) | ⏳ 4 parties, **non fusionnées** : la branche `p10d-create-page` contient p10-studio, p10b, p10c ; elle part d'un vieux `main` | à fusionner via branche tampon |
+| P09 architecte final + synchro GoodBarber | ✅ code + tests + dry-run réel (`docs/P09_RUN.md`, ADR-073) ; **`--approve` réel en attente de l'accord de l'utilisateur** | branche `p09-sync` (pas encore sur `main`) |
+| P10 Studio (front, Thibaut) | ⏳ P10A–D fusionnés **en local** dans la branche tampon `integration-p10` (non poussée) ; pages Business DNA, Charte, Rapport encore « à venir » ; 2 tests front trop courts (délai 1 s) | `integration-p10` |
 | P11 validation humaine / reprise | ❌ | |
 | P12 QA, métriques, replay, livrables | ❌ | |
 
-Vérifications sur `main` : **317 tests OK**, `ruff check` OK, validation du kit **172/172**.
+Vérifications sur `p09-sync` : **333 tests OK**, `ruff check` OK, validation du kit **174/174**.
 
 ### Performances actuelles (profil `demo`, mesurées en réel)
 Corsica Ferries jusqu'à la charte : **≈ 2 min 10** (découverte 23 s, crawl 41 s, extraction IA 61 s en parallèle de la charte 55 s). Casanova 1887 (pâtisserie, Haute-Corse) : ≈ 3 min (charte IA ~1 min 45).
@@ -85,7 +85,9 @@ TAIL              (si approuvé) goodbarber_sync → qa → report
 
 ---
 
-## 5. PROCHAINE ÉTAPE : P09 (branche `p09-sync`)
+## 5. P09 (branche `p09-sync`) — fait, voir `docs/P09_RUN.md` et ADR-073 ; reste : `--approve` réel avec accord, fusion sur `main`
+
+Historique de la mission (ce qui était à faire) :
 
 Mission : `missions/P09_ARCHITECT_GOODBARBER_SYNC.md`. Une **version P04 existe déjà et marche en réel** : blueprint (`blueprint_builder.py`), `final-decision-package` produit par le nœud `app_architect` (`nodes.py`, recherche `final_decision_package`), sync planner **par règles** + dry-run, exécution idempotente après approbation avec relecture (`sync_executor.py`), capture de l'aperçu.
 
@@ -108,7 +110,7 @@ Rappels GoodBarber (`docs/GOODBARBER_FINDINGS.md`) : Builder API `POST …/funct
 - Partir de **`main`** ; une branche par mission (`p09-sync`). Les anciennes branches (`p05-discovery`, `integration-p07`, `p0x-…`) sont entièrement contenues dans `main` : ne plus travailler dessus.
 - L'utilisateur a demandé : « tout ce que je pousse, merge-le sur main ». Pratique établie : commit sur la branche → push → fast-forward `main` → push. **Avant de pousser `main`, `git fetch`** : Ylan et Thibaut poussent aussi (Ylan fusionne par PR). Si `main` a avancé : fusionner `origin/main` dans la branche, relancer les tests, puis pousser.
 - Code d'un coéquipier : **branche tampon** (ex. `integration-p07`), fusion, tests + run réel, puis **demander à l'utilisateur** avant de mettre sur `main`.
-- Collisions de numéros d'ADR entre coéquipiers : renuméroter sans changer le contenu. **Dernière ADR : ADR-067 → la prochaine est ADR-068.** Insérer la ligne après la précédente dans `docs/DECISIONS.md`.
+- Collisions de numéros d'ADR entre coéquipiers : renuméroter sans changer le contenu. **Dernière ADR : ADR-073 (068–072 = Studio de Thibaut sur `integration-p10`) → la prochaine est ADR-074.** Insérer la ligne après la précédente dans `docs/DECISIONS.md`.
 - Messages de commit en français, terminés par la ligne `Co-Authored-By` demandée par l'environnement.
 
 ---

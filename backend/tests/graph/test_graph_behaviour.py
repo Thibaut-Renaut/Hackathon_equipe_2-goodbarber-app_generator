@@ -151,7 +151,27 @@ async def test_crawled_instructions_change_neither_prompts_nor_permissions(make_
         "colors.create_palette",
         "preview_icon.update_name",
         "general.update_design",
+        "fonts.apply_palette",
+        "navigation.change_mode",
         "content_add",
+        # design (ADR-077)
+        "design_haptics.update_design",
+        "design_spacing.update_design",
+        "design_thumbnails.update_design",
+        "design_buttons.update_design",
+        "article.page.change_template",
+        "maps.page.change_template",
+        "agenda.page.change_template",
+        "about.list.change_template",
+        "maps.list.update_design",
+        "widget_article.widget.change_template",
+        "widget_article.widget.immersive_story_slide_condensed.update_design",
+        # logo, header, accroche d'accueil, icônes d'onglets (ADR-080)
+        "myapp_change",
+        "myapp_add",
+        # mises en page variées des rubriques (ADR-082)
+        "article.list.change_template",
+        "photo.list.change_template",
     }
     assert len([s for s in h.gb.sections if s["id"] < 200]) == 2  # aucune rubrique existante touchée
 

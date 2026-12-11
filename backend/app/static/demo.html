@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démo — sources et charte</title>
+<title>Démo — de l'organisation à l'app GoodBarber</title>
 <style>
   :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#677084; --line:#e2e5eb; --accent:#2a5bd7; }
   * { box-sizing: border-box; }
@@ -35,12 +35,17 @@
   .pgrid { display:flex; flex-wrap: wrap; gap: 4px 14px; }
   .pgrid label { display:flex; gap: 5px; align-items:center; }
   a { color: var(--accent); }
+  label.full { grid-column: 1 / -1; display:flex; gap: 8px; align-items:center; font-size: 14px; }
+  .chg { font-size: 11px; padding: 1px 6px; border-radius: 99px; color:#fff; }
+  .chg.create { background:#1f8a4c; } .chg.update { background:#c27c0e; } .chg.unchanged { background:#8a93a5; } .chg.manual { background:#7a4cc2; }
+  .timing { font-size: 18px; font-weight: 600; }
+  button.danger { background:#b3261e; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Sources et charte graphique</h1>
-  <p class="sub">Donne le site ou seulement le nom de l'organisation : le pipeline cherche ses sources (Exa, Tavily, open data), lit le site, relève les informations prouvées et mesure la charte. Aucune écriture GoodBarber.</p>
+  <h1>De l'organisation à l'app GoodBarber</h1>
+  <p class="sub">Donne le site ou seulement le nom de l'organisation : le pipeline cherche ses sources (Exa, Tavily, open data), lit le site, relève les informations prouvées et mesure la charte. Case cochée : il construit aussi l'app et prépare le plan GoodBarber ; <b>rien n'est écrit sans ton approbation</b> (app de test uniquement).</p>
 
   <form id="f">
     <input id="url" type="url" placeholder="https://www.exemple.fr/ (facultatif si le nom est donné)">
@@ -48,12 +53,19 @@
     <button id="go" type="submit">Analyser</button>
     <textarea id="desc" placeholder="Ce que tu veux dire de l'organisation (facultatif) : activité, ville, public…"></textarea>
     <input id="loc" placeholder="Ville / région (facultatif)">
+    <label class="full"><input type="checkbox" id="full"> Aller jusqu'à GoodBarber : ADN, stratégie, contenus, blueprint, plan de synchronisation, puis écriture sur l'app de test après approbation</label>
     <details class="platforms" id="platforms"><summary>Plateformes à utiliser (décocher pour ne pas chercher dessus)</summary><div id="plist"></div></details>
   </form>
 
   <div class="card" id="progress" hidden>
     <div class="row"><span>Statut :</span><span class="status" id="status">—</span><span id="runid" class="tag"></span></div>
     <div id="log"></div>
+  </div>
+
+  <div class="card hidden" id="sync">
+    <h2>Synchronisation GoodBarber</h2>
+    <div id="syncbody"></div>
+    <div class="row" id="syncactions" style="margin-top:12px"></div>
   </div>
 
   <div id="results" class="hidden">
@@ -95,37 +107,117 @@ api("/api/platforms").then((groups) => {
 }).catch(() => { $("plist").textContent = "liste indisponible"; });
 const excluded = () => [...document.querySelectorAll("#plist input:not(:checked)")].map((i) => i.value);
 
+const EVENTS = ["node_started","node_completed","document_stored","facts_extracted","warning","source_discovered",
+  "artifact_created","decision_explained","review_required","review_resolved","sync_operation","run_failed","run_completed"];
+const STOPS = ["stopped","awaiting_approval","completed","failed","rejected"];
+let es = null, timer = null;
+const clock = {t0: 0, askedAt: 0, humanMs: 0};
+const fmt = (ms) => `${Math.floor(ms / 60000)} min ${String(Math.round(ms / 1000) % 60).padStart(2, "0")} s`;
+const machineMs = () => Date.now() - clock.t0 - clock.humanMs - (clock.askedAt ? Date.now() - clock.askedAt : 0);
+
+function listen(runId) {
+  es = new EventSource(`/api/runs/${runId}/events`);
+  es.onmessage = () => {};
+  for (const t of EVENTS) {
+    es.addEventListener(t, (ev) => { const d = JSON.parse(ev.data); log(`${d.ts.slice(11,19)}  ${d.node.padEnd(22)} ${d.message}`); });
+  }
+}
+
+async function follow(runId) {
+  let misses = 0;  // une requête perdue (réseau, serveur occupé) n'arrête pas le suivi : le run continue côté serveur
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1500));
+    let st;
+    try { st = await api(`/api/runs/${runId}`); misses = 0; }
+    catch (err) {
+      if (++misses > 80) throw err;  // ~2 min sans réponse : vraie panne
+      $("status").textContent = `connexion perdue, nouvelle tentative (${misses})…`;
+      continue;
+    }
+    $("status").textContent = `${st.status} — ${fmt(machineMs())} de traitement`;
+    if (STOPS.includes(st.status)) return st;
+  }
+}
+
+async function track(runId) {  // suivi d'un run, aussi après un rechargement de la page (?run=…)
+  $("runid").textContent = runId;
+  history.replaceState(null, "", `?run=${encodeURIComponent(runId)}`);
+  listen(runId);
+  const st = await follow(runId);
+  await finish(runId, st);
+}
+
+const resumeId = new URLSearchParams(location.search).get("run");
+if (resumeId && /^run_[0-9A-Z]+$/.test(resumeId)) {
+  $("go").disabled = true; $("progress").hidden = false; $("log").textContent = "";
+  Object.assign(clock, {t0: Date.now(), askedAt: 0, humanMs: 0});
+  track(resumeId).catch((err) => {
+    log("Erreur : " + err.message); $("status").textContent = "erreur"; $("go").disabled = false;
+  });
+}
+
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!$("url").value.trim() && !$("name").value.trim()) { alert("Donne au moins le site ou le nom."); return; }
-  $("go").disabled = true; $("results").classList.add("hidden"); $("progress").hidden = false; $("log").textContent = "";
+  const full = $("full").checked;
+  $("go").disabled = true; $("results").classList.add("hidden"); $("sync").classList.add("hidden");
+  $("progress").hidden = false; $("log").textContent = "";
+  Object.assign(clock, {t0: Date.now(), askedAt: 0, humanMs: 0});
   try {
     const project = await api("/api/projects", {url: $("url").value.trim() || null, name: $("name").value.trim() || null,
                                                 description: $("desc").value.trim() || null,
                                                 location_hint: $("loc").value.trim() || null});
-    const run = await api("/api/runs", {project_id: project.project_id, until: "brand_extraction",
-                                        gap_filler: false, capture_preview: false, excluded_platforms: excluded()});
-    $("runid").textContent = run.run_id; $("status").textContent = "en cours";
-    const es = new EventSource(`/api/runs/${run.run_id}/events`);
-    es.onmessage = () => {};
-    for (const t of ["node_started","node_completed","document_stored","facts_extracted","warning","source_discovered","artifact_created","run_failed","run_completed"]) {
-      es.addEventListener(t, (ev) => { const d = JSON.parse(ev.data); log(`${d.ts.slice(11,19)}  ${d.node.padEnd(22)} ${d.message}`); });
-    }
-    let st;
-    for (;;) {
-      await new Promise((r) => setTimeout(r, 1500));
-      st = await api(`/api/runs/${run.run_id}`);
-      $("status").textContent = st.status;
-      if (["stopped","awaiting_approval","completed","failed","rejected"].includes(st.status)) break;
-    }
-    es.close();
-    if (st.status === "failed") throw new Error(st.error ? st.error.message : "run en échec");
-    exportData = await api(`/api/runs/${run.run_id}/export`);
-    render(exportData);
+    const run = await api("/api/runs", {project_id: project.project_id, until: full ? null : "brand_extraction",
+                                        gap_filler: full, capture_preview: full, excluded_platforms: excluded()});
+    await track(run.run_id);
   } catch (err) {
-    log("Erreur : " + err.message); $("status").textContent = "erreur";
-  } finally { $("go").disabled = false; }
+    log("Erreur : " + err.message); $("status").textContent = "erreur"; $("go").disabled = false;
+  }
 });
+
+async function finish(runId, st) {
+  if (st.status === "failed") throw new Error(st.error ? st.error.message : "run en échec");
+  exportData = await api(`/api/runs/${runId}/export`);
+  render(exportData);
+  const plan = (exportData.artifacts || {}).goodbarber_sync_plan;
+  if (plan) renderPlan(runId, plan, st.status);
+  if (st.status !== "awaiting_approval") { if (es) es.close(); $("go").disabled = false; }
+}
+
+function renderPlan(runId, plan, status) {
+  $("sync").classList.remove("hidden");
+  const diff = plan.diff || {summary: {}, entries: []};
+  const s = diff.summary;
+  const rows = diff.entries.map((x) => `<tr><td><span class="chg ${esc(x.change)}">${esc(x.change)}</span></td><td>${esc(x.label)}</td><td style="color:var(--muted)">${x.before || x.after ? `${esc(x.before || "—")} → ${esc(x.after || "—")}` : ""}</td></tr>`).join("");
+  const ops = plan.operations.map((o) => `<tr><td>${esc(o.order)}</td><td>${esc(o.tool_name)}</td><td>${esc(o.expected_effect)}</td><td><b>${esc(o.status)}</b>${o.result && o.result.error_message ? `<br><span style="color:#b3261e">${esc(o.result.error_message)}</span>` : ""}</td></tr>`).join("");
+  const rejected = (plan.rejected_proposals || []).map((r) => `<li>${esc(r.target_element)} — ${esc(r.capability_id)} : ${esc(r.reason)}</li>`).join("");
+  const todo = plan.manual_checklist.map((c) => `<li>${esc(c.task)} <span class="tag">${esc(c.reason)}</span></li>`).join("");
+  const timing = status === "awaiting_approval"
+    ? `<p class="timing">Plan prêt en ${fmt(machineMs())}</p>`
+    : `<p class="timing">Temps total machine : ${fmt(Date.now() - clock.t0 - clock.humanMs)}</p><p class="sub">Attente de ton approbation non comptée (${fmt(clock.humanMs)}). Statut du plan : <b>${esc(plan.status)}</b>.</p>`;
+  $("syncbody").innerHTML = `${timing}
+    <p class="sub">${s.create || 0} création(s) · ${s.update || 0} mise(s) à jour · ${s.unchanged || 0} inchangé(s) · ${s.manual || 0} action(s) manuelle(s)</p>
+    <table><tr><th>Changement</th><th>Élément</th><th>Avant → après</th></tr>${rows}</table>
+    <details style="margin-top:12px"><summary><b>Opérations GoodBarber</b> (${plan.operations.length})</summary><table><tr><th>#</th><th>Outil</th><th>Effet attendu</th><th>Statut</th></tr>${ops}</table></details>
+    ${rejected ? `<details style="margin-top:8px"><summary><b>Propositions de l'IA rejetées</b></summary><ul>${rejected}</ul></details>` : ""}
+    <details style="margin-top:8px" open><summary><b>À faire à la main</b> (${plan.manual_checklist.length})</summary><ul>${todo}</ul></details>`;
+  $("syncactions").innerHTML = "";
+  if (status !== "awaiting_approval") return;
+  clock.askedAt = Date.now();
+  const invalid = plan.status !== "awaiting_approval";
+  $("syncactions").innerHTML = `<button id="approve" ${invalid ? "disabled" : ""}>Approuver et écrire dans GoodBarber (app de test)</button><button class="danger" id="reject">Refuser</button>`;
+  const decide = async (decision) => {
+    clock.humanMs += Date.now() - clock.askedAt; clock.askedAt = 0;
+    $("approve").disabled = true; $("reject").disabled = true;
+    try {
+      await api(`/api/runs/${runId}/approve`, {decision, reviewer: "demo"});
+      const st = await follow(runId);
+      await finish(runId, st);
+    } catch (err) { log("Erreur : " + err.message); $("status").textContent = "erreur"; $("go").disabled = false; }
+  };
+  $("approve").onclick = () => decide("approved");
+  $("reject").onclick = () => decide("rejected");
+}
 
 function render(d) {
   $("results").classList.remove("hidden");

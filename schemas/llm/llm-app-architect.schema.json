@@ -5,40 +5,114 @@
   "description": "Produit à la fois l'AppBlueprint (sans aucun nom d'outil GoodBarber) et le Final Decision Package. section key = clé locale convertie en sec_* par le service. Tous les ids cités doivent exister dans l'entrée.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["archetype", "pitch", "app_identity", "navigation", "home", "sections", "selected_fact_ids", "excluded_facts", "unresolved_questions", "human_decisions_required", "decision_log", "decision_summary"],
+  "required": [
+    "archetype",
+    "pitch",
+    "app_identity",
+    "navigation",
+    "home",
+    "design",
+    "sections",
+    "selected_fact_ids",
+    "excluded_facts",
+    "unresolved_questions",
+    "human_decisions_required",
+    "decision_log",
+    "decision_summary"
+  ],
   "properties": {
-    "archetype": { "type": "string" },
-    "pitch": { "type": "string" },
+    "archetype": {
+      "type": "string"
+    },
+    "pitch": {
+      "type": "string"
+    },
     "app_identity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "short_description", "language", "icon_asset_id", "logo_asset_id", "fact_ids"],
+      "required": [
+        "name",
+        "short_description",
+        "language",
+        "icon_asset_id",
+        "logo_asset_id",
+        "fact_ids"
+      ],
       "properties": {
-        "name": { "type": "string" },
-        "short_description": { "type": "string" },
-        "language": { "type": "string" },
-        "icon_asset_id": { "type": ["string", "null"] },
-        "logo_asset_id": { "type": ["string", "null"] },
-        "fact_ids": { "type": "array", "items": { "type": "string" } }
+        "name": {
+          "type": "string"
+        },
+        "short_description": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "icon_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logo_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "navigation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pattern", "items"],
+      "required": [
+        "pattern",
+        "items"
+      ],
       "properties": {
-        "pattern": { "type": "string", "enum": ["tab_bar", "side_menu", "grid_home", "tab_bar_with_more", "unknown"] },
+        "pattern": {
+          "type": "string",
+          "enum": [
+            "tab_bar",
+            "side_menu",
+            "grid_home",
+            "tab_bar_with_more",
+            "unknown"
+          ]
+        },
         "items": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["label", "section_key", "order", "icon_keyword"],
+            "required": [
+              "label",
+              "section_key",
+              "order",
+              "icon_keyword"
+            ],
             "properties": {
-              "label": { "type": "string" },
-              "section_key": { "type": "string" },
-              "order": { "type": "integer" },
-              "icon_keyword": { "type": ["string", "null"] }
+              "label": {
+                "type": "string"
+              },
+              "section_key": {
+                "type": "string"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "icon_keyword": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             }
           }
         }
@@ -47,23 +121,216 @@
     "home": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["hero_asset_id", "headline", "headline_origin", "subheadline", "highlight_section_keys", "primary_cta"],
+      "required": [
+        "hero_asset_id",
+        "headline",
+        "headline_origin",
+        "subheadline",
+        "highlight_section_keys",
+        "primary_cta"
+      ],
       "properties": {
-        "hero_asset_id": { "type": ["string", "null"] },
-        "headline": { "type": "string" },
-        "headline_origin": { "type": "string", "enum": ["existing", "adapted", "generated_proposal"] },
-        "subheadline": { "type": ["string", "null"] },
-        "highlight_section_keys": { "type": "array", "items": { "type": "string" } },
+        "hero_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "headline": {
+          "type": "string"
+        },
+        "headline_origin": {
+          "type": "string",
+          "enum": [
+            "existing",
+            "adapted",
+            "generated_proposal"
+          ]
+        },
+        "subheadline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "highlight_section_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "primary_cta": {
           "anyOf": [
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["label", "target"],
-              "properties": { "label": { "type": "string" }, "target": { "type": "string" } }
+              "required": [
+                "label",
+                "target"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              }
             },
-            { "type": "null" }
+            {
+              "type": "null"
+            }
           ]
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_transition",
+        "appear_animation",
+        "haptic_feedback",
+        "density",
+        "button_shape",
+        "thumbnail_shape",
+        "image_hover",
+        "header_size",
+        "header_on_scroll",
+        "title_alignment",
+        "map_pin_style",
+        "home_hero",
+        "rationale"
+      ],
+      "properties": {
+        "page_transition": {
+          "type": "string",
+          "enum": [
+            "slide",
+            "cover"
+          ]
+        },
+        "appear_animation": {
+          "type": "boolean"
+        },
+        "haptic_feedback": {
+          "type": "boolean"
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "standard",
+            "spacious"
+          ]
+        },
+        "button_shape": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "rounded",
+            "round"
+          ]
+        },
+        "thumbnail_shape": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "rounded",
+            "round"
+          ]
+        },
+        "image_hover": {
+          "type": "string",
+          "enum": [
+            "none",
+            "zoom",
+            "dezoom",
+            "fade"
+          ]
+        },
+        "header_size": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "big"
+          ]
+        },
+        "header_on_scroll": {
+          "type": "string",
+          "enum": [
+            "static",
+            "hide",
+            "shrink"
+          ]
+        },
+        "title_alignment": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center"
+          ]
+        },
+        "map_pin_style": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "home_hero": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "autoplay_seconds",
+            "fullscreen",
+            "image_effect"
+          ],
+          "properties": {
+            "style": {
+              "type": "string",
+              "enum": [
+                "carousel",
+                "cards",
+                "list"
+              ]
+            },
+            "autoplay_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "enum": [
+                null,
+                2,
+                3,
+                4,
+                5,
+                6,
+                8,
+                10
+              ]
+            },
+            "fullscreen": {
+              "type": "boolean"
+            },
+            "image_effect": {
+              "type": "string",
+              "enum": [
+                "none",
+                "fade",
+                "gradient"
+              ]
+            }
+          }
+        },
+        "rationale": {
+          "type": "string"
         }
       }
     },
@@ -72,51 +339,190 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "section_type", "title", "purpose", "layout_hint", "data_source_kind", "data_source_url", "open_data_source_id", "content_ids", "asset_ids", "feature_ids", "fact_ids", "priority", "rationale", "fallback_section_types"],
+        "required": [
+          "key",
+          "section_type",
+          "title",
+          "purpose",
+          "layout_hint",
+          "data_source_kind",
+          "data_source_url",
+          "open_data_source_id",
+          "content_ids",
+          "asset_ids",
+          "feature_ids",
+          "fact_ids",
+          "priority",
+          "rationale",
+          "fallback_section_types",
+          "detail_style"
+        ],
         "properties": {
-          "key": { "type": "string" },
-          "section_type": { "$ref": "#/$defs/SectionType" },
-          "title": { "type": "string" },
-          "purpose": { "type": "string" },
-          "layout_hint": { "type": "string", "enum": ["list", "cards", "grid", "carousel", "map", "calendar", "detail_page", "form", "webview", "unknown"] },
-          "data_source_kind": { "type": "string", "enum": ["static_content", "content_items", "open_data", "external_url", "rss_feed", "form", "none"] },
-          "data_source_url": { "type": ["string", "null"] },
-          "open_data_source_id": { "type": ["string", "null"] },
-          "content_ids": { "type": "array", "items": { "type": "string" } },
-          "asset_ids": { "type": "array", "items": { "type": "string" } },
-          "feature_ids": { "type": "array", "items": { "type": "string" } },
-          "fact_ids": { "type": "array", "items": { "type": "string" } },
-          "priority": { "type": "integer" },
-          "rationale": { "type": "string" },
-          "fallback_section_types": { "type": "array", "items": { "$ref": "#/$defs/SectionType" } }
+          "key": {
+            "type": "string"
+          },
+          "section_type": {
+            "$ref": "#/$defs/SectionType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "layout_hint": {
+            "type": "string",
+            "enum": [
+              "list",
+              "cards",
+              "grid",
+              "carousel",
+              "map",
+              "calendar",
+              "detail_page",
+              "form",
+              "webview",
+              "unknown"
+            ]
+          },
+          "data_source_kind": {
+            "type": "string",
+            "enum": [
+              "static_content",
+              "content_items",
+              "open_data",
+              "external_url",
+              "rss_feed",
+              "form",
+              "none"
+            ]
+          },
+          "data_source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open_data_source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asset_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "feature_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "fallback_section_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SectionType"
+            }
+          },
+          "detail_style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "visual"
+            ]
+          }
         }
       }
     },
-    "selected_fact_ids": { "type": "array", "items": { "type": "string" } },
+    "selected_fact_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "excluded_facts": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["fact_id", "reason", "note"],
+        "required": [
+          "fact_id",
+          "reason",
+          "note"
+        ],
         "properties": {
-          "fact_id": { "type": "string" },
-          "reason": { "type": "string", "enum": ["low_relevance", "outdated", "disputed", "duplicate", "sensitive", "not_mobile_relevant", "insufficient_evidence", "other"] },
-          "note": { "type": ["string", "null"] }
+          "fact_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "low_relevance",
+              "outdated",
+              "disputed",
+              "duplicate",
+              "sensitive",
+              "not_mobile_relevant",
+              "insufficient_evidence",
+              "other"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
     },
-    "unresolved_questions": { "type": "array", "items": { "type": "string" } },
+    "unresolved_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "human_decisions_required": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["topic", "reason", "blocking"],
+        "required": [
+          "topic",
+          "reason",
+          "blocking"
+        ],
         "properties": {
-          "topic": { "type": "string" },
-          "reason": { "type": "string" },
-          "blocking": { "type": "boolean" }
+          "topic": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          }
         }
       }
     },
@@ -125,21 +531,66 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["decision", "rationale", "fact_ids", "alternatives_considered"],
+        "required": [
+          "decision",
+          "rationale",
+          "fact_ids",
+          "alternatives_considered"
+        ],
         "properties": {
-          "decision": { "type": "string" },
-          "rationale": { "type": "string" },
-          "fact_ids": { "type": "array", "items": { "type": "string" } },
-          "alternatives_considered": { "type": "array", "items": { "type": "string" } }
+          "decision": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "alternatives_considered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
-    "decision_summary": { "type": "string" }
+    "decision_summary": {
+      "type": "string"
+    }
   },
   "$defs": {
     "SectionType": {
       "type": "string",
-      "enum": ["home", "about", "news", "events", "products", "services", "menu", "rooms_accommodation", "gallery", "videos", "map_locations", "contact", "opening_hours", "team", "testimonials", "faq", "booking", "external_link", "social_links", "open_data_discovery", "form", "custom_page", "other"]
+      "enum": [
+        "home",
+        "about",
+        "news",
+        "events",
+        "products",
+        "services",
+        "menu",
+        "rooms_accommodation",
+        "gallery",
+        "videos",
+        "map_locations",
+        "contact",
+        "opening_hours",
+        "team",
+        "testimonials",
+        "faq",
+        "booking",
+        "external_link",
+        "social_links",
+        "open_data_discovery",
+        "form",
+        "custom_page",
+        "other"
+      ]
     }
   }
 }

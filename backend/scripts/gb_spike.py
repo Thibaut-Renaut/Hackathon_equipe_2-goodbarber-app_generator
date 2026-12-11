@@ -72,10 +72,83 @@ SELECTED = {
     "home.reorder_widgets": ("update", "home widgets order"),
     "navigation.change_mode": ("update", "navigation mode"),
     "design_buttons.update_design": ("update", "buttons design"),
+    # Macro-outils du pipeline (docs/GOODBARBER_TOOLS.md, ADR-076) : inscrits « schema_inspected »,
+    # non autorisés en sync tant qu'un test réel n'a pas été fait sur l'app de test.
+    "navigation.reorder_items": ("update", "menu order"),
+    "design_thumbnails.update_design": ("update", "thumbnails style"),
+    "design_spacing.update_design": ("update", "app spacing"),
+    "design_background.update_design": ("update", "app background"),
+    "design_floating_button.update_design": ("update", "floating button"),
+    "design_floating_button.update_link": ("update", "floating button target"),
+    "general.header_action.add": ("create", "header action"),
+    "general.header_action.update": ("update", "header action"),
+    "home.publish_widget": ("update", "home widget visibility"),
+    "home.copy_widget": ("create", "home widget copy"),
+    "widget_article.widget.change_template": ("update", "article widget template"),
+    "article.list.change_template": ("update", "article list template"),
+    "article.page.change_template": ("update", "article page template"),
+    "article.list.copy_design_from": ("update", "article section design"),
+    "article.content_settings.add_category": ("create", "article category"),
+    "content.copy_section": ("create", "section copy"),
+    "walkthrough.change_template": ("update", "walkthrough template"),
+    "walkthrough.add_step": ("create", "walkthrough step"),
+    "walkthrough.update_step": ("update", "walkthrough step"),
+    # Design (ADR-077) : testés en réel par scripts/gb_design_tests.py (live_design_*.json).
+    "design_haptics.update_design": ("update", "page transition, animations, haptics"),
+    "maps.page.change_template": ("update", "map place page template"),
+    "maps.list.update_design": ("update", "map pins"),
+    "maps.list_2.change_template": ("update", "map list template"),
+    "agenda.page.change_template": ("update", "event page template"),
+    "agenda.list.change_template": ("update", "event list template"),
+    "about.list.change_template": ("update", "about page template"),
+    "photo.list.change_template": ("update", "gallery template"),
+    "widget_article.widget.immersive_story_slide_condensed.update_design": ("update", "home carousel"),  # noqa: E501
 }
+# Fonctions de design prouvées par gb_design_tests.py (étape = id de fonction).
+DESIGN_EVIDENCE = [
+    "design_haptics.update_design", "design_spacing.update_design", "design_thumbnails.update_design",
+    "design_buttons.update_design", "general.update_design", "article.list.change_template",
+    "article.page.change_template", "maps.list_2.change_template", "maps.list.update_design",
+    "maps.page.change_template", "photo.list.change_template", "agenda.list.change_template",
+    "agenda.page.change_template", "about.list.change_template", "widget_article.widget.change_template",
+    "widget_article.widget.immersive_story_slide_condensed.update_design",
+]  # fmt: skip
 
 # v2 (P04) : palette appliquée, nom, titre du header, rubrique visible + article publié testés en réel.
-REGISTRY_VERSION = 2
+# v3 (ADR-075) : polices, navigation, icône, ordre, blocs d'accueil, liens, agenda/carte/galerie/à propos
+# et contenus avec images testés en réel (scripts/gb_live_tests.py → data/goodbarber/tests/live_*.json).
+# v4 (ADR-077) : design (transitions, animations, formes, header, gabarits, épingles, carrousel d'accueil).
+# v5 (ADR-080) : myapp_change (logo par URL, header, accroche d'accueil, icônes d'onglets) testé en réel.
+REGISTRY_VERSION = 5
+
+# Étapes réussies de gb_live_tests.py → fonction Builder ou outil MCP prouvé.
+LIVE_EVIDENCE = {
+    "fonts.apply_palette": "fonts.apply_palette",
+    "navigation.change_mode": "navigation.change_mode",
+    "set_section_icon": "content.set_section_icon",
+    "move_section": "content.move_section",
+    "home.add_widget": "home.add_widget",
+    "add_section": "content.add_section",
+    "content_add": "content_add",
+    "myapp_add category": "myapp_add",
+    "myapp_add home_block": "myapp_add",
+    "myapp_change": "myapp_change",
+    **{fn: fn for fn in DESIGN_EVIDENCE},
+}
+
+
+def live_evidence() -> dict[str, tuple[str, str]]:
+    """Fonction/outil -> (fichier de preuve, date) d'après les traces live_*.json (la plus récente gagne)."""
+    found: dict[str, tuple[str, str]] = {}
+    for f in sorted(TESTS.glob("live_*.json")):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        at = datetime.strptime(data["tag"][:15], "%Y%m%dT%H%M%S").replace(tzinfo=UTC).isoformat()
+        for step in data["steps"]:
+            for prefix, fn in LIVE_EVIDENCE.items():
+                if step["ok"] and step["step"].startswith(prefix):
+                    found[fn] = (f"data/goodbarber/tests/{f.name}", at)
+    return found
+
 
 # Contraintes observées en réel (preuves dans data/goodbarber/tests/).
 CONSTRAINTS: dict[str, list[str]] = {
@@ -89,7 +162,22 @@ CONSTRAINTS: dict[str, list[str]] = {
     "general.update_design": [
         "title.text (≤ 30 car.) : titre affiché dans le header (vérifié dans l'aperçu)"
     ],
+    "fonts.apply_palette": [
+        '"Famille:poids" relu tel quel, sauf le poids 400 relu sans suffixe ("Nunito Sans")',
+    ],
+    "home.add_widget": [
+        "une rubrique de contenu créée par content.add_section reçoit déjà son bloc d'accueil : "
+        "n'ajouter que des blocs sans rubrique (about, social…) sous peine de doublon",
+    ],
+    "content.set_section_icon": ["icône {collection, id} d'une collection du back office"],
 }
+CONSTRAINTS["content.add_section"] += [
+    "catégorie d'une rubrique neuve visible dans content_get en moins d'une seconde (live_*.json)",
+    "GBModuleTypeClickto : link.target est un objet ({type: GBLinkTypeURL, url} | GBLinkTypeActionCallUs "
+    "+ phone | GBLinkTypeActionMail + email | GBLinkTypeSection + section_id) ; URL seule refusée (422)",
+    "GBModuleTypeAbout : corps de page rempli par content_add type page, content_id = id de la rubrique",
+    "GBModuleTypePhoto : pas de catégorie ; photos ajoutées par content_add type photo + section_id",
+]
 
 # SectionType interne -> rubrique GoodBarber (valeurs de l'enum ContentAddSectionOptions.type de l'OpenAPI).
 SECTION_MAP: dict[str, tuple[str, str | None, str]] = {
@@ -301,6 +389,13 @@ MCP_SELECTED = {
 }
 
 
+def _proof_date(proof: Path) -> str:
+    data = json.loads(proof.read_text(encoding="utf-8"))
+    if "at" in data:
+        return data["at"]
+    return datetime.strptime(data["tag"][:15], "%Y%m%dT%H%M%S").replace(tzinfo=UTC).isoformat()
+
+
 def mcp_capabilities() -> list[dict[str, Any]]:
     raw = OUT / "mcp_catalog_raw.json"
     if not raw.exists():
@@ -311,6 +406,9 @@ def mcp_capabilities() -> list[dict[str, Any]]:
         entry = json.loads(f.read_text(encoding="utf-8"))
         if entry.get("ok") and entry.get("tool"):
             evidence.setdefault(entry["tool"], f)
+    for name, (path, _at) in live_evidence().items():
+        if name in MCP_SELECTED and name not in evidence:
+            evidence[name] = REPO / path
     caps = []
     for name, (op, target) in MCP_SELECTED.items():
         if name not in tools:
@@ -346,7 +444,7 @@ def mcp_capabilities() -> list[dict[str, Any]]:
                 else [],
                 "verification_status": "tested_live" if tested else "schema_inspected",
                 "test_evidence_path": f"data/goodbarber/tests/{proof.name}" if tested else None,
-                "last_tested_at": json.loads(proof.read_text(encoding="utf-8"))["at"] if tested else None,
+                "last_tested_at": _proof_date(proof) if tested else None,
                 "allowed_in_sync": tested and op not in ("delete", "publish"),
             }
         )
@@ -358,6 +456,7 @@ def cmd_capabilities() -> None:
     openapi = json.loads((OUT / "builder_openapi.json").read_text(encoding="utf-8"))
     schemas = openapi["components"]["schemas"]
     known = {f["id"]: f for f in catalog["functions"]}
+    live = live_evidence()
     written: dict[str, dict[str, Any]] = {}
     evidence: dict[str, str] = {}
     summary = TESTS / "write_summary.json"
@@ -377,6 +476,9 @@ def cmd_capabilities() -> None:
         if fn not in known:
             raise SystemExit(f"{fn} absente du catalogue réel : refus de l'inscrire au registre")
         tested = written.get(fn, {}).get("ok", False)
+        if not tested and fn in live:
+            evidence[fn], written[fn] = live[fn][0], {"ok": True, "at": live[fn][1]}
+            tested = True
         caps.append(
             {
                 "capability_id": "cap_" + fn.replace(".", "_"),

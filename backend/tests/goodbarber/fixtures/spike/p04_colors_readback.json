@@ -1,0 +1,90 @@
+{
+  "status": "ok",
+  "function": "colors.apply_palette",
+  "title": "Apply a color palette to the app",
+  "unit": "global:colors|colors|(fixed)",
+  "target": "app",
+  "template": "(fixed)",
+  "values": {
+    "header.title_color": {
+      "value": "#FFFFFF",
+      "is_default": false
+    },
+    "header.background_color": {
+      "value": "#1F5E4B",
+      "is_default": false
+    },
+    "main.color_1": {
+      "value": "#1F5E4B",
+      "is_default": false
+    },
+    "main.color_2": {
+      "value": "#FFFFFF",
+      "is_default": false
+    },
+    "main.color_3": {
+      "value": "#86898F",
+      "is_default": false
+    },
+    "main.color_4": {
+      "value": "#2B2B2E",
+      "is_default": false
+    },
+    "basic.color_1": {
+      "value": "#3F424F",
+      "is_default": false
+    },
+    "basic.color_2": {
+      "value": "#2B2B2E",
+      "is_default": false
+    },
+    "app.background_color": {
+      "value": "#1D1D1F",
+      "is_default": false
+    },
+    "menu.background_color": {
+      "value": "#1D1D1F",
+      "is_default": false
+    },
+    "menu.enabled_color": {
+      "value": "#A0D0FF",
+      "is_default": false
+    },
+    "menu.disabled_color": {
+      "value": "#86898F",
+      "is_default": false
+    },
+    "list.separator_color": {
+      "value": "#3F424F",
+      "is_default": false
+    },
+    "buttons.level1_text_color": {
+      "value": "#2B2B2E",
+      "is_default": false
+    },
+    "buttons.level1_background_color": {
+      "value": "#A0D0FF",
+      "is_default": false
+    },
+    "buttons.level2_text_color": {
+      "value": "#A0D0FF",
+      "is_default": false
+    },
+    "buttons.level2_background_color": {
+      "value": "transparent",
+      "is_default": false
+    },
+    "buttons.level3_text_color": {
+      "value": "#A0D0FF",
+      "is_default": false
+    },
+    "button.text_color": {
+      "value": "#2B2B2E",
+      "is_default": false
+    },
+    "button.background_color": {
+      "value": "#A0D0FF",
+      "is_default": false
+    }
+  }
+}
