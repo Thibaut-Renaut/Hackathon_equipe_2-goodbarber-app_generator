@@ -16,9 +16,10 @@ export type SceneBeat = ClientStepId | 'review' | 'failed'
 
 /**
  * Durée minimale d'affichage d'une phrase (ms). Modifiable par les tests de page (0 = sans attente).
- * minBeatMs : mode Exemples (file de P10E) ; liveMinBeatMs : mode API (P10F, délai de lisibilité seulement).
+ * minBeatMs : mode Exemples (file de P10E, ramenée de 1,5 s à 0,6 s en P10I pour un enchaînement vivant) ;
+ * liveMinBeatMs : mode API (P10F, délai de lisibilité seulement).
  */
-export const SCENE_PACING = { minBeatMs: 1500, liveMinBeatMs: 600 }
+export const SCENE_PACING = { minBeatMs: 600, liveMinBeatMs: 600 }
 
 /** Rang d'un beat dans l'ordre des étapes (la validation fait partie de « Building »). */
 export function beatStepIndex(beat: SceneBeat): number {

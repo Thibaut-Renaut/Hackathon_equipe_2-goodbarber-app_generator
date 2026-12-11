@@ -17,6 +17,14 @@ import { useImageFates, type ImageFate } from '../../features/create/imageFlight
 import { useAssemblyReveal } from '../../features/create/useAssemblyReveal'
 import { useImageLoads } from '../../features/create/useImageLoads'
 import { useLongWait } from '../../features/create/useLongWait'
+import { currentStage, liveLogLines, logGapMs } from '../../features/create/liveLog'
+import { useLiveLog, useStageTimer } from '../../features/create/useLiveLog'
+import { CLIENT_CAPABILITIES, safeHttpsUrl, type DevPreviews } from '../../features/create/capabilities'
+import type { ReplaySpeed } from '../../api/events'
+import type { WorkflowEvent } from '../../types/generated'
+import { AppQrCode } from './AppQrCode'
+import { LiveLog } from './LiveLog'
+import { NotifyEmail } from './NotifyEmail'
 import { usePacedBeats } from '../../features/create/usePacedBeats'
 import type { LiveSource } from '../../features/run/derive'
 import type { AppBlueprint, AssetInventory, BrandDesign, ContentPackage, SourceRegistry } from '../../types/generated'
@@ -47,7 +55,15 @@ export interface GenerationSceneProps {
   partialSummary?: boolean
   captureCount?: number
   openReviews?: string[]
+  /** Événements du run (P10I : logs simplifiés et chronomètre d'étape). */
+  events?: readonly WorkflowEvent[]
+  /** Vitesse du rejeu (mode Exemples) : rythme des logs. */
+  replaySpeed?: ReplaySpeed
+  /** Vérifications de rendu en développement (?capabilities=email, ?qr=…). */
+  devPreviews?: DevPreviews
 }
+
+const NO_EVENTS: readonly WorkflowEvent[] = []
 
 const EASE_OUT: Transition['ease'] = [0.22, 1, 0.36, 1]
 
@@ -180,6 +196,20 @@ export function GenerationScene(props: GenerationSceneProps) {
 
   const longWait = useLongWait(!ready && !failed && beat !== 'review')
 
+  // logs simplifiés (P10I) : une ligne par événement réel, canal indépendant de l'assemblage
+  const events = props.events ?? NO_EVENTS
+  const logLines = useMemo(() => {
+    const names = new Map((blueprint?.sections ?? []).map((section) => [section.section_id, section.title]))
+    return liveLogLines(events, { sectionName: (id) => names.get(id) ?? null, fontName: blueprint?.theme.fonts.heading ?? null, sectionCount: blueprint?.sections.length ?? null })
+  }, [events, blueprint])
+  const shownLines = useLiveLog(logLines, props.skipAssembly ? 0 : logGapMs(demo, props.replaySpeed))
+  const stage = useMemo(() => currentStage(events), [events])
+  const elapsedMs = useStageTimer(ready || failed || beat === 'review' ? null : stage, !demo)
+  const emailSimulated = !CLIENT_CAPABILITIES.emailWhenReady && Boolean(props.devPreviews?.email)
+  const showEmail = (CLIENT_CAPABILITIES.emailWhenReady || emailSimulated) && !showSummary && !failed
+  // QR code : un lien réel seulement (aperçu de l'API), ou le lien de vérification en développement
+  const qrUrl = props.devPreviews?.qrUrl ?? safeHttpsUrl(link)
+
   const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
   const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)
   const summaries = [sourcesSummary(reveal.sources), themeSummary(reveal)].filter(Boolean).join('. ')
@@ -216,6 +246,8 @@ export function GenerationScene(props: GenerationSceneProps) {
               </m.p>
             </div>
 
+            {!showSummary && <LiveLog lines={shownLines} stage={stage} elapsedMs={elapsedMs} />}
+
             <AnimatePresence>
               {longWait && (
                 <m.p key="wait" className="gb-scene-wait" data-testid="long-wait" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
@@ -223,8 +255,6 @@ export function GenerationScene(props: GenerationSceneProps) {
                 </m.p>
               )}
             </AnimatePresence>
-            {/* « We'll email you when it's ready » : prévu derrière CLIENT_CAPABILITIES.emailWhenReady (features/create/capabilities.ts),
-                désactivé tant que le backend n'envoie pas d'e-mail ; aucun champ e-mail n'est affiché d'ici là. */}
 
             <p className="sr-only" data-testid="assembly-summary">
               {summaries}
@@ -241,6 +271,9 @@ export function GenerationScene(props: GenerationSceneProps) {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* « prévenez-moi » : derrière CLIENT_CAPABILITIES.emailWhenReady (désactivé : aucun champ affiché) */}
+            {showEmail && <NotifyEmail runId={runId} simulated={emailSimulated} />}
 
             <AnimatePresence>
               {showSummary && (
@@ -262,6 +295,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                   {!props.partialSummary && (recording
                     ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">Replay assembly</a>
                     : <Link className="gb-link" to={studioLink}>See how it was built</Link>)}
+                  {qrUrl && !props.partialSummary && <AppQrCode url={qrUrl} />}
                 </m.div>
               )}
               {failed && !props.partialSummary && (

@@ -1,0 +1,80 @@
+import { useId, useState, type FormEvent } from 'react'
+import { requestReadyEmail } from '../../api/runs'
+import { isValidEmail } from '../../features/create/capabilities'
+
+type State = 'idle' | 'sending' | 'sent' | 'error'
+
+/**
+ * « Prévenez-moi » (P10I, préparé) : affiché seulement si `CLIENT_CAPABILITIES.emailWhenReady` est vrai, ou en
+ * développement avec `?capabilities=email` (`simulated`).
+ * SIMULATION : avec `simulated`, AUCUN appel réseau n'est fait et l'adresse n'est envoyée nulle part ; l'état
+ * « Sent » est affiché après un court délai, pour vérifier le rendu seulement.
+ */
+export function NotifyEmail({ runId, simulated }: { runId: string | null; simulated: boolean }) {
+  const id = useId()
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<State>('idle')
+  const [invalid, setInvalid] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!isValidEmail(email)) {
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
+    setState('sending')
+    try {
+      if (simulated) await new Promise((resolve) => setTimeout(resolve, 300)) // simulation : rien n'est envoyé
+      else if (runId) await requestReadyEmail(runId, email.trim())
+      else throw new Error('run_id absent')
+      setState('sent')
+    } catch {
+      setState('error')
+    }
+  }
+
+  if (state === 'sent') {
+    return (
+      <p className="gb-notify gb-notify-sent" role="status" data-testid="notify-email">
+        Sent. We'll email you when your app is ready.
+      </p>
+    )
+  }
+
+  return (
+    <form className="gb-notify" onSubmit={(event) => void submit(event)} noValidate data-testid="notify-email">
+      <label className="gb-notify-label" htmlFor={`${id}-email`}>
+        Leave your email, we'll let you know when your app is ready.
+      </label>
+      <div className="gb-notify-row">
+        <input
+          id={`${id}-email`}
+          className="gb-notify-input"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setInvalid(false)
+          }}
+          aria-invalid={invalid || undefined}
+          aria-describedby={`${id}-hint${invalid || state === 'error' ? ` ${id}-error` : ''}`}
+          disabled={state === 'sending'}
+        />
+        <button type="submit" className="gb-notify-button" disabled={state === 'sending'}>
+          {state === 'sending' ? 'Sending…' : 'Notify me'}
+        </button>
+      </div>
+      {(invalid || state === 'error') && (
+        <p id={`${id}-error`} className="gb-notify-error" role="alert">
+          {invalid ? 'Please enter a valid email address.' : 'We could not save your email. Please try again.'}
+        </p>
+      )}
+      <p id={`${id}-hint`} className="gb-notify-hint">
+        Used only to send this notification.
+      </p>
+    </form>
+  )
+}

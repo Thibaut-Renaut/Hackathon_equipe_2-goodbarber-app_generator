@@ -72,6 +72,9 @@ describe('prefers-reduced-motion', () => {
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
     observer.disconnect()
     restoreLayout()
+    // logs (P10I) : simple remplacement du texte, aucun glissement vertical
+    for (const line of document.querySelectorAll<HTMLElement>('.gb-live-log-line')) expect(line.style.transform).not.toMatch(/translateY\((?!0)/)
+    expect(screen.getByTestId('live-log-current')).toBeInTheDocument()
     const device = screen.getByTestId('scene-phone')
     expect(device).not.toContainElement(card)
     // images posées à leur place par simple fondu : aucune image en vol

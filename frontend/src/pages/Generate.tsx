@@ -1,5 +1,6 @@
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, useReducedMotion } from 'motion/react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { devPreviews } from '../features/create/capabilities'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
@@ -33,7 +34,8 @@ const INITIAL_FORM: IntakeForm = { name: '', description: '', website: '', refer
  * cylindre d'apps GoodBarber ; description obligatoire.
  * Mode Exemples : rejeu du scénario de P10B, en pause sur la validation jusqu'à « Looks good ».
  * Mode API : routes provisoires de api/runs.ts ; le run est porté par l'adresse (`?project=&run=`), comme le Studio.
- * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples), `?aurora=fluted|flat` (force l'effet du fond).
+ * Paramètres d'affichage : `?replay=instant|x4|x1` (mode Exemples), `?aurora=fluted|flat` (force l'effet du fond) ;
+ * en développement (P10I) : `?capabilities=email` (champ e-mail simulé), `?qr=https://…` (QR code de l'app).
  * motion (LazyMotion + domMax : transitions de layout et d'élément partagé) n'est chargé qu'avec cette page.
  */
 export default function GeneratePage() {
@@ -128,6 +130,7 @@ function Generate() {
 
   const studioLink = source === 'fixtures' ? '/studio?replay=instant' : `/studio?${new URLSearchParams({ project: projectId ?? '', run: activeRunId ?? '' })}`
   const aurora = params.get('aurora')
+  const dev = useMemo(() => devPreviews(params), [params])
 
   return (
     <LazyMotion features={domMax} strict>
@@ -165,6 +168,9 @@ function Generate() {
                     runId={activeRunId}
                     demo={source === 'fixtures'}
                     onRelease={() => live.replay?.release()}
+                    events={events}
+                    replaySpeed={speed}
+                    devPreviews={dev}
                     previewUrl={safePreviewUrl(lastPreviewEvent(events)?.url) ?? safePreviewUrl(plan.data?.preview?.preview_url)}
                     studioLink={studioLink}
                     onTryAgain={tryAgain}

@@ -1262,3 +1262,142 @@
     display: none;
   }
 }
+
+/* logs simplifiés en direct (P10I) : hauteur réservée (3 lignes + étape), rien ne bouge dans la colonne */
+.gb-create.gb-gen .gb-live-log {
+  margin: 14px 0 0;
+  min-height: calc(3 * 20px + 20px);
+}
+.gb-create.gb-gen .gb-live-log-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(3 * 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.gb-create.gb-gen .gb-live-log-line {
+  height: 20px;
+  overflow: hidden;
+  color: var(--gb-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gb-create.gb-gen .gb-live-log-line.is-current {
+  color: var(--gb-ink);
+  font-weight: 500;
+}
+.gb-create.gb-gen .gb-live-log-stage {
+  height: 20px;
+  margin: 0;
+  color: var(--gb-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.gb-create.gb-gen .gb-live-log-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* « prévenez-moi » (P10I, préparé, masqué par défaut) */
+.gb-create.gb-gen .gb-notify {
+  margin: 20px 0 0;
+  max-width: 420px;
+}
+.gb-create.gb-gen .gb-notify-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gb-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.gb-create.gb-gen .gb-notify-row {
+  display: flex;
+  gap: 8px;
+}
+.gb-create.gb-gen .gb-notify-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(28, 42, 57, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 14px;
+}
+.gb-create.gb-gen .gb-notify-input[aria-invalid='true'] {
+  border-color: #c2410c;
+}
+.gb-create.gb-gen .gb-notify-button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gb-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gb-create.gb-gen .gb-notify-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gb-create.gb-gen .gb-notify-hint,
+.gb-create.gb-gen .gb-notify-error,
+.gb-create.gb-gen .gb-notify-sent {
+  margin: 6px 0 0;
+  color: var(--gb-text-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.gb-create.gb-gen .gb-notify-error {
+  color: #c2410c;
+}
+.gb-create.gb-gen .gb-notify-sent {
+  font-size: 14px;
+}
+
+/* QR code de l'app (P10I) : seulement avec un lien réel */
+.gb-create.gb-gen .gb-app-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-basis: 100%;
+  margin: 8px 0 0;
+}
+.gb-create.gb-gen .gb-app-qr svg {
+  flex: none;
+  border-radius: 8px;
+}
+.gb-create.gb-gen .gb-app-qr-caption {
+  max-width: 160px;
+  color: var(--gb-text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-create.gb-gen .gb-live-log-line {
+    transition: none;
+  }
+}
+
+/* petit écran (téléphone sous le texte) : seulement la ligne courante et l'étape, pour ne pas allonger la page */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .gb-create.gb-gen .gb-live-log {
+    margin-top: 8px;
+    min-height: 40px;
+  }
+  .gb-create.gb-gen .gb-live-log-lines {
+    height: 20px;
+  }
+  .gb-create.gb-gen .gb-live-log-line:not(.is-current) {
+    display: none;
+  }
+}

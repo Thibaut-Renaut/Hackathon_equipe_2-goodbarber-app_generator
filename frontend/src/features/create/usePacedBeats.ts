@@ -3,7 +3,7 @@ import { beatsBetween, SCENE_PACING, type SceneBeat } from './scene'
 
 /**
  * File d'attente d'affichage de la scène : le beat montré ne change jamais plus vite que toutes les `minMs`
- * (mode Exemples : `SCENE_PACING.minBeatMs`, 1,5 s, même en rejeu instantané ; mode API, P10F :
+ * (mode Exemples : `SCENE_PACING.minBeatMs`, 0,6 s depuis P10I, même en rejeu instantané ; mode API, P10F :
  * `SCENE_PACING.liveMinBeatMs`, 600 ms, simple délai de lisibilité de la phrase). Les étapes sautées par un lot d'événements sont
  * rejouées dans l'ordre ; un échec remplace ce qui reste en file. Purement visuel : le run n'est jamais ralenti.
  */
