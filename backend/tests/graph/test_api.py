@@ -71,7 +71,9 @@ async def test_api_until_brand_then_export_and_demo_page(make_harness):
     app = create_app()
     app.state.runner = h.runner
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-        assert (await client.get("/demo")).status_code == 200
+        demo = await client.get("/demo")
+        assert demo.status_code == 307 and demo.headers["location"].endswith("/generate")
+        assert (await client.get("/demo/legacy")).status_code == 200
         project_id = (await client.post("/api/projects", json={"url": BASE + "/"})).json()["project_id"]
         bad = await client.post("/api/runs", json={"project_id": project_id, "until": "nope"})
         assert bad.status_code == 422
@@ -108,3 +110,60 @@ async def test_api_project_without_url_and_platform_menu(make_harness):
         )
         run = await _wait(client, started.json()["run_id"], {"stopped", "failed", "completed"})
         assert run["status"] == "stopped", run
+
+
+async def test_api_studio_contract(make_harness):
+    """ADR-085 — routes et formes attendues par le Studio de Thibaut (frontend/src/api/endpoints.ts)."""
+    h = await make_harness()
+    app = create_app()
+    app.state.runner = h.runner
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        intake = {
+            "schema_version": "2.0.0",
+            "entity_name": "Hôtel Les Jardins du Golfe",
+            "description": "Hôtel familial",
+            "urls": [BASE + "/"],
+            "run_settings": {"profile": "demo", "autonomy": "review_before_sync"},
+        }
+        created = await client.post("/api/projects", json=intake)
+        assert created.status_code == 201
+        project_id = created.json()["project_id"]
+        run_id = (await client.post("/api/runs", json={"project_id": project_id})).json()["run_id"]
+        waiting = await _wait(client, run_id, {"awaiting_approval", "failed"})
+        assert waiting["status"] == "awaiting_approval"
+
+        raw = await client.get(f"/api/projects/{project_id}/artifacts/app_blueprint/v1")
+        assert raw.status_code == 200 and raw.json()["sections"]  # données brutes, sans enveloppe
+        assert (
+            await client.get(f"/api/projects/{project_id}/artifacts/app_blueprint/v99")
+        ).status_code == 404
+        dna = (await client.get(f"/api/projects/{project_id}/artifacts/business_dna/latest")).json()["data"]
+        fact_id = next(iter(_fact_ids(dna)), None)
+        if fact_id:
+            fact = await client.get(f"/api/projects/{project_id}/facts/{fact_id}")
+            assert fact.status_code == 200 and fact.json()["fact_id"] == fact_id
+        assert (await client.get(f"/api/projects/{project_id}/facts/fact_nope")).status_code == 404
+        assert (await client.get(f"/api/projects/{project_id}/assets/asset_nope")).status_code == 404
+        shot = await client.get(f"/api/projects/{project_id}/artifacts/goodbarber_sync_plan/v1/screenshots/0")
+        assert shot.status_code == 404  # aucun aperçu capturé avant l'écriture
+
+        approved = await client.post(f"/api/runs/{run_id}/approve", json={"review_id": "rev_x"})
+        assert approved.status_code == 202 and approved.json()["decision"] == "approved"
+        done = await _wait(client, run_id, {"completed", "failed"})
+        assert done["status"] == "completed"
+        async with client.stream("GET", f"/api/runs/{run_id}/events?last_seq=1") as sse:
+            seqs = [
+                json.loads(line[6:])["seq"] async for line in sse.aiter_lines() if line.startswith("data: ")
+            ]
+        assert seqs and min(seqs) > 1
+
+
+def _fact_ids(value):
+    if isinstance(value, str) and value.startswith("fact_"):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from _fact_ids(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _fact_ids(v)

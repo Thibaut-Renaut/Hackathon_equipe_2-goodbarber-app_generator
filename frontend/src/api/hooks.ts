@@ -25,7 +25,10 @@ export function useArtifact<K extends ArtifactKind>(kind: K): ResourceResult<Art
     queryFn: ({ signal }) =>
       source === 'fixtures'
         ? Promise.resolve(FIXTURE_ARTIFACTS[kind])
-        : apiGet<ArtifactTypes[K]>(endpoints.latestArtifact(projectId!, kind), { signal }),
+        : apiGet<{ data: ArtifactTypes[K] }>(endpoints.latestArtifact(projectId!, kind), { signal }).then(
+            // la route /latest renvoie { ref, status, data } (P04) : le Studio ne lit que les données
+            (res) => res.data,
+          ),
     enabled: missingContext === null,
     retry: shouldRetry,
     staleTime: source === 'fixtures' ? Infinity : 30_000,

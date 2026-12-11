@@ -8,7 +8,7 @@ import type { ArtifactRef, AssetId, AudienceId, ContentId, ContentOrigin, FactId
  * Source de vérité produit, INDÉPENDANTE de GoodBarber : aucune référence à un outil ou endpoint GoodBarber ici. Le mapping vers les capacités réelles est dans goodbarber-sync-plan. Toute modification crée une nouvelle version.
  */
 export interface AppBlueprint {
-  schema_version: '2.0.0'
+  schema_version: '2.1.0'
   project_id: ProjectId
   version: number
   parent_version?: number | null
@@ -61,6 +61,41 @@ export interface AppBlueprint {
     }
     corner_style?: string | null
   }
+  /**
+   * Choix de design de l'app (vocabulaire neutre, jamais de nom GoodBarber) : transitions, animations, formes, densité, header, carte, bloc vedette de l'accueil. Traduits en réglages par le SyncPlanner (ADR-077).
+   */
+  design?: {
+    /**
+     * Ouverture d'une page : glissement horizontal ou recouvrement
+     */
+    page_transition: 'slide' | 'cover'
+    /**
+     * Apparition animée des éléments
+     */
+    appear_animation: boolean
+    haptic_feedback: boolean
+    density: 'compact' | 'standard' | 'spacious'
+    button_shape: 'sharp' | 'rounded' | 'round'
+    thumbnail_shape: 'sharp' | 'rounded' | 'round'
+    image_hover: 'none' | 'zoom' | 'dezoom' | 'fade'
+    header_size: 'small' | 'medium' | 'big'
+    header_on_scroll: 'static' | 'hide' | 'shrink'
+    title_alignment: 'left' | 'center'
+    /**
+     * Forme d'épingle de carte (1 à 5)
+     */
+    map_pin_style: number
+    /**
+     * Bloc vedette de l'accueil = première rubrique de home.highlight_section_refs
+     */
+    home_hero: {
+      style: 'carousel' | 'cards' | 'list'
+      autoplay_seconds: number | null
+      fullscreen: boolean
+      image_effect: 'none' | 'fade' | 'gradient'
+    } | null
+    rationale: string
+  } | null
   navigation: {
     pattern: 'tab_bar' | 'side_menu' | 'grid_home' | 'tab_bar_with_more' | 'unknown'
     /**
@@ -131,6 +166,10 @@ export interface AppBlueprint {
        * Alternatives acceptables si le type n'est pas supporté par GoodBarber.
        */
       fallback_section_types?: SectionType[]
+      /**
+       * Fiche d'un élément : classique ou visuelle (grande image)
+       */
+      detail_style?: 'classic' | 'visual' | null
     } & {
       section_id: SectionId
       section_type: SectionType
@@ -163,6 +202,10 @@ export interface AppBlueprint {
        * Alternatives acceptables si le type n'est pas supporté par GoodBarber.
        */
       fallback_section_types?: SectionType[]
+      /**
+       * Fiche d'un élément : classique ou visuelle (grande image)
+       */
+      detail_style?: 'classic' | 'visual' | null
     },
     ...({
       section_id: SectionId
@@ -196,6 +239,10 @@ export interface AppBlueprint {
        * Alternatives acceptables si le type n'est pas supporté par GoodBarber.
        */
       fallback_section_types?: SectionType[]
+      /**
+       * Fiche d'un élément : classique ou visuelle (grande image)
+       */
+      detail_style?: 'classic' | 'visual' | null
     } & {
       section_id: SectionId
       section_type: SectionType
@@ -228,6 +275,10 @@ export interface AppBlueprint {
        * Alternatives acceptables si le type n'est pas supporté par GoodBarber.
        */
       fallback_section_types?: SectionType[]
+      /**
+       * Fiche d'un élément : classique ou visuelle (grande image)
+       */
+      detail_style?: 'classic' | 'visual' | null
     })[]
   ]
   selection?: {

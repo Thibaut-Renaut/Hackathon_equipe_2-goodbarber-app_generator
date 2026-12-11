@@ -3,7 +3,7 @@
 import type { GoodbarberSyncPlan } from '../../types/generated'
 
 export default {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "project_id": "prj_demo",
   "version": 1,
   "blueprint_ref": "app_blueprint:v1",
@@ -63,6 +63,41 @@ export default {
       "blueprint_element": "sec_discover",
       "done": false,
       "estimated_minutes": 1
+    }
+  ],
+  "diff": {
+    "summary": {
+      "create": 0,
+      "update": 0,
+      "unchanged": 1,
+      "manual": 1
+    },
+    "entries": [
+      {
+        "blueprint_element": "sec_contact",
+        "change": "unchanged",
+        "label": "Rubrique « Contact » déjà présente",
+        "before": null,
+        "after": null,
+        "op_refs": [
+          "op_1"
+        ]
+      },
+      {
+        "blueprint_element": "sec_discover",
+        "change": "manual",
+        "label": "Choisir l'icône de la rubrique À découvrir",
+        "before": null,
+        "after": null,
+        "op_refs": []
+      }
+    ]
+  },
+  "rejected_proposals": [
+    {
+      "target_element": "sec_booking",
+      "capability_id": "cap_fixture_delete_section",
+      "reason": "fixture : capacité absente du registre"
     }
   ],
   "approval": {
