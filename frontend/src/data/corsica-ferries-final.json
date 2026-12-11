@@ -1819,7 +1819,7 @@
       "node": "report",
       "message": "Coûts du run",
       "data": {
-        "cost_usd": null,
+        "cost_usd": 1.58,
         "llm_calls": 32
       }
     },
@@ -3564,10 +3564,8 @@
     "run_metrics:v1": {
       "totals": {
         "duration_ms": 1008139,
-        "cost_usd": null,
-        "cost_breakdown": {
-          "llm:gpt-6-luna": 0.183059
-        }
+        "cost_usd": 1.58,
+        "cost_breakdown": {}
       }
     },
     "qa_report:v1": {

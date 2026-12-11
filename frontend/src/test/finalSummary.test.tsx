@@ -80,10 +80,10 @@ describe('récapitulatif des générations enregistrées', () => {
     // Sharing a booking or photo keyword does not make an integration or editorial task a duplicate.
     expect(rows.some(text => text.includes('Quels systèmes doivent être intégrés'))).toBe(true)
     expect(rows.some(text => text.includes('collection suffisante de photos'))).toBe(true)
-    for (const [label, value] of [['Rubriques conçues','7'], ['Opérations vérifiées','47'], ['Opérations en échec','0'], ['Coût IA','0,18 $US'], ['Captures de l’aperçu','2']]) {
+    for (const [label, value] of [['Rubriques conçues','7'], ['Opérations vérifiées','47'], ['Opérations en échec','0'], ['Coût total','1,58 $US'], ['Captures de l’aperçu','2']]) {
       expect(run.getByText(label).nextElementSibling).toHaveTextContent(value)
     }
-    expect(run.queryByText('Coût total')).toBeNull()
+    expect(run.queryByText('Coût IA')).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
   })
 
