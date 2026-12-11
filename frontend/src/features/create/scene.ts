@@ -10,6 +10,7 @@
  */
 import type { LiveSource } from '../run/derive'
 import { CLIENT_STEPS, type ClientProgress, type ClientStepId } from './clientSteps'
+import { COPY } from './copy'
 
 /** Un temps de la scène : les 5 étapes client, plus la pause de validation et l'échec. */
 export type SceneBeat = ClientStepId | 'review' | 'failed'
@@ -66,15 +67,9 @@ export interface SceneCopyContext {
   previewAvailable: boolean
 }
 
-const HEADLINES: Record<SceneBeat, string> = {
-  info: 'Nous faisons connaissance',
-  research: 'Nous vous cherchons en ligne',
-  design: 'Nous concevons votre app',
-  building: 'Nous la construisons dans GoodBarber',
-  review: 'Découvrez votre app',
-  ready: 'Votre app est prête',
-  failed: 'Un problème est survenu',
-}
+const HEADLINES: Record<SceneBeat, string> = COPY.scene.headlines
+const SECONDARY = COPY.scene.secondary
+const DETAILS = COPY.steps.details
 
 const detailsOf = (progress: ClientProgress, id: ClientStepId) => progress.steps.find((step) => step.id === id)?.details ?? []
 
@@ -83,43 +78,31 @@ export function sceneCopy(beat: SceneBeat, progress: ClientProgress, context: Sc
   const headline = HEADLINES[beat]
   switch (beat) {
     case 'info':
-      return { headline, secondary: 'Nous lisons vos réponses' }
+      return { headline, secondary: SECONDARY.info }
     case 'research': {
       // la découverte la plus avancée (faits > pages > sources), hors sources écartées
-      const details = detailsOf(progress, 'research').filter((detail) => !detail.startsWith('Nous avons écarté'))
-      return { headline, secondary: details.at(-1) ?? 'Nous cherchons votre activité sur le web' }
+      const details = detailsOf(progress, 'research').filter((detail) => !detail.startsWith(DETAILS.rejectedPrefix))
+      return { headline, secondary: details.at(-1) ?? SECONDARY.research }
     }
     case 'design':
-      return { headline, secondary: detailsOf(progress, 'design').at(-1) ?? 'Nous choisissons vos couleurs, polices et rubriques' }
+      return { headline, secondary: detailsOf(progress, 'design').at(-1) ?? SECONDARY.design }
     case 'building': {
-      const changes = detailsOf(progress, 'building').find((detail) => detail.startsWith('Nous avons fait'))
-      return { headline, secondary: changes ?? 'Nous préparons vos rubriques' }
+      const changes = detailsOf(progress, 'building').find((detail) => detail.startsWith(DETAILS.changesPrefix))
+      return { headline, secondary: changes ?? SECONDARY.building }
     }
     case 'review':
-      return { headline, secondary: 'Rien n’est créé dans GoodBarber sans votre accord' }
+      return { headline, secondary: SECONDARY.review }
     case 'ready':
       return {
         headline,
-        secondary: context.demo
-          ? 'Ceci est un exemple : aucune app réelle n’a été créée'
-          : context.previewAvailable
-            ? 'Elle a été créée dans GoodBarber'
-            : 'Elle a été créée dans GoodBarber. Le lien d’aperçu n’est pas encore disponible',
+        secondary: context.demo ? SECONDARY.readyDemo : context.previewAvailable ? SECONDARY.readyWithPreview : SECONDARY.readyNoPreview,
       }
     case 'failed':
-      return { headline, secondary: 'Nous n’avons pas pu terminer votre app. Rien n’a été publié' }
+      return { headline, secondary: SECONDARY.failed }
   }
 }
 
-const SOURCE_TYPE_LABELS: Record<string, string> = {
-  official_website: 'Votre site web',
-  open_data: 'Données ouvertes',
-  social: 'Réseaux sociaux',
-  social_media: 'Réseaux sociaux',
-  directory: 'Annuaire',
-  press: 'Presse',
-  review_site: 'Avis',
-}
+const SOURCE_TYPE_LABELS = COPY.scene.sourceChipTypes
 
 export interface SourceChip {
   key: string
@@ -132,7 +115,7 @@ export function sourceChips(sources: readonly LiveSource[], max = 6): SourceChip
   const seen = new Set<string>()
   for (const source of sources) {
     if (source.status === 'rejected') continue
-    const label = source.domain?.replace(/^www\./, '') || SOURCE_TYPE_LABELS[source.sourceType ?? ''] || 'Une source à votre sujet'
+    const label = source.domain?.replace(/^www\./, '') || SOURCE_TYPE_LABELS[source.sourceType ?? ''] || COPY.scene.sourceChipFallback
     if (seen.has(label)) continue
     seen.add(label)
     chips.push({ key: source.key, label })

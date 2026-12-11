@@ -18,7 +18,7 @@ export function CostTimeCard({ run, metrics }: CostTimeCardProps) {
   if (!metrics && run.status === 'idle') {
     return (
       <Shell final={false}>
-        <EmptyState title="Pas encore de mesure" description="Le temps et le coût du run s’afficheront dès son démarrage." />
+        <EmptyState title="Pas encore de mesure" description="Le temps et le coût de la génération s’afficheront dès son démarrage." />
       </Shell>
     )
   }

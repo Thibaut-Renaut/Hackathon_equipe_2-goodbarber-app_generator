@@ -16,21 +16,11 @@ import { resolveTheme, type BlueprintTheme, type ResolvedTheme } from '../bluepr
 import { isHexColor } from '../blueprint/contrast'
 import type { LiveSource } from '../run/derive'
 import type { AppBlueprint, AssetInventory, BrandDesign, SourceRegistry } from '../../types/generated'
+import { COPY } from './copy'
 
 /* ——— Sources ——— */
 
-const SOURCE_TYPE_LABELS: Record<string, string> = {
-  official_website: 'Site web',
-  social_profile: 'Réseaux sociaux',
-  directory: 'Annuaire',
-  press: 'Presse',
-  review_platform: 'Avis',
-  marketplace: 'Place de marché',
-  booking_platform: 'Réservation',
-  open_data: 'Données ouvertes',
-  public_registry: 'Registre public',
-  partner: 'Partenaire',
-}
+const SOURCE_TYPE_LABELS = COPY.assembly.sourceTypes
 
 /** Libellé français d'un type de source du registre (null pour « other » ou un type inconnu). */
 export function sourceTypeLabel(type: string | undefined): string | null {
@@ -81,7 +71,7 @@ export function sourceCards(sources: readonly LiveSource[], registry: SourceRegi
 /** Résumé pour les lecteurs d'écran (les cartes elles-mêmes sont décoratives). */
 export function sourcesSummary(count: number): string | null {
   if (count <= 0) return null
-  return `${count} ${count === 1 ? 'source trouvée' : 'sources trouvées'}`
+  return COPY.assembly.sourcesFound(count)
 }
 
 /* ——— Charte ——— */
@@ -422,5 +412,5 @@ export function stepDelay(step: RevealStep, gapMs: number): number {
 /** Texte du résumé pour les lecteurs d'écran, une fois la charte appliquée. */
 export function themeSummary(reveal: Reveal): string | null {
   if (reveal.palette !== 'applied') return null
-  return reveal.font === 'applied' ? 'Couleurs et police appliquées' : 'Couleurs appliquées'
+  return reveal.font === 'applied' ? COPY.assembly.colorsAndFont : COPY.assembly.colors
 }

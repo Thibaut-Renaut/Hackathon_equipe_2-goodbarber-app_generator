@@ -21,6 +21,7 @@ import { lastPreviewEvent, safePreviewUrl } from '../features/blueprint/preview'
 import { clientProgress } from '../features/create/clientSteps'
 import { buildIntakeRequest, normalizeUrl, type IntakeForm } from '../features/create/intake'
 import { introName } from '../features/create/scene'
+import { COPY } from '../features/create/copy'
 import { formReady, RECAP_STEP } from '../features/create/steps'
 import { tween } from '../features/create/motionTokens'
 import type { AppBlueprint, GoodbarberSyncPlan } from '../types/generated'
@@ -53,7 +54,7 @@ export default function GeneratePage() {
     staleTime: Infinity,
   })
   if (!recorded) return <Generate />
-  if (!recording.data) return <p role="status">{recording.isError ? 'La génération enregistrée n’a pas pu être chargée.' : 'Chargement de la génération enregistrée…'}</p>
+  if (!recording.data) return <p role="status">{recording.isError ? COPY.header.recordingError : COPY.header.loadingRecording}</p>
   return (
     <DataSourceProvider initial="fixtures">
       <RecordedRunContext.Provider value={recording.data}><Generate key={recording.data.run.run_id} /></RecordedRunContext.Provider>
@@ -141,11 +142,11 @@ function Generate() {
               <div className="gb-gen-header-right">
                 {source === 'fixtures' && (
                   <span className="gb-demo-badge" title="Cette page rejoue un exemple : aucune app réelle n’est créée.">
-                    Données de démo
+                    {COPY.header.demoBadge}
                   </span>
                 )}
                 <Link className="gb-back" to="/">
-                  ← Retour aux modèles
+                  {COPY.header.back}
                 </Link>
               </div>
             }
@@ -216,7 +217,7 @@ function SceneEnter({ children }: { children: ReactNode }) {
 }
 
 function launchErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'not_found') return 'La génération automatique n’est pas encore disponible sur ce serveur.'
-  if (error instanceof ApiError && error.code === 'provider_error') return 'Notre service est injoignable. Vérifiez votre connexion.'
-  return 'La génération n’a pas pu démarrer. Réessayez.'
+  if (error instanceof ApiError && error.code === 'not_found') return COPY.form.launchErrors.notFound
+  if (error instanceof ApiError && error.code === 'provider_error') return COPY.form.launchErrors.unreachable
+  return COPY.form.launchErrors.other
 }

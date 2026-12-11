@@ -38,7 +38,7 @@ describe('scène : beats', () => {
     const done = progressAt(DEMO_RUN_SCENARIO.length).progress
     expect(sceneCopy('research', done, context).secondary).toMatch(/^Nous avons (relevé \d+ informations? à votre sujet|lu \d+ pages?)$/)
     expect(sceneCopy('building', done, context).secondary).toBe('Nous avons fait 2 modifications dans GoodBarber')
-    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Votre app est prête', secondary: 'Ceci est un exemple : aucune app réelle n’a été créée' })
+    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Votre app est prête', secondary: 'Ceci est un exemple\u00A0: aucune app réelle n’a été créée' })
     expect(sceneCopy('ready', done, { demo: false, previewAvailable: true }).secondary).toBe('Elle a été créée dans GoodBarber')
   })
 

@@ -46,7 +46,7 @@ describe('formulaire → project-intake', () => {
 
   const DESC = 'A seaside hotel with a pool'
   it.each([form({ name: 'Hôtel', description: DESC }), form({ website: 'hotel.example', description: DESC }), form({ references: ['', 'https://facebook.example/hotel'], description: DESC })])(
-    'avec la description : un nom, un site ou une seule référence suffit',
+    'avec la description\u00A0: un nom, un site ou une seule référence suffit',
     (value) => expect(hasErrors(validateIntake(value))).toBe(false),
   )
 
@@ -69,7 +69,7 @@ describe('formulaire → project-intake', () => {
   })
 
   it('description trop longue (> 4000 caractères, limite du schéma)', () => {
-    expect(validateIntake(form({ name: 'X', description: 'a'.repeat(4001) })).description).toMatch(/4000/)
+    expect(validateIntake(form({ name: 'X', description: 'a'.repeat(4001) })).description).toMatch(/4\u202F000/)
   })
 
   it('saisie construite : site web en premier dans urls, valeurs par défaut, sans id ni date', () => {

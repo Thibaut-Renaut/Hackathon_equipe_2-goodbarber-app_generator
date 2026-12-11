@@ -7,8 +7,9 @@ import { syncCounts } from '../../features/create/finalSummary'
 import type { AppBlueprint, GoodbarberSyncPlan, QaReport, RunMetrics, SourceRegistry } from '../../types/generated'
 import { ReviewList } from './ReviewPanel'
 import { useReviewItems } from './useReviewItems'
+import { COPY, formatUsd } from '../../features/create/copy'
 
-const usd = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' })
+const TEXT = COPY.final
 
 export function RunDetails({ refs, blueprint, openReviews, sectionCount, captureCount }: {
   refs: Record<string, string>; blueprint?: AppBlueprint | null; openReviews?: string[]; sectionCount?: number; captureCount?: number
@@ -25,47 +26,47 @@ export function RunDetails({ refs, blueprint, openReviews, sectionCount, capture
   const suggestions = useReviewItems(refs, blueprint, openReviews).filter(item => item.group === 'suggestions')
   const shots = plan.data?.preview?.screenshot_paths
   const captions: string[] = []
-  function count(n: number | undefined, singular: string, plural: string) {
-    if (n != null) captions.push(`${n.toLocaleString('fr-FR')} ${n === 1 ? singular : plural}`)
+  function count(n: number | undefined, text: (count: number) => string) {
+    if (n != null) captions.push(text(n))
   }
-  count(registry.data?.coverage?.qualified, 'source qualifiée', 'sources qualifiées')
-  count(qa.data?.coverage_summary?.facts ?? recording?.factCount, 'information', 'informations')
-  if (sync) count(sync.created, 'rubrique créée', 'rubriques créées')
-  else count(sectionCount, 'rubrique conçue', 'rubriques conçues')
-  count(plan.data?.operations?.length, 'opération', 'opérations')
+  count(registry.data?.coverage?.qualified, TEXT.captions.qualifiedSources)
+  count(qa.data?.coverage_summary?.facts ?? recording?.factCount, TEXT.captions.facts)
+  if (sync) count(sync.created, TEXT.captions.sectionsCreated)
+  else count(sectionCount, TEXT.captions.sectionsDesigned)
+  count(plan.data?.operations?.length, TEXT.captions.operations)
   if (typeof totals?.duration_ms === 'number') {
     const seconds = Math.round(totals.duration_ms / 1000)
-    captions.push(`${Math.floor(seconds / 60)} min ${seconds % 60} s`)
+    captions.push(TEXT.captions.duration(Math.floor(seconds / 60), seconds % 60))
   }
 
   const details: [string, string | number][] = []
   if (sync) {
-    if (sectionCount != null) details.push(['Rubriques conçues', sectionCount])
-    details.push(['Opérations vérifiées', sync.verified], ['Opérations en échec', sync.failed], ['Opérations ignorées', sync.skipped])
-    if (sync.executed) details.push(['En attente de vérification', sync.executed])
+    if (sectionCount != null) details.push([TEXT.detailRows.sectionsDesigned, sectionCount])
+    details.push([TEXT.detailRows.verified, sync.verified], [TEXT.detailRows.failed, sync.failed], [TEXT.detailRows.skipped, sync.skipped])
+    if (sync.executed) details.push([TEXT.detailRows.pendingCheck, sync.executed])
   }
-  if (totals?.cost_usd != null) details.push(['Coût total', usd.format(totals.cost_usd)])
+  if (totals?.cost_usd != null) details.push([TEXT.detailRows.totalCost, formatUsd(totals.cost_usd)])
   const costs = Object.entries(totals?.cost_breakdown ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === 'number')
   const ai = costs.filter(([key]) => key.startsWith('llm:'))
-  if (ai.length) details.push(['Coût IA', usd.format(ai.reduce((sum, [, cost]) => sum + cost, 0))])
+  if (ai.length) details.push([TEXT.detailRows.aiCost, formatUsd(ai.reduce((sum, [, cost]) => sum + cost, 0))])
   for (const [provider, cost] of costs) {
-    if (!provider.startsWith('llm:')) details.push([provider, usd.format(cost)])
+    if (!provider.startsWith('llm:')) details.push([provider, formatUsd(cost)])
   }
   const captures = shots?.length ?? captureCount
-  if (captures != null) details.push(['Captures de l’aperçu', captures])
+  if (captures != null) details.push([TEXT.detailRows.captures, captures])
 
   if (!captions.length && !details.length && !suggestions.length) return null
   return <section className="gb-run-details" aria-label="Résumé de la génération">
     {captions.length > 0 && <p>{captions.join(' · ')}</p>}
     {(details.length > 0 || suggestions.length > 0) && <details>
-      <summary>Détails de la génération</summary>
+      <summary>{TEXT.details}</summary>
       {details.length > 0 && <dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       {suggestions.length > 0 && <section className="gb-run-suggestions" aria-label="Améliorations suggérées" data-group="suggestions">
-        <h3>Améliorations suggérées</h3>
+        <h3>{TEXT.suggestions}</h3>
         <ReviewList rows={suggestions} />
       </section>}
       {source === 'api' && projectId && plan.parsed && shots?.map((_, index) =>
-        <a key={index} href={endpoints.syncPlanScreenshot(projectId, plan.parsed!.version, index)} target="_blank" rel="noreferrer">Ouvrir la capture {index + 1}</a>)}
+        <a key={index} href={endpoints.syncPlanScreenshot(projectId, plan.parsed!.version, index)} target="_blank" rel="noreferrer">{TEXT.openCapture(index + 1)}</a>)}
     </details>}
   </section>
 }

@@ -4,6 +4,8 @@
 > Reproduction autorisée par l'équipe GoodBarber pour le hackathon. Le bandeau de consentement a été **masqué en CSS, sans clic** (comme l'ADR-035) : aucun consentement donné.
 > Captures conservées dans `create-page-reference/` : comparaison côte à côte en 1440 × 900 et parcours complet en 1920 × 1080 (WebP, voir §6). Les captures de travail du relevé (états, autres tailles) ont été retirées pour alléger le dépôt (elles restent dans l'historique git, commit 38df005). Valeurs = styles **calculés** par le navigateur.
 
+> **P10J (2026-12-11) : textes en français.** Les libellés du clone (étapes, titre, description, filtres, noms et descriptions des modèles, texte du téléphone vide, bouton « Suivant », titre de l'onglet) sont recopiés mot pour mot de la version française https://fr.goodbarber.com/create/templates/, relevée sans session avec Chromium (navigateur sans profil, bandeau de cookies non cliqué). Mise en page, styles et captures d'apps inchangés. Textes propres au clone, absents de la référence, traduits dans le même ton : le lien « Déjà en ligne ? Générez votre app automatiquement », les libellés accessibles (« Étapes », « Filtrer les types d’app », « Types d’app », « Aperçu de l’app », « Aperçu du modèle d’app … », « (terminée) »). Les tableaux ci-dessous gardent les valeurs anglaises du relevé d'origine.
+
 ## 1. Constats importants
 
 | Constat | Conséquence pour le clone |

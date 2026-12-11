@@ -11,7 +11,7 @@ export const DESCRIPTION = 'Un hôtel en bord de mer avec piscine et restaurant'
 export const stepTitle = (id: StepId) => FORM_STEPS.find((step) => step.id === id)!.title
 
 /** Champ de l'étape affichée (le titre de l'étape est son étiquette). */
-export const field = async (id: StepId) => (await screen.findByLabelText(stepTitle(id))) as HTMLInputElement
+export const field = async (id: StepId) => (await screen.findByRole('textbox', { name: stepTitle(id) })) as HTMLInputElement
 
 /** Entrée dans le champ : soumission du formulaire du champ. */
 export function pressEnter(input: HTMLElement) {

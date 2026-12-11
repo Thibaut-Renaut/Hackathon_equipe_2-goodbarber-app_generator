@@ -28,7 +28,7 @@ export interface RunControlsProps {
 
 /** État du flux (connexion, reprise) et, en mode Exemples, commandes du lecteur de scénario. */
 export function RunControls({ status, ended, eventCount, lastSeq, ignored, replay }: RunControlsProps) {
-  const state = ended ? { label: 'run terminé', tone: 'neutral' as BadgeTone } : STATUS[status]
+  const state = ended ? { label: 'génération terminée', tone: 'neutral' as BadgeTone } : STATUS[status]
   const StatusIcon = status === 'reconnecting' ? WifiSlashIcon : WifiHighIcon
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">

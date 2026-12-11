@@ -34,6 +34,9 @@ import { AssemblyPhone } from './AssemblyPhone'
 import { ScoresPanel } from './ScoresPanel'
 import { ReviewPanel } from './ReviewPanel'
 import { RunDetails } from './RunDetails'
+import { COPY } from '../../features/create/copy'
+
+const TEXT = COPY.scene
 
 export interface GenerationSceneProps {
   progress: ClientProgress
@@ -53,7 +56,7 @@ export interface GenerationSceneProps {
   partialSummary?: boolean
   captureCount?: number
   openReviews?: string[]
-  /** Événements du run (P10I : logs simplifiés et chronomètre d'étape). */
+  /** Événements de la génération (P10I : logs simplifiés et chronomètre d'étape). */
   events?: readonly WorkflowEvent[]
   /** Vitesse du rejeu (mode Exemples) : rythme des logs. */
   replaySpeed?: ReplaySpeed
@@ -106,9 +109,9 @@ export function GenerationScene(props: GenerationSceneProps) {
   const link = demo ? null : previewUrl
   const showSummary = ready || props.partialSummary
   const copy = props.partialSummary
-    ? { headline: 'Résumé partiel', secondary: 'Cet enregistrement s’arrête avant la construction de l’app' }
+    ? TEXT.partial
     : ready && recording
-      ? { headline: 'Votre app est prête', secondary: 'Génération enregistrée pour ' + (blueprint?.app_identity.name ?? 'cette app') }
+      ? { headline: TEXT.headlines.ready, secondary: TEXT.recorded(blueprint?.app_identity.name ?? null) }
       : sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
 
   // artefacts annoncés (lus seulement après leur artifact_created, à la version annoncée)
@@ -210,7 +213,7 @@ export function GenerationScene(props: GenerationSceneProps) {
   const slow: Transition = tween('slow', reduce)
 
   return (
-    <section ref={sceneRef} className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label="Création de votre app" data-beat={beat}>
+    <section ref={sceneRef} className={['gb-scene', ready ? 'is-ready' : '', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-label={TEXT.label} data-beat={beat}>
       <FlightLayer images={data.images} fates={fates} />
       <LayoutGroup>
         <div className={['gb-scene-stage', showSummary ? 'has-scores' : ''].filter(Boolean).join(' ')}>
@@ -252,7 +255,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                 <AnimatePresence>
                   {longWait && (
                     <m.p key="wait" className="gb-scene-wait" data-testid="long-wait" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-                      Cela peut prendre quelques minutes. La construction continue, vous pouvez laisser cet onglet ouvert.
+                      {TEXT.longWait}
                     </m.p>
                   )}
                   {beat === 'review' && progress.waitingReview && !assembling && (
@@ -269,31 +272,31 @@ export function GenerationScene(props: GenerationSceneProps) {
                 <m.div key="ready" className="gb-scene-actions" initial={props.skipAssembly ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={tween('base', reduce, DURATION_MS.base)}>
                   {link ? (
                     <a className="gb-next" href={link} target="_blank" rel="noopener noreferrer">
-                      Ouvrir mon app dans GoodBarber
+                      {TEXT.openApp}
                     </a>
                   ) : (
                     <button type="button" className="gb-next" disabled aria-describedby="gb-open-why">
-                      Ouvrir mon app dans GoodBarber
+                      {TEXT.openApp}
                     </button>
                   )}
                   {!link && (
                     <span id="gb-open-why" className="gb-preview-note" hidden={!recording}>
-                      {recording ? 'Lien d’aperçu absent de cet enregistrement' : demo ? 'Ceci est un exemple : aucune app réelle n’a été créée' : 'Le lien d’aperçu n’est pas encore disponible'}
+                      {recording ? TEXT.noPreviewInRecording : demo ? TEXT.secondary.readyDemo : TEXT.previewNotYet}
                     </span>
                   )}
                   {!props.partialSummary && (recording
-                    ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">Revoir l’assemblage</a>
-                    : <Link className="gb-link" to={studioLink}>Voir comment elle a été construite</Link>)}
+                    ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">{TEXT.replayAssembly}</a>
+                    : <Link className="gb-link" to={studioLink}>{TEXT.howItWasBuilt}</Link>)}
                   {qrUrl && !props.partialSummary && <AppQrCode url={qrUrl} />}
                 </m.div>
               )}
               {failed && !props.partialSummary && (
                 <m.div key="failed" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
                   <button type="button" className="gb-next" onClick={onTryAgain}>
-                    Réessayer
+                    {TEXT.tryAgain}
                   </button>
                   <Link className="gb-link" to={studioLink}>
-                    Voir ce qui s’est passé
+                    {TEXT.whatHappened}
                   </Link>
                 </m.div>
               )}
@@ -365,7 +368,7 @@ export function GenerationScene(props: GenerationSceneProps) {
             <AnimatePresence>
               {reveal.font === 'shown' && data.fontName && (
                 <m.p key="font" className="gb-scene-font" data-testid="font-name" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} transition={fade}>
-                  <span className="gb-scene-font-label">Police</span>
+                  <span className="gb-scene-font-label">{TEXT.font}</span>
                   <span style={{ fontFamily: data.theme ? `"${data.fontName}", ${data.theme.fonts.heading.fallback}` : undefined }}>{data.fontName}</span>
                 </m.p>
               )}
@@ -426,8 +429,7 @@ function ProgressDots({ index, failed, transition, hidden = false }: { index: nu
   return (
     <div className={hidden ? undefined : 'gb-scene-dots-wrap'}>
       <p className="sr-only" data-testid="scene-step">
-        Étape {index + 1} sur {CLIENT_STEPS.length} : {step.label}
-        {failed ? ' (arrêtée)' : ''}
+        {COPY.steps.sceneStep(index + 1, CLIENT_STEPS.length, step.label, failed)}
       </p>
       {!hidden && <div className={['gb-scene-dots', failed ? 'is-failed' : ''].filter(Boolean).join(' ')} aria-hidden="true">
         {CLIENT_STEPS.map((item, i) => (
@@ -462,7 +464,7 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
     try {
       await approveReview(runId, reviewId)
     } catch {
-      setError('Votre réponse n’a pas pu être envoyée. Réessayez.')
+      setError(TEXT.review.error)
     } finally {
       setSending(false)
     }
@@ -481,10 +483,10 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
       transition={transition}
     >
       <h2 className="gb-review-title" id="gb-review-title">
-        Votre app est prête à être vérifiée
+        {TEXT.review.title}
       </h2>
       <p className="gb-review-text" id="gb-review-text">
-        Regardez le téléphone, puis dites-nous si elle vous convient.
+        {TEXT.review.text}
       </p>
       {error && (
         <p className="gb-error" role="alert">
@@ -492,7 +494,7 @@ function ReviewCard({ runId, reviewId, demo, onRelease, transition }: { runId: s
         </p>
       )}
       <button type="button" className="gb-next" onClick={() => void approve()} disabled={sending}>
-        {sending ? 'Envoi…' : 'C’est bon'}
+        {sending ? TEXT.review.sending : TEXT.review.approve}
       </button>
     </m.section>
   )

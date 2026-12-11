@@ -4,7 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 export default function NewProjectPage() {
   return (
     <>
-      <PageHeader title="Nouveau projet" description="Décrire l’organisation et lancer un run de génération." />
+      <PageHeader title="Nouveau projet" description="Décrire l’organisation et lancer une génération." />
       <ArtifactPanel kind="project_intake">
         {(intake) => (
           <dl className="grid gap-4 sm:grid-cols-2">

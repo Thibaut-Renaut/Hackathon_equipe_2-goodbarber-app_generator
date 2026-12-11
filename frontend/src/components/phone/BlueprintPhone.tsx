@@ -102,7 +102,7 @@ export default function BlueprintPhone({ blueprint, contentPackage, assetInvento
   if (variant === 'bare') {
     return (
       <PhoneDisplayContext value={display}>
-        <div role="region" aria-label={`Preview of your app “${app.identity.name}”`} className="flex h-full w-full flex-col overflow-hidden">
+        <div role="region" aria-label={`Aperçu de votre app «\u00A0${app.identity.name}\u00A0»`} className="flex h-full w-full flex-col overflow-hidden">
           {screenContent}
         </div>
       </PhoneDisplayContext>

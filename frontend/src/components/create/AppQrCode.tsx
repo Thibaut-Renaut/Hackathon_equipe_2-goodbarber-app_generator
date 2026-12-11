@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { COPY } from '../../features/create/copy'
 
 /**
  * QR code de l'app (P10I) : « Scannez pour ouvrir votre app sur votre téléphone ». Affiché seulement avec un lien réel (https).
@@ -33,7 +34,7 @@ export function AppQrCode({ url }: { url: string }) {
 
   return (
     <figure className="gb-app-qr" data-testid="app-qr">
-      <svg viewBox={`0 0 ${size} ${size}`} width="112" height="112" role="img" aria-label="QR code qui ouvre votre app" shapeRendering="crispEdges" data-url={url}>
+      <svg viewBox={`0 0 ${size} ${size}`} width="112" height="112" role="img" aria-label={COPY.final.qrCode} shapeRendering="crispEdges" data-url={url}>
         <rect width={size} height={size} fill="#fff" />
         <path d={path} fill="#0F1A2E" />
       </svg>

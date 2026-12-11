@@ -6,7 +6,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 export default function BusinessDnaPage() {
   return (
     <>
-      <PageHeader title="Business DNA" description="Ce que les sources disent de l’organisation : observé, inféré, lacunes." />
+      <PageHeader title="ADN de l’activité" description="Ce que les sources disent de l’organisation : observé, inféré, lacunes." />
       <ArtifactPanel kind="business_dna">
         {(dna) => (
           <div className="flex flex-col gap-5">

@@ -117,9 +117,9 @@ export function DecisionsFeed({ events, status, error }: DecisionsFeedProps) {
   if (error && events.length === 0) return <ErrorState title="Flux d’événements indisponible" error={new Error(error)} />
   if (events.length === 0) {
     return status === 'connecting' || status === 'reconnecting' ? (
-      <Skeleton lines={5} label="Connexion au flux du run…" />
+      <Skeleton lines={5} label="Connexion au flux de la génération…" />
     ) : (
-      <EmptyState title="Aucun événement" description="Le flux des décisions du run s’affichera ici." />
+      <EmptyState title="Aucun événement" description="Le flux des décisions de la génération s’affichera ici." />
     )
   }
 
@@ -158,7 +158,7 @@ export function DecisionsFeed({ events, status, error }: DecisionsFeedProps) {
           ref={listRef}
           onScroll={onScroll}
           tabIndex={0}
-          aria-label="Événements du run"
+          aria-label="Événements de la génération"
           className="flex max-h-[min(62vh,52rem)] flex-col gap-1 overflow-y-auto pr-1"
         >
           {visible.map((event) => (

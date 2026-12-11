@@ -1,5 +1,6 @@
 import qaRules from '../../../../config/qa_rules.json'
 import type { AppBlueprint, BusinessDna, ContentPackage, FinalDecisionPackage, GoodbarberSyncPlan, QaReport } from '../../types/generated'
+import { COPY } from './copy'
 
 export type ReviewGroup = 'blocking' | 'information' | 'suggestions'
 export interface ReviewItem {
@@ -82,7 +83,7 @@ export function reviewItems({ qa, blueprint, decisions, plan, content, dna, open
   for (const op of plan?.operations ?? []) {
     if (!['failed', 'skipped', 'rolled_back_manually'].includes(op.status)) continue
     const section = title(op.target_element.split(':')[0])
-    add([op.expected_effect || op.target_element, op.result?.error_message || op.status.replaceAll('_', ' ')].join(' · '), 'suggestions', section)
+    add([op.expected_effect || op.target_element, op.result?.error_message || COPY.final.operationStatus[op.status] || op.status].join(' · '), 'suggestions', section)
   }
   for (const task of plan?.manual_checklist ?? []) {
     if (!task.done) add(task.task, 'suggestions', task.blueprint_element ? title(task.blueprint_element) : undefined)
@@ -96,7 +97,7 @@ export function reviewItems({ qa, blueprint, decisions, plan, content, dna, open
   for (const item of content?.items ?? []) {
     if (item.status !== 'needs_review') continue
     const owner = sections.filter(section => section.content_refs.includes(item.content_id)).map(section => section.title).join(', ')
-    add(`Brouillon à relire · ${item.title}`, 'suggestions', owner)
+    add(COPY.final.draftToReview(item.title), 'suggestions', owner)
   }
   return [...rows.values()]
 }
@@ -125,9 +126,9 @@ export function contrastSummary(
   const qaFailed = qaCheck?.status === 'failed'
   if (pairs.length > 0) {
     const passing = pairs.filter(pair => pair.passes_aa).length
-    return { text: `${passing}/${pairs.length} contrôles de contraste conformes WCAG AA`, failed: passing < pairs.length || qaFailed }
+    return { text: COPY.final.contrastSummary(passing, pairs.length), failed: passing < pairs.length || qaFailed }
   }
-  if (qaCheck?.status === 'passed') return { text: 'Contraste conforme WCAG AA', failed: false }
-  if (qaFailed) return { text: 'Contraste non conforme WCAG AA', failed: true }
+  if (qaCheck?.status === 'passed') return { text: COPY.final.contrastPasses, failed: false }
+  if (qaFailed) return { text: COPY.final.contrastFails, failed: true }
   return { text: null, failed: false }
 }

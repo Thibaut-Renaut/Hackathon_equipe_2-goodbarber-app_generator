@@ -17,7 +17,7 @@ export interface ResourceViewProps<T> {
 
 const MISSING_CONTEXT = {
   project: { title: 'Aucun projet sélectionné', param: '?project=prj_…' },
-  run: { title: 'Aucun run sélectionné', param: '?run=run_…' },
+  run: { title: 'Aucune génération sélectionnée', param: '?run=run_…' },
 }
 
 /** États standard d'une ressource : chargement (squelette), contexte manquant, erreur, vide, données. */

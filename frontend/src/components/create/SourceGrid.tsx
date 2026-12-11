@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SourceRegistry } from '../../types/generated'
 import { sourceTypeLabel } from '../../features/create/assembly'
+import { COPY } from '../../features/create/copy'
 
 /** Carrés affichés au plus ; au-delà, un dernier carré « +N ». */
 export const MAX_SOURCE_TILES = 12
@@ -31,13 +32,13 @@ export function SourceGrid({ registry }: { registry: Pick<SourceRegistry, 'sourc
   const more = sources.length - shown.length
   return (
     <section className="gb-source-grid" aria-labelledby="gb-source-grid-title" data-testid="source-grid">
-      <h2 id="gb-source-grid-title">Sources utilisées</h2>
+      <h2 id="gb-source-grid-title">{COPY.final.sourcesTitle}</h2>
       <ul>
         {shown.map(source => <SourceTile key={source.source_id} source={source} />)}
         {more > 0 && (
-          <li className="gb-source-tile is-more" data-testid="source-more" title={`${more} autres sources`}>
+          <li className="gb-source-tile is-more" data-testid="source-more" title={COPY.final.moreSources(more)}>
             <span aria-hidden="true">+{more}</span>
-            <span className="gb-sr-only">{more} autres sources</span>
+            <span className="gb-sr-only">{COPY.final.moreSources(more)}</span>
           </li>
         )}
       </ul>
@@ -57,7 +58,7 @@ function SourceTile({ source }: { source: Source }) {
   return (
     <li data-testid="source-tile" data-domain={source.domain}>
       {url ? (
-        <a className="gb-source-tile" href={url.href} target="_blank" rel="noopener noreferrer" title={label} aria-label={`${label} (s’ouvre dans un nouvel onglet)`}>
+        <a className="gb-source-tile" href={url.href} target="_blank" rel="noopener noreferrer" title={label} aria-label={COPY.final.sourceLink(label)}>
           {icon}
         </a>
       ) : (

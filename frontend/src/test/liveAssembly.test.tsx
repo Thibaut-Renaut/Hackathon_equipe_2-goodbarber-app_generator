@@ -287,7 +287,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     const real = screen.getByTestId('real-phone')
     expect(real).not.toHaveAttribute('aria-hidden')
     expect(screen.getByTestId('assembly-screen')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(real).getByRole('region', { name: `Preview of your app “${blueprint.app_identity.name}”` })).toBeInTheDocument()
+    expect(within(real).getByRole('region', { name: `Aperçu de votre app «\u00A0${blueprint.app_identity.name}\u00A0»` })).toBeInTheDocument()
 
     // sources : domaines retenus, jamais la source rejetée, 6 au plus
     expect([...recorder.seen.chips]).toEqual(['jardins-du-golfe.example', 'data.corsica'])

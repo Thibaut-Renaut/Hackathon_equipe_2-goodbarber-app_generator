@@ -1,6 +1,9 @@
 import { useId, useState, type FormEvent } from 'react'
 import { requestReadyEmail } from '../../api/runs'
 import { isValidEmail } from '../../features/create/capabilities'
+import { COPY } from '../../features/create/copy'
+
+const TEXT = COPY.email
 
 type State = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -38,7 +41,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
   if (state === 'sent') {
     return (
       <p className="gb-notify gb-notify-sent" role="status" data-testid="notify-email">
-        C’est noté, nous vous écrirons dès qu’elle sera prête.
+        {TEXT.sent}
       </p>
     )
   }
@@ -46,7 +49,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
   return (
     <form className="gb-notify" onSubmit={(event) => void submit(event)} noValidate data-testid="notify-email">
       <label className="gb-notify-label" htmlFor={`${id}-email`}>
-        Laissez votre e-mail, nous vous préviendrons quand votre app sera prête.
+        {TEXT.prompt}
       </label>
       <div className="gb-notify-row">
         <input
@@ -65,16 +68,16 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
           disabled={state === 'sending'}
         />
         <button type="submit" className="gb-secondary gb-notify-button" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Envoi…' : 'Me prévenir'}
+          {state === 'sending' ? TEXT.sending : TEXT.submit}
         </button>
       </div>
       {(invalid || state === 'error') && (
         <p id={`${id}-error`} className="gb-notify-error" role="alert">
-          {invalid ? 'Saisissez une adresse e-mail valide.' : 'Votre adresse n’a pas pu être enregistrée. Réessayez.'}
+          {invalid ? TEXT.invalid : TEXT.error}
         </p>
       )}
       <p id={`${id}-hint`} className="gb-notify-hint">
-        Utilisé uniquement pour cet envoi.
+        {TEXT.hint}
       </p>
     </form>
   )

@@ -41,8 +41,8 @@ describe('étapes (fonctions pures)', () => {
 
   it('quatre étapes dans l’ordre du formulaire précédent, titres en français', () => {
     expect(FORM_STEPS.map((step) => step.id)).toEqual(['name', 'description', 'website', 'links'])
-    expect(stepAnnouncement(1)).toBe('Étape 2 sur 4 : Parlez-nous de votre activité')
-    expect(stepAnnouncement(4)).toBe('Vérifiez vos réponses : Prêt à créer votre app ?')
+    expect(stepAnnouncement(1)).toBe('Étape 2 sur 4\u00A0: Parlez-nous de votre activité')
+    expect(stepAnnouncement(4)).toBe('Vérifiez vos réponses\u00A0: Prêt à créer votre app\u202F?')
   })
 
   it('règles : nom demandé, description obligatoire, site facultatif mais valide, liens sans doublon', () => {
@@ -62,7 +62,7 @@ describe('étapes (fonctions pures)', () => {
 describe('formulaire en une question à la fois', () => {
   it('page centrée : titre = étiquette du champ, cylindre décoratif des 19 captures, plus de téléphone', async () => {
     renderApp('/generate')
-    const title = await screen.findByRole('heading', { level: 1, name: 'Comment s’appelle votre app ?' })
+    const title = await screen.findByRole('heading', { level: 1, name: 'Comment s’appelle votre app\u202F?' })
     const input = await field('name')
     expect(input).toHaveAttribute('aria-labelledby', title.id)
     expect(input).toHaveFocus()
@@ -117,7 +117,7 @@ describe('formulaire en une question à la fois', () => {
     expect(screen.getByTestId('step-field')).toHaveAttribute('data-leaving', 'true')
     expect(input).toHaveAttribute('readonly')
     expect(document.querySelector('canvas')).toBeNull()
-    expect(screen.getByRole('heading', { level: 1, name: 'Comment s’appelle votre app ?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Comment s’appelle votre app\u202F?' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 1, name: 'Parlez-nous de votre activité' })).toBeInTheDocument()
     expect(screen.getByTestId('step-field')).not.toHaveAttribute('data-leaving')
     expect(await field('description')).toHaveFocus()
@@ -132,7 +132,7 @@ describe('formulaire en une question à la fois', () => {
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(input).toHaveAccessibleDescription('Indiquez le nom de votre app ou de votre activité.')
     expect(input).toHaveFocus()
-    expect(screen.getByRole('heading', { level: 1, name: 'Comment s’appelle votre app ?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Comment s’appelle votre app\u202F?' })).toBeInTheDocument()
     // la saisie efface le message
     fireEvent.change(input, { target: { value: 'H' } })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -141,7 +141,7 @@ describe('formulaire en une question à la fois', () => {
   it.each([
     ['', 'Dites-nous ce que fait votre activité.'],
     ['A small hotel', 'Ajoutez un peu plus de détails (20 caractères minimum).'],
-  ])('description « %s » : refusée, pas d’effacement, on reste sur l’étape', async (value, error) => {
+  ])('description «\u00A0%s\u00A0»\u00A0: refusée, pas d’effacement, on reste sur l’étape', async (value, error) => {
     renderApp('/generate')
     await answer('name', 'Hôtel')
     const input = await field('description')
@@ -181,7 +181,7 @@ describe('formulaire en une question à la fois', () => {
     await settle()
     expect(added()).toEqual(['facebook.example/hotel'])
     expect(input).toHaveValue('')
-    expect(screen.getByRole('heading', { level: 1, name: 'D’autres liens ?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'D’autres liens\u202F?' })).toBeInTheDocument()
 
     fireEvent.change(input, { target: { value: 'instagram.example/hotel' } })
     fireEvent.keyDown(input, { key: ',' })
@@ -201,8 +201,8 @@ describe('formulaire en une question à la fois', () => {
     expect(input).toHaveFocus()
 
     pressEnter(input)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Prêt à créer votre app ?' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Autres liens : facebook\.example\/hotel, a\.example\/x/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Prêt à créer votre app\u202F?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Autres liens\s: facebook\.example\/hotel, a\.example\/x/ })).toBeInTheDocument()
   })
 
   it('liens : étape passée sans lien (« Skip ») ; « Continue » ajoute le lien en cours puis continue', async () => {
@@ -212,12 +212,12 @@ describe('formulaire en une question à la fois', () => {
     await answer('website', '')
     await field('links')
     fireEvent.click(screen.getByRole('button', { name: 'Passer →' }))
-    expect(await screen.findByRole('button', { name: /^Autres liens : Aucun/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Autres liens\s: Aucun/ })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^Autres liens/ }))
     fireEvent.change(await field('links'), { target: { value: 'facebook.example/hotel' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continuer →' }))
-    expect(await screen.findByRole('button', { name: /^Autres liens : facebook\.example\/hotel/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Autres liens\s: facebook\.example\/hotel/ })).toBeInTheDocument()
   })
 
   it('points : retour à une étape remplie (valeurs conservées), étapes futures non cliquables', async () => {
@@ -225,17 +225,17 @@ describe('formulaire en une question à la fois', () => {
     await answer('name', 'Hôtel')
     await answer('description', DESCRIPTION)
     await field('website')
-    expect(dot('Étape 3 : Site web')).toHaveAttribute('aria-current', 'step')
-    expect(dot('Étape 4 : Autres liens')).toBeDisabled()
+    expect(dot('Étape 3\u00A0: Site web')).toHaveAttribute('aria-current', 'step')
+    expect(dot('Étape 4\u00A0: Autres liens')).toBeDisabled()
     expect(dot('Vérifier vos réponses')).toBeDisabled()
 
-    fireEvent.click(dot('Étape 1 : Nom'))
+    fireEvent.click(dot('Étape 1\u00A0: Nom'))
     expect(await field('name')).toHaveValue('Hôtel')
     expect(announcement()).toHaveTextContent('Étape 1 sur 4')
     // les étapes déjà atteintes restent accessibles en avant
-    fireEvent.click(dot('Étape 2 : Description'))
+    fireEvent.click(dot('Étape 2\u00A0: Description'))
     expect(await field('description')).toHaveValue(DESCRIPTION)
-    fireEvent.click(dot('Étape 3 : Site web'))
+    fireEvent.click(dot('Étape 3\u00A0: Site web'))
     expect(await field('website')).toHaveFocus()
 
     // Back : étape précédente, valeur conservée
@@ -247,9 +247,9 @@ describe('formulaire en une question à la fois', () => {
     renderApp('/generate')
     await answer('name', 'Hôtel')
     await field('description')
-    fireEvent.click(dot('Étape 1 : Nom'))
+    fireEvent.click(dot('Étape 1\u00A0: Nom'))
     fireEvent.change(await field('name'), { target: { value: '' } })
-    fireEvent.click(dot('Étape 2 : Description'))
+    fireEvent.click(dot('Étape 2\u00A0: Description'))
     expect(message()).toHaveTextContent('Indiquez le nom de votre app ou de votre activité.')
     expect(await field('name')).toHaveFocus()
   })
@@ -261,10 +261,10 @@ describe('formulaire en une question à la fois', () => {
     expect(announcement()).toHaveTextContent('Vérifiez vos réponses')
     const rows = within(screen.getByRole('list', { name: 'Vos réponses' })).getAllByRole('button')
     expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
-      'Nom : Hôtel. Modifier',
-      `Description : ${DESCRIPTION}. Modifier`,
-      'Site web : hotel.example. Modifier',
-      'Autres liens : facebook.example/hotel. Modifier',
+      'Nom\u00A0: Hôtel. Modifier',
+      `Description\u00A0: ${DESCRIPTION}. Modifier`,
+      'Site web\u00A0: hotel.example. Modifier',
+      'Autres liens\u00A0: facebook.example/hotel. Modifier',
     ])
     for (const [index, id] of (['name', 'description', 'website', 'links'] as const).entries()) {
       fireEvent.click(within(screen.getByRole('list', { name: 'Vos réponses' })).getAllByRole('button')[index])

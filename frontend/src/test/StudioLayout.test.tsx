@@ -20,12 +20,12 @@ describe('StudioLayout', () => {
   it('1920 × 1080 (projection) : frise et carte temps/coût en version compacte, pour que les colonnes commencent dans la moitié haute', async () => {
     setViewportWidth(1920)
     renderApp('/studio?replay=instant')
-    const summary = await screen.findByRole('region', { name: 'Résumé du run' })
+    const summary = await screen.findByRole('region', { name: 'Résumé de la génération' })
     expect(summary).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Détail du run' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Détail de la génération' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByTestId('studio-columns')).toBeInTheDocument()
     // dépliable : on retrouve la frise complète
-    fireEvent.click(screen.getByRole('button', { name: 'Détail du run' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Détail de la génération' }))
     expect(screen.getByRole('button', { name: 'Masquer le détail' })).toHaveAttribute('aria-expanded', 'true')
   })
 
@@ -33,7 +33,7 @@ describe('StudioLayout', () => {
     setViewportWidth(1440)
     renderApp('/studio?replay=instant')
     expect(await screen.findByRole('heading', { level: 2, name: 'App' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Résumé du run' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Résumé de la génération' })).not.toBeInTheDocument()
   })
 
   it.each([768, 1023])('passe en onglets à %i px, sans perte de contenu', async (width) => {

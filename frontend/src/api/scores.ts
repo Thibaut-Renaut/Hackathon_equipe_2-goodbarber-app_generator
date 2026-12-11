@@ -10,6 +10,7 @@ import { fixtures } from '../fixtures'
 import type { QaReport } from '../types/generated'
 import { apiGet, shouldRetry } from './client'
 import { endpoints } from './endpoints'
+import { COPY } from '../features/create/copy'
 
 export type AxisId = QaReport['axis_scores'][number]['axis_id']
 type Check = QaReport['checks'][number]
@@ -47,14 +48,8 @@ export interface RunScores {
   created_at?: string
 }
 
-/** Libellés affichés (la page /generate est en anglais ; le backend donne les libellés français). */
-export const AXIS_LABELS: Record<AxisId, string> = {
-  visual_identity: 'Identité visuelle',
-  section_structure: 'Structure des rubriques',
-  content_quality: 'Qualité des contenus',
-  information_reliability: 'Fiabilité des informations',
-  navigation: 'Navigation',
-}
+/** Libellés affichés des domaines (textes de /generate : features/create/copy.ts). */
+export const AXIS_LABELS: Record<AxisId, string> = COPY.final.axes as Record<AxisId, string>
 
 function brief(check: Check): ScoreCheck {
   return { check_id: check.check_id, status: check.status, severity: check.severity, message: check.message, related_refs: check.related_refs ?? [] }

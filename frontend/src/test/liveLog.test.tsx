@@ -57,7 +57,7 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
       'Nom de votre app',
       'Réglage du design',
       'Couleurs appliquées',
-      `Police : ${blueprint.theme.fonts.heading}`,
+      `Police\u00A0: ${blueprint.theme.fonts.heading}`,
       'Menu en place',
       'Rubrique Liaisons créée',
       '16 pages ajoutées',
@@ -73,7 +73,7 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
       '27 pages ajoutées',
       'Réglage du design',
       'Aperçu capturé',
-      'Score qualité : 93.5/100',
+      'Score qualité\u00A0: 93,5/100',
       'Terminé',
     ])
   })

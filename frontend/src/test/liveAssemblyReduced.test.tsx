@@ -48,12 +48,12 @@ describe('prefers-reduced-motion', () => {
     await waitFor(() => expect(screen.getByTestId('step-placeholder')).toHaveTextContent('Le Petit Café'))
 
     // validation : simple fondu du texte, sans glissement
-    const input = screen.getByLabelText(stepTitle('name'))
+    const input = screen.getByRole('textbox', { name: stepTitle('name') })
     fireEvent.change(input, { target: { value: 'Hôtel' } })
     pressEnter(input)
     expect(screen.getByTestId('step-field')).toHaveClass('is-leaving', 'is-reduced')
     expect(document.querySelector('canvas')).toBeNull()
-    expect(await screen.findByLabelText(stepTitle('description'))).toHaveFocus()
+    expect(await screen.findByRole('textbox', { name: stepTitle('description') })).toHaveFocus()
   })
 
   it('génération : assemblage complet, couleurs appliquées, images posées en fondu (aucun vol), carte de validation à côté du téléphone', async () => {
@@ -83,6 +83,6 @@ describe('prefers-reduced-motion', () => {
     await waitFor(() => expect(screen.queryByTestId('image-thumbs')).not.toBeInTheDocument())
     expect(device).toHaveAttribute('data-handoff', 'done')
     expect(device.querySelector<HTMLElement>('.gb-asm')!.style.getPropertyValue('--bp-primary')).toBe('#1F5E4B')
-    expect(within(screen.getByTestId('real-phone')).getByRole('region', { name: /^Preview of your app/ })).toBeInTheDocument()
+    expect(within(screen.getByTestId('real-phone')).getByRole('region', { name: /^Aperçu de votre app/ })).toBeInTheDocument()
   })
 })

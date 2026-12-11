@@ -9,7 +9,7 @@ import type { StepStatus } from './derive'
 type Source = SourceRegistry['sources'][number]
 
 export const EVENT_TYPE_LABELS: Record<WorkflowEvent['type'], string> = {
-  run_started: 'Run démarré',
+  run_started: 'Génération démarrée',
   node_started: 'Étape démarrée',
   node_completed: 'Étape terminée',
   node_failed: 'Étape en échec',
@@ -24,8 +24,8 @@ export const EVENT_TYPE_LABELS: Record<WorkflowEvent['type'], string> = {
   preview_updated: 'Aperçu actualisé',
   cost_update: 'Coût',
   warning: 'Avertissement',
-  run_completed: 'Run terminé',
-  run_failed: 'Run en échec',
+  run_completed: 'Génération terminée',
+  run_failed: 'Génération en échec',
 }
 
 export const STEP_STATUS_LABELS: Record<StepStatus, string> = {
@@ -44,7 +44,7 @@ export const SOURCE_TYPE_LABELS: Record<Source['source_type'], string> = {
   review_platform: 'Plateformes d’avis',
   marketplace: 'Places de marché',
   booking_platform: 'Plateformes de réservation',
-  open_data: 'Open data',
+  open_data: 'Données ouvertes',
   public_registry: 'Registres publics',
   partner: 'Partenaires',
   other: 'Autres',
@@ -106,8 +106,8 @@ export function labelOf(labels: Record<string, string>, value: string | null | u
 /** Statuts du plan de synchronisation GoodBarber (goodbarber-sync-plan.status). */
 export const SYNC_STATUS_LABELS: Record<GoodbarberSyncPlan['status'], string> = {
   draft: 'plan en brouillon',
-  dry_run_ok: 'dry-run réussi',
-  dry_run_failed: 'dry-run en échec',
+  dry_run_ok: 'simulation réussie',
+  dry_run_failed: 'simulation en échec',
   awaiting_approval: 'en attente de validation',
   approved: 'plan approuvé',
   executing: 'synchronisation en cours',

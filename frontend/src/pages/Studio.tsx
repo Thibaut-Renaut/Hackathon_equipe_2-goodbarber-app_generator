@@ -50,7 +50,7 @@ export default function StudioPage() {
     {
       id: 'decisions',
       title: 'Décisions',
-      description: 'Flux des événements du run, avec liens vers les preuves.',
+      description: 'Flux des événements de la génération, avec liens vers les preuves.',
       content: <DecisionsFeed events={live.events} status={live.status} error={live.error} />,
     },
     {
@@ -63,11 +63,11 @@ export default function StudioPage() {
 
   return (
     <>
-      <PageHeader title="Studio" description="Suivre le run : sources, décisions, et l’app qui se construit." />
+      <PageHeader title="Studio" description="Suivre la génération : sources, décisions, et l’app qui se construit." />
       <div className="flex flex-col gap-5 projector:gap-8">
         {live.missingContext ? (
           <EmptyState
-            title="Aucun run sélectionné"
+            title="Aucune génération sélectionnée"
             description={
               <>
                 En mode API, indiquez-le dans l'adresse (<code className="font-mono whitespace-nowrap">?run=run_…</code>) ou repassez sur

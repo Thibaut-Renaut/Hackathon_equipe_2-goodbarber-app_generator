@@ -22,10 +22,10 @@ describe('Studio en mode Exemples : rejeu du scénario', () => {
 
   it('instantané : frise, fil, sources et coût final', async () => {
     renderApp('/studio?replay=instant')
-    expect(await screen.findByText('run terminé')).toBeInTheDocument()
+    expect(await screen.findByText('génération terminée')).toBeInTheDocument()
 
     // frise : étapes automatiques et intervention humaine, distinguées par forme + libellé
-    const steps = screen.getByRole('list', { name: 'Étapes du run' })
+    const steps = screen.getByRole('list', { name: 'Étapes de la génération' })
     const human = within(steps).getByText('Validation · sync_approval').closest('[data-kind]')!
     expect(human).toHaveAttribute('data-kind', 'human')
     expect(human).toHaveTextContent('Humain')
@@ -63,7 +63,7 @@ describe('Studio en mode Exemples : rejeu du scénario', () => {
     expect(screen.getByText('reconnexion…')).toBeInTheDocument()
     expect(screen.getByText(/les événements déjà reçus sont conservés/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Instantané' }))
-    expect(await screen.findByText('run terminé', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(await screen.findByText('génération terminée', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('2 doublon(s) ignoré(s)')).toBeInTheDocument()
     expect(screen.getByText(`${DEMO_RUN_SCENARIO.length} événements reçus · dernier seq`, { exact: false })).toBeInTheDocument()
   })
@@ -115,7 +115,7 @@ describe('RunTimeline', () => {
 
   it('états vides : connexion puis aucune étape', () => {
     const { rerender } = render(<RunTimeline run={deriveRunState([])} status="connecting" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Connexion au flux du run…')
+    expect(screen.getByRole('status')).toHaveTextContent('Connexion au flux de la génération…')
     rerender(<RunTimeline run={deriveRunState([])} status="closed" />)
     expect(screen.getByText('Aucune étape pour l’instant')).toBeInTheDocument()
   })
@@ -127,7 +127,7 @@ describe('DecisionsFeed', () => {
 
   it('filtres rapides : tout / décisions / avertissements', () => {
     render(<DecisionsFeed events={plain} status="closed" />)
-    const list = screen.getByRole('list', { name: 'Événements du run' })
+    const list = screen.getByRole('list', { name: 'Événements de la génération' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(DEMO_RUN_SCENARIO.length)
     fireEvent.click(screen.getByRole('button', { name: 'Avertissements' }))
     expect(within(list).getAllByRole('listitem').map((li) => li.dataset.type)).toEqual(['warning', 'warning'])
@@ -142,12 +142,12 @@ describe('DecisionsFeed', () => {
     expect(warning.className).toMatch(/border-l-origin-inferred/)
     // une seule région aria-live, sur le résumé (pas sur chaque ligne)
     expect(document.querySelectorAll('[aria-live]')).toHaveLength(1)
-    expect(document.querySelector('[aria-live]')).toHaveTextContent('Run terminé : Run terminé en 6 min 30 s')
+    expect(document.querySelector('[aria-live]')).toHaveTextContent('Génération terminée : Run terminé en 6 min 30 s')
   })
 
   it('défilement vers le haut : défilement automatique suspendu, bouton « Revenir au direct »', () => {
     render(<DecisionsFeed events={plain} status="open" />)
-    const list = screen.getByRole('list', { name: 'Événements du run' })
+    const list = screen.getByRole('list', { name: 'Événements de la génération' })
     Object.defineProperty(list, 'scrollHeight', { configurable: true, value: 2000 })
     Object.defineProperty(list, 'clientHeight', { configurable: true, value: 400 })
     list.scrollTop = 300
@@ -161,7 +161,7 @@ describe('DecisionsFeed', () => {
   it('reste utilisable avec 500 événements', () => {
     const many: WorkflowEvent[] = Array.from({ length: 500 }, (_, i) => ({ ...plain[i % plain.length], seq: i + 1 }))
     const { rerender } = render(<DecisionsFeed events={many} status="open" />)
-    const list = screen.getByRole('list', { name: 'Événements du run' })
+    const list = screen.getByRole('list', { name: 'Événements de la génération' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(500)
     act(() => rerender(<DecisionsFeed events={[...many, { ...plain[0], seq: 501 }]} status="open" />))
     expect(within(list).getAllByRole('listitem')).toHaveLength(501)
@@ -169,7 +169,7 @@ describe('DecisionsFeed', () => {
 
   it('états : connexion, vide, erreur', () => {
     const { rerender } = render(<DecisionsFeed events={[]} status="connecting" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Connexion au flux du run…')
+    expect(screen.getByRole('status')).toHaveTextContent('Connexion au flux de la génération…')
     rerender(<DecisionsFeed events={[]} status="closed" />)
     expect(screen.getByText('Aucun événement')).toBeInTheDocument()
     rerender(<DecisionsFeed events={[]} status="closed" error="Flux interrompu : 10 tentatives" />)
@@ -182,7 +182,7 @@ describe('SourcesPanel + CoverageBar sur la fixture source-registry', () => {
     render(<SourcesPanel registry={fixtures.sourceRegistry} liveSources={[]} />)
     expect(screen.getByText('Hôtel Les Jardins du Golfe')).toBeInTheDocument()
     expect(screen.getByText('confirmée')).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Open data' })).toHaveTextContent('Licence Ouverte / Open Licence version 2.0')
+    expect(screen.getByRole('region', { name: 'Données ouvertes' })).toHaveTextContent('Licence Ouverte / Open Licence version 2.0')
     expect(screen.getByRole('region', { name: 'Site officiel' })).toHaveTextContent('trouvée via saisie utilisateur')
 
     const coverage = screen.getByTestId('coverage-bar')

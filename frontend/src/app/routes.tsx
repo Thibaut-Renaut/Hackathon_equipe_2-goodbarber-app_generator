@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router-dom'
 import { AppShell } from './AppShell'
 import { ClientPage } from './ClientPage'
 import { RedirectToStudio } from './RedirectToStudio'
+import { DOCUMENT_TITLES } from './useDocumentTitle'
 import {
   BrandPage,
   BusinessDnaPage,
@@ -21,8 +22,8 @@ const LEGACY_STUDIO_PATHS = ['nouveau', 'business-dna', 'charte', 'review', 'rap
 /** Routes de l'application (partagées entre le navigateur et les tests). */
 export const routes: RouteObject[] = [
   // Parcours client (P10D) : pages GoodBarber, sans la navigation du Studio.
-  { index: true, element: <ClientPage page={<CreateTemplatesPage />} /> },
-  { path: 'generate', element: <ClientPage page={<GeneratePage />} /> },
+  { index: true, element: <ClientPage page={<CreateTemplatesPage />} title={DOCUMENT_TITLES.templates} /> },
+  { path: 'generate', element: <ClientPage page={<GeneratePage />} title={DOCUMENT_TITLES.generate} /> },
   // Studio (vue « coulisses ») : /studio et ses écrans.
   {
     path: 'studio',

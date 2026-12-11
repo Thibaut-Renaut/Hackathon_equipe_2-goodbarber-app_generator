@@ -10,6 +10,9 @@
  * - faits : des mots sans chiffre pendant l'extraction, un seul nombre à la fin (consolidation).
  */
 import type { WorkflowEvent } from '../../types/generated'
+import { COPY } from './copy'
+
+const LOG = COPY.log
 
 export interface LiveLogLine {
   /** Clé stable (seq du premier événement de la ligne). */
@@ -40,7 +43,6 @@ interface Entry {
 const data = (event: WorkflowEvent): Record<string, unknown> => (event.data && typeof event.data === 'object' ? (event.data as Record<string, unknown>) : {})
 const str = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.trim() : null)
 const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString('fr-FR')} ${count === 1 ? one : many}`
 
 /** Domaine lisible d'une URL (sans www.), null si l'URL est invalide. */
 export function domainOf(url: string | null | undefined): string | null {
@@ -53,12 +55,7 @@ export function domainOf(url: string | null | undefined): string | null {
 }
 
 /** Artefacts dont l'annonce dit quelque chose au client ; les autres sont techniques. */
-const ARTIFACT_LINES: Record<string, string> = {
-  brand_design: 'Choix de vos couleurs',
-  business_dna: 'Compréhension de votre activité',
-  mobile_strategy: 'Plan de votre app',
-  content_package: 'Rédaction de vos contenus',
-}
+const ARTIFACT_LINES: Record<string, string> = LOG.artifacts
 
 /** État cumulé pendant la lecture des événements (compteurs des regroupements). */
 interface Counters {
@@ -73,81 +70,81 @@ function syncEntry(event: WorkflowEvent, context: LiveLogContext, counters: Coun
   // seules les opérations faites et vérifiées sont racontées
   if (status && status !== 'verified' && status !== 'applied') return null
   const tool = str(d.tool) ?? ''
-  if (tool.startsWith('colors.')) return { group: 'sync-colors', text: 'Couleurs appliquées' }
-  if (tool.startsWith('fonts.')) return { group: 'sync-fonts', text: context.fontName ? `Police : ${context.fontName}` : 'Polices appliquées' }
-  if (tool.startsWith('navigation.')) return { group: 'sync-menu', text: 'Menu en place' }
-  if (tool.startsWith('preview_icon.')) return { group: 'sync-name', text: 'Nom de votre app' }
+  if (tool.startsWith('colors.')) return { group: 'sync-colors', text: LOG.syncColors }
+  if (tool.startsWith('fonts.')) return { group: 'sync-fonts', text: LOG.syncFont(context.fontName ?? null) }
+  if (tool.startsWith('navigation.')) return { group: 'sync-menu', text: LOG.syncMenu }
+  if (tool.startsWith('preview_icon.')) return { group: 'sync-name', text: LOG.syncName }
   if (tool === 'content.add_section') {
     const target = str(d.target)
     const name = target ? context.sectionName?.(target) : null
-    return { group: `sync-section-${event.seq}`, text: name ? `Rubrique ${name} créée` : 'Rubrique créée', notable: true }
+    return { group: `sync-section-${event.seq}`, text: LOG.syncSection(name), notable: true }
   }
   if (tool === 'content_add') {
     counters.contents += 1
-    return { group: 'sync-content', text: plural(counters.contents, 'page ajoutée', 'pages ajoutées') }
+    return { group: 'sync-content', text: LOG.syncContents(counters.contents) }
   }
-  if (tool.startsWith('design_') || tool.startsWith('general.') || tool.endsWith('.change_template')) return { group: 'sync-design', text: 'Réglage du design' }
-  return { group: 'sync-other', text: 'Mise à jour GoodBarber' }
+  if (tool.startsWith('design_') || tool.startsWith('general.') || tool.endsWith('.change_template')) return { group: 'sync-design', text: LOG.syncDesign }
+  return { group: 'sync-other', text: LOG.syncOther }
 }
 
 function entryOf(event: WorkflowEvent, context: LiveLogContext, counters: Counters): Entry | null {
   const d = data(event)
   switch (event.type) {
     case 'run_started':
-      return { group: 'start', text: 'Démarrage', notable: true }
+      return { group: 'start', text: LOG.start, notable: true }
     case 'source_discovered': {
       if (str(d.status) === 'rejected') return null
       counters.sources += 1
       const domain = str(d.domain)?.replace(/^www\./, '') ?? domainOf(str(d.url))
-      if (counters.sources === 1) return { group: 'source-first', text: domain ? `${domain} trouvé` : 'Première source trouvée', notable: true }
-      return { group: 'sources', text: plural(counters.sources, 'source trouvée', 'sources trouvées') }
+      if (counters.sources === 1) return { group: 'source-first', text: LOG.firstSource(domain), notable: true }
+      return { group: 'sources', text: LOG.sources(counters.sources) }
     }
     case 'document_stored': {
       counters.pages += 1
       if (counters.pages === 1) {
         const domain = domainOf(str(d.url) ?? event.message.match(/https?:\/\/\S+/)?.[0])
-        return { group: 'page-first', text: domain ? `Lecture de ${domain}` : 'Lecture de vos pages', notable: true }
+        return { group: 'page-first', text: LOG.firstPage(domain), notable: true }
       }
-      return { group: 'pages', text: plural(counters.pages, 'page lue', 'pages lues') }
+      return { group: 'pages', text: LOG.pages(counters.pages) }
     }
     case 'facts_extracted': {
       if (event.node === 'consolidation') {
         const unique = num(d.unique_facts) ?? num(d.facts)
-        return unique !== null ? { group: 'facts-total', text: plural(unique, 'information relevée', 'informations relevées'), notable: true } : null
+        return unique !== null ? { group: 'facts-total', text: LOG.factsTotal(unique), notable: true } : null
       }
-      if (event.node === 'gap_filler') return { group: 'facts-gaps', text: 'Comblement des manques' }
-      return { group: 'facts', text: 'Lecture des détails' }
+      if (event.node === 'gap_filler') return { group: 'facts-gaps', text: LOG.factsGaps }
+      return { group: 'facts', text: LOG.facts }
     }
     case 'artifact_created': {
       const type = str(d.type) ?? event.artifact_ref?.split(':')[0] ?? ''
       if (type === 'app_blueprint') {
         const count = context.sectionCount
-        return { group: 'blueprint', text: count ? plural(count, 'rubrique prévue', 'rubriques prévues') : 'Rubriques prévues', notable: true }
+        return { group: 'blueprint', text: LOG.sectionsPlanned(count), notable: true }
       }
       const text = ARTIFACT_LINES[type]
       return text ? { group: `artifact-${type}`, text, notable: true } : null
     }
     case 'decision_explained': {
       const score = num(d.readiness_score)
-      if (score !== null) return { group: 'quality', text: `Score qualité : ${score}/100`, notable: true }
+      if (score !== null) return { group: 'quality', text: LOG.quality(score), notable: true }
       if (event.node === 'sync_planner') {
         const changes = (num(d.create) ?? 0) + (num(d.update) ?? 0) + (num(d.manual) ?? 0)
-        return changes > 0 ? { group: 'plan', text: plural(changes, 'modification préparée', 'modifications préparées'), notable: true } : null
+        return changes > 0 ? { group: 'plan', text: LOG.changesPrepared(changes), notable: true } : null
       }
       return null
     }
     case 'review_required':
-      return { group: 'review', text: 'En attente de validation', notable: true }
+      return { group: 'review', text: LOG.waitingReview, notable: true }
     case 'review_resolved':
-      return { group: 'review-done', text: str(d.decision) === 'approved' ? 'Validé' : 'Vérifié', notable: true }
+      return { group: 'review-done', text: str(d.decision) === 'approved' ? LOG.approved : LOG.reviewed, notable: true }
     case 'sync_operation':
       return syncEntry(event, context, counters)
     case 'preview_updated':
-      return { group: 'preview', text: 'Aperçu capturé' }
+      return { group: 'preview', text: LOG.previewCaptured }
     case 'run_completed':
-      return { group: 'end', text: 'Terminé', notable: true }
+      return { group: 'end', text: LOG.done, notable: true }
     case 'run_failed':
-      return { group: 'end', text: 'Arrêté', notable: true }
+      return { group: 'end', text: LOG.stopped, notable: true }
     default:
       return null
   }
@@ -181,26 +178,7 @@ export function liveLogLines(events: readonly WorkflowEvent[], context: LiveLogC
 }
 
 /** Nom compréhensible de chaque étape longue (jamais le nom technique du nœud). Absent : pas de chronomètre. */
-export const STAGE_LABELS: Record<string, string> = {
-  intake: 'Lecture de vos réponses',
-  goodbarber_capabilities: 'Vérification de GoodBarber',
-  source_discovery: 'Recherche en ligne',
-  crawl_plan: 'Choix des pages à lire',
-  crawl: 'Lecture de vos pages',
-  mechanical_extraction: 'Extraction des détails',
-  brand_extraction: 'Choix de vos couleurs',
-  semantic_extraction: 'Extraction des détails',
-  consolidation: 'Tri des détails',
-  gap_filler: 'Comblement des manques',
-  business_dna: 'Compréhension de votre activité',
-  mobile_strategy: 'Plan de votre app',
-  content_architecture: 'Organisation de vos contenus',
-  app_architect: 'Conception de votre app',
-  sync_planner: 'Préparation des modifications',
-  goodbarber_sync: 'Construction dans GoodBarber',
-  qa: 'Contrôle qualité',
-  report: 'Finalisation',
-}
+export const STAGE_LABELS: Record<string, string> = LOG.stages
 
 export interface CurrentStage {
   node: string

@@ -9,6 +9,7 @@ import type { AppBlueprint } from '../../types/generated'
 import { DesignedPreview } from '../phone/DesignedPreview'
 import { GbPhoneFrame } from './GbPhoneFrame'
 import { tween } from '../../features/create/motionTokens'
+import { COPY } from '../../features/create/copy'
 
 
 /** Icône d'onglet du BlueprintPhone, chargée avec son module (déjà préchargé par la scène quand le blueprint arrive). */
@@ -125,7 +126,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                   )}
                 </div>
                 {!tabs && placed.length > 0 ? (
-                  <ul className="gb-asm-cards" aria-label="Vos rubriques" data-testid="assembly-sections">
+                  <ul className="gb-asm-cards" aria-label={COPY.assembly.sections} data-testid="assembly-sections">
                     {placed.map((section) => (
                       <SectionCard key={section.key} label={section.label} />
                     ))}
@@ -148,7 +149,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               )}
 
               {tabs && (
-                <ul className="gb-asm-tabs" aria-label="Vos rubriques" data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
+                <ul className="gb-asm-tabs" aria-label={COPY.assembly.sections} data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
                   {placed.slice(0, MAX_TABS).map((section, index) => {
                     return (
                       <m.li

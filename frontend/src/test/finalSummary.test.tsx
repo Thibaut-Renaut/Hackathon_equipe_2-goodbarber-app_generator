@@ -16,7 +16,7 @@ describe('récapitulatif des générations enregistrées', () => {
     renderApp(recorded + '&' + query, { source: 'api' })
     const panel = await screen.findByRole('region', { name: 'Score de préparation' })
     const view = within(panel)
-    expect(await view.findByTestId('readiness-score')).toHaveTextContent('93.5/100')
+    expect(await view.findByTestId('readiness-score')).toHaveTextContent('93,5/100')
     expect(view.queryByText('Pas encore calculé')).toBeNull()
     // accessibilité : les 3 contrôles de contraste, ratios visibles d'emblée, aucune note inventée
     expect(view.getByTestId('accessibility-result')).toHaveTextContent('3/3 contrôles de contraste conformes WCAG AA')
@@ -40,7 +40,7 @@ describe('récapitulatif des générations enregistrées', () => {
     const detail = view.getByText('Détail par domaine')
     expect(detail.parentElement).not.toHaveAttribute('open')
     fireEvent.click(detail)
-    expect(view.getByText('92.9/100')).toBeVisible()
+    expect(view.getByText('92,9/100')).toBeVisible()
     expect(view.getByText(/Toutes les rubriques sont accessibles/)).toBeVisible()
     fireEvent.click(view.getByText('Détails de l’accessibilité'))
     expect(view.getByText(/Contrastes AA respectés/)).toBeVisible()
@@ -69,7 +69,7 @@ describe('récapitulatif des générations enregistrées', () => {
     expect(suggestions).not.toBeVisible()
     fireEvent.click(run.getByText('Détails de la génération'))
     expect(suggestions).toBeVisible()
-    expect(within(suggestions).getByText(/passer le bloc « Photos »/)).toBeVisible()
+    expect(within(suggestions).getByText(/passer le bloc «\sPhotos\s»/)).toBeVisible()
     // regroupement des doublons conservé, sur l'ensemble des trois groupes
     const rows = [...review.getAllByRole('listitem'), ...within(suggestions).getAllByRole('listitem')].map(row => row.textContent!)
     expect(rows.filter(text => /horaires d['’]ouverture/i.test(text))).toHaveLength(1)
@@ -109,7 +109,7 @@ describe('récapitulatif des générations enregistrées', () => {
     const real = run.artifacts['goodbarber_sync_plan:v3'] as GoodbarberSyncPlan
     const plan = { ...real, operations: real.operations.slice(0, 2).map((op, i) => ({ ...op, status: i ? 'skipped' as const : 'failed' as const })) }
     expect(syncCounts(plan)).toMatchObject({ verified: 0, failed: 1, skipped: 1 })
-    expect(reviewItems({ plan }).map(item => item.text)).toEqual(expect.arrayContaining([expect.stringContaining('failed'), expect.stringContaining('skipped')]))
+    expect(reviewItems({ plan }).map(item => item.text)).toEqual(expect.arrayContaining([expect.stringContaining('opération en échec'), expect.stringContaining('opération ignorée')]))
   })
 })
 
