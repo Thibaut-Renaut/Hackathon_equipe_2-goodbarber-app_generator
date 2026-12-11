@@ -3,7 +3,7 @@ import type { WorkflowEvent } from '../types/generated'
 import type { RunScores } from '../api/scores'
 
 export type RecordedScores = Pick<RunScores, 'available' | 'readiness_score'> & {
-  axes?: Pick<NonNullable<RunScores['axes']>[number], 'axis_id' | 'label' | 'score'>[]
+  axes?: Pick<NonNullable<RunScores['axes']>[number], 'axis_id' | 'label' | 'score' | 'check_ids'>[]
 }
 export interface RecordedRun {
   run: { run_id: string; project_id: string; status: string }
@@ -12,6 +12,7 @@ export interface RecordedRun {
   artifacts: Record<string, unknown>
   scores: RecordedScores
   factCount?: number
+  websiteAccessibilityStatement?: { value: string; sourceDomain: string }
 }
 
 export const RecordedRunContext = createContext<RecordedRun | null>(null)

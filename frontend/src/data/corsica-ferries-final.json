@@ -3470,6 +3470,13 @@
       },
       "checks": [
         {
+          "check_id": "brand.contrast_aa",
+          "status": "passed",
+          "severity": "medium",
+          "message": "Contrastes AA respectés (text_on_primary/primary 10.6:1, text/background 12.9:1)",
+          "related_refs": []
+        },
+        {
           "check_id": "content.no_empty_section",
           "status": "failed",
           "severity": "high",
@@ -3486,6 +3493,13 @@
           "related_refs": [
             "opening_hours"
           ]
+        },
+        {
+          "check_id": "nav.sections_reachable",
+          "status": "passed",
+          "severity": "medium",
+          "message": "Toutes les rubriques sont accessibles",
+          "related_refs": []
         }
       ]
     }
@@ -3497,28 +3511,64 @@
       {
         "axis_id": "visual_identity",
         "label": "Identité visuelle",
-        "score": 100
+        "score": 100,
+        "check_ids": [
+          "brand.logo_present",
+          "brand.colors_observed",
+          "brand.contrast_aa",
+          "brand.theme_matches_brand"
+        ]
       },
       {
         "axis_id": "section_structure",
         "label": "Structure des rubriques",
-        "score": 70
+        "score": 70,
+        "check_ids": [
+          "structure.section_count",
+          "content.no_empty_section",
+          "structure.sections_justified",
+          "structure.unique_section_titles",
+          "gb.all_sections_mapped_or_manual"
+        ]
       },
       {
         "axis_id": "content_quality",
         "label": "Qualité des contenus",
-        "score": 100
+        "score": 100,
+        "check_ids": [
+          "content.generated_flagged_and_in_review",
+          "content.generated_share",
+          "content.mobile_format",
+          "content.no_outdated_used",
+          "assets.no_unknown_rights_published"
+        ]
       },
       {
         "axis_id": "information_reliability",
         "label": "Fiabilité des informations",
-        "score": 92.9
+        "score": 92.9,
+        "check_ids": [
+          "prov.observed_have_verified_quote",
+          "prov.refs_resolve",
+          "prov.no_disputed_facts_used",
+          "coverage.key_families_found"
+        ]
       },
       {
         "axis_id": "navigation",
         "label": "Navigation",
-        "score": 100
+        "score": 100,
+        "check_ids": [
+          "nav.items_point_to_existing_sections",
+          "nav.pattern_fits_items",
+          "nav.sections_reachable",
+          "nav.label_length"
+        ]
       }
     ]
+  },
+  "websiteAccessibilityStatement": {
+    "value": "partiellement conforme",
+    "sourceDomain": "www.corsica-ferries.fr"
   }
 }

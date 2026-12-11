@@ -24,6 +24,8 @@ import { useScopedFont } from '../phone/useScopedFont'
 import { AssemblyPhone } from './AssemblyPhone'
 import { AuroraBackground, type AuroraTone } from './AuroraBackground'
 import { ScoresPanel } from './ScoresPanel'
+import { ReviewPanel } from './ReviewPanel'
+import { RunDetails } from './RunDetails'
 
 export interface GenerationSceneProps {
   progress: ClientProgress
@@ -211,21 +213,10 @@ export function GenerationScene(props: GenerationSceneProps) {
                   </m.h1>
                 </AnimatePresence>
               </div>
-              <div className="gb-scene-stack">
-                <AnimatePresence initial={false}>
-                  <m.p
-                    key={copy.secondary}
-                    className="gb-scene-secondary"
-                    data-testid="scene-secondary"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ ...fade, delay: reduce ? 0 : 0.08 }}
-                  >
-                    {copy.secondary}
-                  </m.p>
-                </AnimatePresence>
-              </div>
+              <m.p key={beat} className="gb-scene-secondary" data-testid="scene-secondary"
+                initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
+                {copy.secondary}
+              </m.p>
             </div>
 
             <AnimatePresence>
@@ -266,14 +257,14 @@ export function GenerationScene(props: GenerationSceneProps) {
                       Open my app in GoodBarber
                     </button>
                   )}
+                  {!link && (
+                    <span id="gb-open-why" className="gb-preview-note" hidden={!recording}>
+                      {recording ? 'Preview link not included in this recorded run.' : demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
+                    </span>
+                  )}
                   {!props.partialSummary && (recording
                     ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">Replay assembly</a>
                     : <Link className="gb-link" to={studioLink}>See how it was built</Link>)}
-                  {!link && (
-                    <span id="gb-open-why" hidden>
-                      {recording ? 'This recording has no preview link.' : demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
-                    </span>
-                  )}
                 </m.div>
               )}
               {failed && !props.partialSummary && (
@@ -287,7 +278,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                 </m.div>
               )}
             </AnimatePresence>
-            {showSummary && <ScoresPanel refs={latestArtifacts} blueprint={blueprint} captureCount={props.captureCount} openReviews={props.openReviews} immediate={props.skipAssembly} />}
+            {showSummary && <ReviewPanel refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} />}
           </m.div>
 
           <m.div layout="position" transition={spring} className="gb-scene-center">
@@ -306,7 +297,7 @@ export function GenerationScene(props: GenerationSceneProps) {
             />
           </m.div>
 
-          <div className="gb-scene-side" aria-hidden="true">
+          {showSummary ? <ScoresPanel refs={latestArtifacts} immediate={props.skipAssembly} /> : <div className="gb-scene-side" aria-hidden="true">
             <m.ul layout className="gb-scene-sources" data-testid="source-cards">
               <AnimatePresence initial={false} mode="popLayout">
                 {showSources &&
@@ -397,7 +388,8 @@ export function GenerationScene(props: GenerationSceneProps) {
                 {data.headline.quoted ? `“${data.headline.text}”` : data.headline.text}
               </m.p>
             )}
-          </div>
+          </div>}
+          {showSummary && <RunDetails refs={latestArtifacts} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
         </div>
       </LayoutGroup>
     </section>

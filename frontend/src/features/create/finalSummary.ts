@@ -1,12 +1,11 @@
+import qaRules from '../../../../config/qa_rules.json'
 import type { AppBlueprint, BusinessDna, ContentPackage, FinalDecisionPackage, GoodbarberSyncPlan, QaReport } from '../../types/generated'
-import type { OriginValue } from '../../components/origin'
 
+export type ReviewGroup = 'blocking' | 'information' | 'suggestions'
 export interface ReviewItem {
   text: string
   location?: string
-  origin?: OriginValue
-  action?: string
-  priority: number
+  group: ReviewGroup
 }
 
 interface ReviewInputs {
@@ -19,57 +18,87 @@ interface ReviewInputs {
   openReviews?: string[]
 }
 
+const order: ReviewGroup[] = ['blocking', 'information', 'suggestions']
+const normal = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+// Only merge descriptions of the same requested information. A mention of booking,
+// for example, can also concern app objectives or integrations rather than booking links.
+function informationTopic(text: string): string | undefined {
+  const value = normal(text)
+  if (/objectifs? prioritaires?|priority objectives?/.test(value)) return 'app objectives'
+  if (/(systemes?|systems?)/.test(value) && /integr/.test(value)) return 'integrations'
+  if (/horaires? d ouverture|opening hours/.test(value)) return 'opening hours'
+  if (/informations? de contact|fiche de contact|moyens? de contact|contact details|contact information/.test(value) ||
+      /telephone|phone number/.test(value) && /adresse|e mail|email|address/.test(value)) return 'contact details'
+  if (/reservation|booking/.test(value) && /\b(url|liens?|links?)\b/.test(value)) return 'booking links'
+  if (/\b(cse|associations)\b/.test(value) && /conditions|liens?|url/.test(value)) return 'member offer terms'
+  if (/\b(photos?|images?)\b/.test(value) && /droits|rights/.test(value)) return 'photo rights'
+  if (/\blogo\b/.test(value) && /fournir|documente|provide|missing/.test(value)) return 'logo file'
+  if (/offres|offers/.test(value) && /responsable|maintenir a jour|maintain/.test(value)) return 'offer owner'
+  if (/lieux|gtfs|coordonnees/.test(value) && /carte|ports|routes/.test(value)) return 'map locations'
+  return undefined
+}
+
 export function reviewItems({ qa, blueprint, decisions, plan, content, dna, openReviews }: ReviewInputs): ReviewItem[] {
   const sections = blueprint?.sections ?? []
   const title = (ref: string) => sections.find(section => section.section_id === ref)?.title
   const locations = (refs?: string[]) => refs?.map(title).filter(Boolean).join(', ')
-  const items: ReviewItem[] = []
-  const add = (text: string, priority: number, location?: string, origin?: OriginValue, action?: string) => {
-    if (text) items.push({ text, priority, location, origin, action })
+  const rows = new Map<string, ReviewItem>()
+  function add(text: string, group: ReviewGroup, location?: string, topic?: string) {
+    if (!text.trim()) return
+    const key = topic ?? normal(text)
+    // Keep distinct named locations when both sources specify them.
+    const prior = rows.get(key)
+    const scoped = prior?.location && location && prior.location !== location ? key + '/' + location : key
+    const existing = rows.get(scoped)
+    if (!existing || order.indexOf(group) < order.indexOf(existing.group)) rows.set(scoped, { text, group, location: location || existing?.location })
+    else if (!existing.location) existing.location = location
   }
 
+  for (const decision of decisions?.human_decisions_required ?? []) {
+    add(decision.topic, decision.blocking ? 'blocking' : 'information', locations(decision.related_refs), informationTopic(decision.topic))
+  }
+  for (const question of [...(dna?.questions_for_user ?? []), ...(decisions?.unresolved_questions ?? [])]) {
+    add(question, 'information', undefined, informationTopic(question))
+  }
+
+  const recommendations = new Set(qa?.recommended_actions ?? [])
+  const reportedIssues = new Set<string>()
   for (const check of qa?.checks ?? []) {
-    if (check.status === 'failed' || check.status === 'warning') {
-      const blocking = qa?.blocking_issues?.includes(check.message) || check.severity === 'critical'
-      add(check.message, blocking ? 0 : check.status === 'failed' ? 1 : 2, locations(check.related_refs))
-    }
+    if (check.status !== 'failed' && check.status !== 'warning') continue
+    reportedIssues.add(check.message)
+    const action = qaRules.rules.find(rule => rule.check_id === check.check_id)?.action
+    const recordedAction = action && recommendations.has(action) ? action : undefined
+    if (recordedAction) recommendations.delete(recordedAction)
+    const blocking = qa?.blocking_issues?.includes(check.message) || check.severity === 'critical'
+    const coverage = check.check_id.startsWith('coverage.')
+    add(coverage ? check.message : recordedAction ?? check.message, blocking ? 'blocking' : coverage ? 'information' : 'suggestions',
+      locations(check.related_refs), coverage ? informationTopic(check.message) : undefined)
   }
   for (const issue of qa?.blocking_issues ?? []) {
-    if (!items.some(item => item.text === issue)) add(issue, 0)
+    if (!reportedIssues.has(issue)) add(issue, 'blocking')
   }
-  for (const decision of decisions?.human_decisions_required ?? []) {
-    add(decision.topic, decision.blocking ? 0 : 3, locations(decision.related_refs))
-  }
-  for (const message of openReviews ?? []) add(message, 1)
+  for (const message of openReviews ?? []) add(message, 'information')
   for (const op of plan?.operations ?? []) {
     if (!['failed', 'skipped', 'rolled_back_manually'].includes(op.status)) continue
     const section = title(op.target_element.split(':')[0])
-    add([op.expected_effect || op.target_element, op.result?.error_message || op.status].join(' · '), 1, section)
+    add([op.expected_effect || op.target_element, op.result?.error_message || op.status.replaceAll('_', ' ')].join(' · '), 'suggestions', section)
   }
   for (const task of plan?.manual_checklist ?? []) {
-    if (!task.done) add(task.task, 2, task.blueprint_element ? title(task.blueprint_element) : undefined)
+    if (!task.done) add(task.task, 'suggestions', task.blueprint_element ? title(task.blueprint_element) : undefined)
   }
-  for (const action of qa?.recommended_actions ?? []) {
-    if (!items.some(item => item.text === action)) add(action, 2)
+  for (const action of recommendations) add(action, 'suggestions', undefined, informationTopic(action))
+  for (const gap of [...(dna?.gaps ?? []), ...(content?.gaps ?? [])]) {
+    add(gap.description, 'information', undefined, informationTopic(gap.description))
   }
   const home = blueprint?.home
-  if (home?.headline_origin === 'generated_proposal') add(home.headline, 3, 'Home', home.headline_origin)
+  if (home?.headline_origin === 'generated_proposal') add(home.headline, 'suggestions', 'Home')
   for (const item of content?.items ?? []) {
     if (item.status !== 'needs_review') continue
     const owner = sections.filter(section => section.content_refs.includes(item.content_id)).map(section => section.title).join(', ')
-    add(item.title, 3, owner, item.origin_type)
+    add(`Review draft · ${item.title}`, 'suggestions', owner)
   }
-  for (const question of decisions?.unresolved_questions ?? []) add(question, 4)
-  for (const question of dna?.questions_for_user ?? []) add(question, 4)
-  for (const gap of dna?.gaps ?? []) add(gap.description, 4, undefined, undefined, gap.recommended_action?.replaceAll('_', ' '))
-  for (const gap of content?.gaps ?? []) add(gap.description, 4, undefined, undefined, gap.proposed_action?.replaceAll('_', ' '))
-  const seen = new Set<string>()
-  return items.sort((a, b) => a.priority - b.priority).filter(item => {
-    const key = JSON.stringify([item.text, item.location || '', item.origin])
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
+  return [...rows.values()]
 }
 
 export function syncCounts(plan?: GoodbarberSyncPlan) {

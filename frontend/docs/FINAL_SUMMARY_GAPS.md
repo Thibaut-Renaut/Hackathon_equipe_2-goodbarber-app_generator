@@ -8,7 +8,7 @@ Le run Corsica Ferries `run_01M9HMQHMJ48TJR9QY55AD362T` est terminé. L’invent
 |---|---|
 | Qualité | `/scores.readiness_score` et `artifacts.qa_report.readiness_score` valent **93,5/100**. La QA pondère les contrôles exécutés par sévérité et accorde un demi-crédit aux avertissements. |
 | Axes | `/scores.axes[].score` et `artifacts.qa_report.axis_scores[].score` donnent identité visuelle 100, structure 70, contenu 100, fiabilité 92,9 et navigation 100. |
-| Accessibilité | Score global absent. `brand_design.mobile_theme.contrast_checks[]` contient `foreground`, `background`, `ratio` et `passes_aa`. Les ratios de la charte sont 12,87, 10,64 et 10,64. Les trois paires passent AA. |
+| Accessibilité | Aucun axe, score global ni note en lettres pour l’app. Les contrôles et les données de provenance sont détaillés ci-dessous. |
 | Anomalies QA | `artifacts.qa_report.checks[]` contient un échec lié à **Accueil** et un avertissement sur les horaires. `related_refs[]` relie le premier à `artifacts.app_blueprint.sections[].section_id`. `blocking_issues[]` et `recommended_actions[]` fournissent les textes enregistrés. |
 | Décisions | `artifacts.final_decision_package.human_decisions_required[]` contient six décisions, dont trois avec `blocking: true`. `topic` indique l’action, `related_refs[]` sa portée. Cinq questions figurent dans `unresolved_questions[]`. La demande historique `review_required` du plan de sync a son `review_resolved`. |
 | Origines et lacunes | `artifacts.content_package.items[]` contient six propositions avec `origin_type: generated_proposal` et `status: needs_review`, rattachées à FAQ et Contact par `sections[].content_refs[]`. `app_blueprint.home.headline_origin` vaut `adapted`. Huit lacunes et quatre questions figurent dans `artifacts.business_dna.gaps[]` et `questions_for_user[]`, dont les horaires toujours manquants après la recherche ciblée. Neuf lacunes de contenu ont une `description` et une `proposed_action` dans `artifacts.content_package.gaps[]`. |
@@ -18,6 +18,17 @@ Le run Corsica Ferries `run_01M9HMQHMJ48TJR9QY55AD362T` est terminé. L’invent
 | Temps et coût | `artifacts.run_metrics.totals.duration_ms` vaut 1 008 139 ms, soit 16 min 48 s à la seconde près. `cost_usd` vaut `null`. `cost_breakdown["llm:gpt-6-luna"]` vaut 0,183059 USD pour ce poste. |
 | Aperçu et rapport | `artifacts.goodbarber_sync_plan.preview` vaut `null`. L’événement `preview_updated.data.screenshots` vaut 2. Le contrôle `preview.captured` contient deux références relatives dans `related_refs[]`. L’import contient les JSON, sans images ni fichier Markdown. |
 
+## Accessibilité dans l’export complet
+
+| Chemin exact (indices à partir de zéro) | Ce que mesure le champ |
+|---|---|
+| `artifacts.qa_report.checks[2]` | `check_id = brand.contrast_aa`, `status = passed`. Son `message` donne les ratios arrondis de deux paires. `artifacts.qa_report.axis_scores[0].check_ids[2]` rattache ce contrôle à l’identité visuelle. Dans `scores.json`, il apparaît dans `axes[0].checks[2]`. |
+| `brand_design.mobile_theme.contrast_checks[0]`, `[1]`, `[2]` | Chaque objet contient `foreground`, `background`, `ratio` et `passes_aa`. Texte sur fond **12,87:1**, texte sur couleur principale **10,64:1**, texte sur barre de navigation **10,64:1**. Les trois valeurs de `passes_aa` sont vraies. Copie identique dans `artifacts.brand_design.mobile_theme.contrast_checks`. |
+| `artifacts.qa_report.checks[20]` et `artifacts.qa_report.axis_scores[4].check_ids[2]` | `nav.sections_reachable`, réussi. Vérifie que le menu ou l’accueil permet d’atteindre les rubriques. Ce résultat figure dans le détail de la navigation. |
+| `facts[977].predicate`, `facts[977].value`, `facts[977].verification_status` | Le site source déclare « partiellement conforme ». Le fait est marqué `unverified`. Sa citation se trouve dans `facts[977].evidence[0].quote`, issue de `documents[13].markdown`. La déclaration figure dans les documents aux indices 7 à 17 et dans `assets[32].detection_context.alt`, également présent sous `artifacts.asset_inventory.assets[32].detection_context.alt`. |
+
+L’examen de toutes les clés et valeurs, y compris les axes QA et `artifacts.run_metrics`, ne donne aucune évaluation globale de l’accessibilité de l’app. Les autres faits de famille `accessibility` (indices 449, 450 et 990) portent sur le voyage. Les descriptions de texte alternatif des capacités GoodBarber (indices 44 et 45), l’objectif `artifacts.mobile_strategy.objectives[3].objective` et `artifacts.mobile_strategy.feature_recommendations[1].business_value` décrivent des possibilités ou des intentions.
+
 ## Données à fournir côté génération
 
 | Manque | Évolution proposée à l’équipe backend |
@@ -26,7 +37,7 @@ Le run Corsica Ferries `run_01M9HMQHMJ48TJR9QY55AD362T` est terminé. L’invent
 | Coût total | Au nœud `report`, renseigner `run_metrics.totals.cost_usd` quand chaque poste facturable a un prix connu. Si le total reste indéterminé, préciser quels postes manquent. |
 | Aperçu utilisable après le run | Au nœud QA, rattacher les captures à une référence servie par l’API, par exemple une nouvelle version du plan avec `preview.screenshot_paths[]`. Pour rouvrir l’aperçu, fournir un lien temporaire à la demande. Les fixtures et l’export partageable restent sans jeton. |
 | État de publication et actions associées | Si une intervention est nécessaire, la confirmer par lecture GoodBarber puis l’inscrire dans `goodbarber_sync_plan.manual_checklist[]` avec sa cible et son état. Le run actuel permet seulement d’afficher les tâches consignées. |
-| Lien entre anomalie et correction | La QA fournit une liste globale de recommandations. Pour associer une correction à la bonne ligne sans rapprochement textuel, fournir une action facultative sur chaque `qa_report.checks[]`. |
+| Lien entre anomalie et correction | La QA fournit une liste globale de recommandations. Le frontend retrouve une correction quand la règle et le texte effectivement exporté concordent. Un champ d’action facultatif sur chaque `qa_report.checks[]` conserverait ce lien même si la formulation évolue. |
 | Anciens rapports | Dans `scores_view`, traiter l’absence de `axis_scores` et renvoyer les valeurs historiquement enregistrées. La vue finale peut déjà relire le score global dans le rapport. |
 
 ## Fixture de champs absents

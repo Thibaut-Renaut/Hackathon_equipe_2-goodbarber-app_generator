@@ -1022,69 +1022,70 @@
   font-size: 16px;
 }
 
-/* Final summary. The phone keeps its central grid track on desktop. */
-@media (min-width: 1024px) and (min-aspect-ratio: 1001/1000) {
-  .gb-create.gb-gen .has-scores .gb-scene-copy {
-    display: flex;
-    flex-direction: column;
-    max-width: 435px;
-    max-height: 100%;
-    min-height: 0;
-  }
-  .gb-create.gb-gen .has-scores .gb-scene-actions {
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .gb-create.gb-gen .has-scores .gb-scene-dots-wrap { margin-top: 12px; }
-  .gb-create.gb-gen .has-scores .gb-scene-side { visibility: hidden; }
-  .gb-create.gb-gen .gb-scores {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-}
-.gb-create.gb-gen .gb-scores {
-  margin-top: 18px;
-  padding: clamp(14px, 1.4vw, 22px);
-  border: 1px solid rgba(28, 42, 57, .12);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, .94);
-  box-shadow: 0 14px 42px -26px rgba(28, 42, 57, .35);
-  color: var(--gb-ink);
-  text-align: left;
+/* Final scene: the review follows the button; scores take over the assembly's right column. */
+.gb-create.gb-gen .gb-preview-note,
+.gb-create.gb-gen .gb-score-caption,
+.gb-create.gb-gen .gb-check-note {
+  margin: 0;
+  color: var(--gb-text-soft);
   font-size: 13px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  line-height: 1.5;
 }
-.gb-create.gb-gen .gb-score-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+.gb-create.gb-gen .gb-preview-note { font-size: 12px; }
+.gb-create.gb-gen .gb-scores,
+.gb-create.gb-gen .gb-to-review { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.gb-create.gb-gen .gb-to-review { margin-top: 20px; }
+.gb-create.gb-gen .gb-scores h2,
+.gb-create.gb-gen .gb-to-review h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.gb-create.gb-gen .gb-review-group { margin-top: 13px; }
+.gb-create.gb-gen .gb-review-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gb-create.gb-gen .gb-review-group h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.gb-create.gb-gen .gb-review-group button,
+.gb-create.gb-gen .gb-scores summary,
+.gb-create.gb-gen .gb-run-details summary { color: var(--gb-text-soft); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gb-create.gb-gen .gb-review-group button { padding: 2px 0; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.gb-create.gb-gen .gb-review-group ul { margin: 4px 0 0; padding-left: 1.1em; list-style: disc; }
+.gb-create.gb-gen .gb-review-group li { padding: 2px 0; font-size: 13px; line-height: 1.45; }
+.gb-create.gb-gen .gb-review-group li::marker { color: var(--gb-text-soft); font-size: .75em; }
+.gb-create.gb-gen .gb-scores { width: 100%; max-width: 380px; }
+.gb-create.gb-gen .gb-readiness-value { margin: 5px 0 3px; font-size: clamp(42px, 3.8vw, 58px); font-weight: 700; line-height: 1.08; letter-spacing: -.05em; }
+.gb-create.gb-gen .gb-readiness-value small { margin-left: 2px; color: var(--gb-text-soft); font-size: 18px; letter-spacing: normal; font-weight: 500; }
+.gb-create.gb-gen .gb-accessibility { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(28,42,57,.15); }
+.gb-create.gb-gen .gb-accessibility-value { margin: 8px 0 3px; font-size: 18px; font-weight: 600; }
+.gb-create.gb-gen .gb-scores details { margin-top: 10px; }
+.gb-create.gb-gen .gb-scores summary, .gb-create.gb-gen .gb-run-details summary { width: fit-content; }
+.gb-create.gb-gen .gb-score-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.gb-create.gb-gen .gb-score-list li, .gb-create.gb-gen .gb-run-details dl > div {
+  display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px;
 }
-.gb-create.gb-gen .gb-scores h2 { margin: 0; font-size: 16px; font-weight: 700; }
-.gb-create.gb-gen .gb-scores h3 { margin: 10px 0 4px; font-size: 13px; font-weight: 700; }
-.gb-create.gb-gen .gb-score-pair p { margin: 4px 0 0; color: var(--gb-text-soft); }
-.gb-create.gb-gen .gb-scores .gb-score-value { display: flex; align-items: baseline; min-height: 35px; color: var(--gb-ink); font-size: 31px; font-weight: 700; line-height: 1.18; }
-.gb-create.gb-gen .gb-score-value small { margin: auto 0; font-size: 14px; }
-.gb-create.gb-gen .gb-scores details, .gb-create.gb-gen .gb-to-review { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(28, 42, 57, .14); }
-.gb-create.gb-gen .gb-scores summary { width: fit-content; color: var(--gb-ink); font-weight: 650; cursor: pointer; }
-.gb-create.gb-gen .gb-scores summary:focus-visible, .gb-create.gb-gen .gb-scores:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.gb-create.gb-gen .gb-scores ul { margin: 8px 0 0; padding: 0; list-style: none; }
-.gb-create.gb-gen .gb-score-detail li, .gb-create.gb-gen .gb-run-details dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
-.gb-create.gb-gen .gb-scores dl { margin: 8px 0 0; }
-.gb-create.gb-gen .gb-scores dd { margin: 0; text-align: right; font-weight: 650; }
-.gb-create.gb-gen .gb-to-review h2 span { color: var(--gb-text-soft); font-size: 13px; font-weight: 500; }
-.gb-create.gb-gen .gb-to-review li { padding: 4px 0; }
-.gb-create.gb-gen .gb-review-blocking { color: #983d35; }
-.gb-create.gb-gen .gb-to-review [data-origin] { margin-left: 5px; }
-.gb-create.gb-gen .gb-to-review details { padding: 0; border: 0; }
+.gb-create.gb-gen .gb-score-list strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gb-create.gb-gen .gb-check-note { margin-top: 10px; }
+.gb-create.gb-gen .gb-run-details {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+  gap: 4px 20px; padding-top: 12px; color: var(--gb-text-soft); font-size: 13px; line-height: 1.45;
+}
+.gb-create.gb-gen .gb-run-details p, .gb-create.gb-gen .gb-run-details dd { margin: 0; }
+.gb-create.gb-gen .gb-run-details dl { margin: 6px 0; min-width: 200px; }
+.gb-create.gb-gen .gb-run-details dd { font-weight: 600; }
+.gb-create.gb-gen .gb-run-details a { display: block; text-decoration: underline; }
 .gb-create.gb-gen .gb-phone-unavailable { display: grid; height: 100%; place-content: center; padding: 25px; background: #fafafa; color: var(--gb-text-soft); text-align: center; }
+
+@media (min-width: 1024px) and (min-aspect-ratio: 1001/1000) {
+  .gb-create.gb-gen .gb-scene-stage.has-scores { grid-template-rows: minmax(0, 1fr) auto; gap: 0 clamp(28px, 3vw, 56px); }
+  .gb-create.gb-gen .has-scores .gb-scene-center { height: min(640px, calc(100dvh - 178px)); max-height: 100%; }
+  .gb-create.gb-gen .has-scores .gb-scene-copy,
+  .gb-create.gb-gen .has-scores .gb-scores { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .gb-create.gb-gen .has-scores .gb-scene-copy { max-width: 440px; padding: 2px 6px; }
+  .gb-create.gb-gen .has-scores .gb-scores { padding: 2px 6px; }
+  .gb-create.gb-gen .has-scores .gb-scene-actions { align-items: flex-start; gap: 5px; margin-top: 14px; }
+  .gb-create.gb-gen .has-scores .gb-scene-dots-wrap { margin-top: 12px; }
+  .gb-create.gb-gen .gb-run-details details[open] { max-height: 16vh; overflow-y: auto; scrollbar-width: thin; }
+}
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .gb-create.gb-gen .has-scores .gb-scene-actions { order: 2; margin-top: 0; }
-  .gb-create.gb-gen .has-scores .gb-scores { order: 3; }
-  .gb-create.gb-gen .has-scores .gb-scene-side { display: none; }
+  .gb-create.gb-gen .has-scores .gb-to-review { order: 3; }
+  .gb-create.gb-gen .has-scores .gb-scores { order: 4; width: 100%; max-width: 560px; margin-top: 28px; }
+  .gb-create.gb-gen .has-scores .gb-run-details { order: 5; width: 100%; max-width: 560px; justify-content: flex-start; margin-top: 24px; border-top: 1px solid rgba(28,42,57,.15); }
 }
 
 /* ——— Fond aurore (adapté d'Aurora Hero, Vengeance UI, MIT : voir AuroraBackground.tsx) ——— */
