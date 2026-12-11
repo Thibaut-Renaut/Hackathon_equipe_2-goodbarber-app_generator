@@ -38,43 +38,43 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
 
   it('run Corsica Ferries : une ligne courte par événement marquant, dans l’ordre', () => {
     expect(texts).toEqual([
-      'Starting',
-      'Found corsica-ferries.fr',
-      '12 sources found',
-      'Reading corsica-ferries.co.uk',
-      '14 pages read',
-      'Reading the details',
-      'Picking your colors',
-      '928 facts gathered',
-      'Filling the gaps',
-      'Understanding your business',
-      'Planning your app',
-      'Writing your content',
-      '7 sections planned',
-      '47 changes prepared',
-      'Waiting for your OK',
-      'Approved',
-      'Naming your app',
-      'Fine-tuning the design',
-      'Colors applied',
-      `Font: ${blueprint.theme.fonts.heading}`,
-      'Menu set up',
-      'Creating section Liaisons',
-      '16 pages added',
-      'Creating section Destinations',
-      '19 pages added',
-      'Creating section FAQ',
-      '24 pages added',
-      'Creating section Photos',
-      '25 pages added',
-      'Creating section À propos',
-      '26 pages added',
-      'Creating section Contact',
-      '27 pages added',
-      'Fine-tuning the design',
-      'Preview captured',
-      'Quality score: 93.5/100',
-      'Done',
+      'Démarrage',
+      'corsica-ferries.fr trouvé',
+      '12 sources trouvées',
+      'Lecture de corsica-ferries.co.uk',
+      '14 pages lues',
+      'Lecture des détails',
+      'Choix de vos couleurs',
+      '928 informations relevées',
+      'Comblement des manques',
+      'Compréhension de votre activité',
+      'Plan de votre app',
+      'Rédaction de vos contenus',
+      '7 rubriques prévues',
+      '47 modifications préparées',
+      'En attente de validation',
+      'Validé',
+      'Nom de votre app',
+      'Réglage du design',
+      'Couleurs appliquées',
+      `Police : ${blueprint.theme.fonts.heading}`,
+      'Menu en place',
+      'Rubrique Liaisons créée',
+      '16 pages ajoutées',
+      'Rubrique Destinations créée',
+      '19 pages ajoutées',
+      'Rubrique FAQ créée',
+      '24 pages ajoutées',
+      'Rubrique Photos créée',
+      '25 pages ajoutées',
+      'Rubrique À propos créée',
+      '26 pages ajoutées',
+      'Rubrique Contact créée',
+      '27 pages ajoutées',
+      'Réglage du design',
+      'Aperçu capturé',
+      'Score qualité : 93.5/100',
+      'Terminé',
     ])
   })
 
@@ -89,8 +89,8 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
   })
 
   it('faits : un seul nombre, à la fin (consolidation) ; pas de chiffre pendant l’extraction', () => {
-    const facts = texts.filter((text) => /fact|detail/i.test(text))
-    expect(facts).toEqual(['Reading the details', '928 facts gathered'])
+    const facts = texts.filter((text) => /information|détail/i.test(text))
+    expect(facts).toEqual(['Lecture des détails', '928 informations relevées'])
   })
 
   it('ignore les événements techniques (étapes, avertissements, coûts, artefacts internes, contexte)', () => {
@@ -110,24 +110,24 @@ describe('logs simplifiés : traduction des événements réels (liveLog.ts)', (
   it('regroupe les événements répétitifs qui se suivent sur une seule ligne, mise à jour', () => {
     const batch = [1, 2, 3].map((i) => ev('source_discovered', 'source_discovery', { url: `https://www.site${i}.example/` }))
     const result = liveLogLines(batch)
-    expect(result.map((line) => line.text)).toEqual(['Found site1.example', '3 sources found'])
+    expect(result.map((line) => line.text)).toEqual(['site1.example trouvé', '3 sources trouvées'])
     const grown = liveLogLines([...batch, ev('source_discovered', 'source_discovery', { domain: 'site4.example' })])
-    expect(grown.map((line) => line.text)).toEqual(['Found site1.example', '4 sources found'])
+    expect(grown.map((line) => line.text)).toEqual(['site1.example trouvé', '4 sources trouvées'])
     // la ligne garde sa clé : elle se met à jour sans en créer une nouvelle
     expect(grown[1].key).toBe(result[1].key)
   })
 
   it('données du site gardées dans leur langue ; repli sans nom de rubrique ni police', () => {
     const add = ev('sync_operation', 'goodbarber_sync', { tool: 'content.add_section', status: 'verified', target: 'sec_x' })
-    expect(liveLogLines([add], { sectionName: () => 'Liaisons maritimes' })[0].text).toBe('Creating section Liaisons maritimes')
-    expect(liveLogLines([add])[0].text).toBe('Creating a section')
-    expect(liveLogLines([ev('sync_operation', 'goodbarber_sync', { tool: 'fonts.apply_palette', status: 'verified' })])[0].text).toBe('Fonts applied')
-    expect(liveLogLines([ev('run_failed', 'pipeline')])[0].text).toBe('Stopped')
+    expect(liveLogLines([add], { sectionName: () => 'Liaisons maritimes' })[0].text).toBe('Rubrique Liaisons maritimes créée')
+    expect(liveLogLines([add])[0].text).toBe('Rubrique créée')
+    expect(liveLogLines([ev('sync_operation', 'goodbarber_sync', { tool: 'fonts.apply_palette', status: 'verified' })])[0].text).toBe('Polices appliquées')
+    expect(liveLogLines([ev('run_failed', 'pipeline')])[0].text).toBe('Arrêté')
   })
 
   it('un événement rejoué deux fois (reprise après coupure) ne crée pas de ligne en plus', () => {
     const first = ev('review_required', 'sync_approval')
-    expect(liveLogLines([first, first]).map((line) => line.text)).toEqual(['Waiting for your OK'])
+    expect(liveLogLines([first, first]).map((line) => line.text)).toEqual(['En attente de validation'])
   })
 })
 
@@ -137,7 +137,7 @@ describe('chronomètre d’étape', () => {
 
   it('étape en cours : nom compréhensible, jamais le nom technique ; aucune une fois l’étape finie', () => {
     const start = ev('node_started', 'semantic_extraction')
-    expect(currentStage([start])).toMatchObject({ node: 'semantic_extraction', label: 'Extracting the details', startedAt: start.ts })
+    expect(currentStage([start])).toMatchObject({ node: 'semantic_extraction', label: 'Extraction des détails', startedAt: start.ts })
     expect(currentStage([start, ev('node_completed', 'semantic_extraction')])).toBeNull()
     // nœud sans nom client : pas de chronomètre
     expect(currentStage([ev('node_started', 'review_dna')])).toBeNull()
@@ -149,9 +149,9 @@ describe('chronomètre d’étape', () => {
     expect(currentStage([semantic, ev('run_completed', 'pipeline')])).toBeNull()
   })
 
-  it('run réel : l’attente de content_architecture affiche « Organizing your content »', () => {
+  it('run réel : l’attente de content_architecture affiche « Organisation de vos contenus »', () => {
     const upTo = events.filter((event) => event.seq <= 96)
-    expect(currentStage(upTo)?.label).toBe('Organizing your content')
+    expect(currentStage(upTo)?.label).toBe('Organisation de vos contenus')
   })
 
   it('démarre au node_started (heure du backend), tourne, s’arrête au node_completed', () => {
@@ -219,15 +219,15 @@ describe('rythme des logs', () => {
   })
 
   it('lecteurs d’écran : au plus une annonce toutes les 5 s, la plus récente l’emporte', () => {
-    const { result, rerender } = renderHook(({ text }: { text: string }) => useThrottledAnnouncement(text), { initialProps: { text: 'Starting' } })
+    const { result, rerender } = renderHook(({ text }: { text: string }) => useThrottledAnnouncement(text), { initialProps: { text: 'Démarrage' } })
     act(() => vi.advanceTimersByTime(0))
-    expect(result.current).toBe('Starting')
+    expect(result.current).toBe('Démarrage')
     rerender({ text: 'Found a.example' })
-    rerender({ text: '12 sources found' })
+    rerender({ text: '12 sources trouvées' })
     act(() => vi.advanceTimersByTime(4999))
-    expect(result.current).toBe('Starting')
+    expect(result.current).toBe('Démarrage')
     act(() => vi.advanceTimersByTime(1))
-    expect(result.current).toBe('12 sources found')
+    expect(result.current).toBe('12 sources trouvées')
   })
 })
 
@@ -259,17 +259,17 @@ describe('e-mail et QR code : préparés, invisibles par défaut', () => {
     renderApp('/generate?replay=instant')
     fireEvent.click(await fillForm({ name: 'Hôtel' }))
     expect(await screen.findByTestId('live-log-current')).toBeInTheDocument()
-    const field = await screen.findByLabelText("Leave your email, we'll let you know when your app is ready.")
-    expect(screen.getByText('Used only to send this notification.')).toBeInTheDocument()
+    const field = await screen.findByLabelText("Laissez votre e-mail, nous vous préviendrons quand votre app sera prête.")
+    expect(screen.getByText('Utilisé uniquement pour cet envoi.')).toBeInTheDocument()
     fireEvent.change(field, { target: { value: 'marie@' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Notify me' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Please enter a valid email address.')
+    fireEvent.click(screen.getByRole('button', { name: 'Me prévenir' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Saisissez une adresse e-mail valide.')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     setItem.mockClear()
     fireEvent.change(field, { target: { value: 'marie@exemple.fr' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Notify me' }))
-    expect(await screen.findByText("Done, we'll email you when it's ready.")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Me prévenir' }))
+    expect(await screen.findByText("C’est noté, nous vous écrirons dès qu’elle sera prête.")).toBeInTheDocument()
     // simulation : aucun appel réseau, l'adresse n'est écrite nulle part
     expect(fetchSpy).not.toHaveBeenCalled()
     for (const call of setItem.mock.calls) expect(String(call[1])).not.toContain('marie@exemple.fr')
@@ -281,12 +281,12 @@ describe('e-mail et QR code : préparés, invisibles par défaut', () => {
 
   it('QR code : absent sans lien réel (run enregistré), présent avec ?qr= en développement', async () => {
     const first = renderApp('/generate?examples=corsica-ferries-final&view=final')
-    await screen.findByRole('region', { name: 'App readiness' })
+    await screen.findByRole('region', { name: 'Score de préparation' })
     expect(screen.queryByTestId('app-qr')).toBeNull()
     first.unmount()
     renderApp('/generate?examples=corsica-ferries-final&view=final&qr=https://exemple.goodbarber.app')
     const qr = await screen.findByTestId('app-qr')
-    expect(qr).toHaveTextContent('Scan to open your app on your phone')
+    expect(qr).toHaveTextContent('Scannez pour ouvrir votre app sur votre téléphone')
     expect(qr.querySelector('svg')).toHaveAttribute('data-url', 'https://exemple.goodbarber.app/')
     expect(qr.querySelector('path')!.getAttribute('d')!.length).toBeGreaterThan(100)
   })

@@ -92,11 +92,11 @@ export function reviewItems({ qa, blueprint, decisions, plan, content, dna, open
     add(gap.description, 'information', undefined, informationTopic(gap.description))
   }
   const home = blueprint?.home
-  if (home?.headline_origin === 'generated_proposal') add(home.headline, 'suggestions', 'Home')
+  if (home?.headline_origin === 'generated_proposal') add(home.headline, 'suggestions', 'Accueil')
   for (const item of content?.items ?? []) {
     if (item.status !== 'needs_review') continue
     const owner = sections.filter(section => section.content_refs.includes(item.content_id)).map(section => section.title).join(', ')
-    add(`Review draft · ${item.title}`, 'suggestions', owner)
+    add(`Brouillon à relire · ${item.title}`, 'suggestions', owner)
   }
   return [...rows.values()]
 }
@@ -125,9 +125,9 @@ export function contrastSummary(
   const qaFailed = qaCheck?.status === 'failed'
   if (pairs.length > 0) {
     const passing = pairs.filter(pair => pair.passes_aa).length
-    return { text: `${passing}/${pairs.length} contrast checks pass WCAG AA`, failed: passing < pairs.length || qaFailed }
+    return { text: `${passing}/${pairs.length} contrôles de contraste conformes WCAG AA`, failed: passing < pairs.length || qaFailed }
   }
-  if (qaCheck?.status === 'passed') return { text: 'Contrast check passes WCAG AA', failed: false }
-  if (qaFailed) return { text: 'Contrast check fails WCAG AA', failed: true }
+  if (qaCheck?.status === 'passed') return { text: 'Contraste conforme WCAG AA', failed: false }
+  if (qaFailed) return { text: 'Contraste non conforme WCAG AA', failed: true }
   return { text: null, failed: false }
 }

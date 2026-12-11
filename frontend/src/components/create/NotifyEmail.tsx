@@ -38,7 +38,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
   if (state === 'sent') {
     return (
       <p className="gb-notify gb-notify-sent" role="status" data-testid="notify-email">
-        Done, we'll email you when it's ready.
+        C’est noté, nous vous écrirons dès qu’elle sera prête.
       </p>
     )
   }
@@ -46,7 +46,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
   return (
     <form className="gb-notify" onSubmit={(event) => void submit(event)} noValidate data-testid="notify-email">
       <label className="gb-notify-label" htmlFor={`${id}-email`}>
-        Leave your email, we'll let you know when your app is ready.
+        Laissez votre e-mail, nous vous préviendrons quand votre app sera prête.
       </label>
       <div className="gb-notify-row">
         <input
@@ -65,16 +65,16 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
           disabled={state === 'sending'}
         />
         <button type="submit" className="gb-secondary gb-notify-button" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : 'Notify me'}
+          {state === 'sending' ? 'Envoi…' : 'Me prévenir'}
         </button>
       </div>
       {(invalid || state === 'error') && (
         <p id={`${id}-error`} className="gb-notify-error" role="alert">
-          {invalid ? 'Please enter a valid email address.' : 'We could not save your email. Please try again.'}
+          {invalid ? 'Saisissez une adresse e-mail valide.' : 'Votre adresse n’a pas pu être enregistrée. Réessayez.'}
         </p>
       )}
       <p id={`${id}-hint`} className="gb-notify-hint">
-        Used only to send this notification.
+        Utilisé uniquement pour cet envoi.
       </p>
     </form>
   )

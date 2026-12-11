@@ -29,44 +29,44 @@ export interface FormStep {
 export const FORM_STEPS: readonly FormStep[] = [
   {
     id: 'name',
-    title: 'What’s your app called?',
-    label: 'Name',
+    title: 'Comment s’appelle votre app ?',
+    label: 'Nom',
     placeholders: ['Corsica Ferries', 'Le Petit Café', 'Hôtel Les Jardins du Golfe', 'Yoga Studio Ajaccio'],
     input: { type: 'text', autoComplete: 'organization' },
   },
   {
     id: 'description',
-    title: 'Tell us about your business',
+    title: 'Parlez-nous de votre activité',
     label: 'Description',
-    placeholders: ['A ferry company linking Corsica and the mainland', 'A family café with homemade cakes and brunch', 'A seaside hotel with a pool and a restaurant'],
+    placeholders: ['Une compagnie de ferries entre la Corse et le continent', 'Un café familial, gâteaux maison et brunch', 'Un hôtel en bord de mer avec piscine et restaurant'],
     input: { type: 'text', autoComplete: 'off' },
   },
   {
     id: 'website',
-    title: 'Where can we find you online?',
-    label: 'Website',
-    placeholders: ['corsica-ferries.fr', 'lepetitcafe.com', 'www.your-business.com'],
+    title: 'Où vous trouver en ligne ?',
+    label: 'Site web',
+    placeholders: ['corsica-ferries.fr', 'lepetitcafe.com', 'www.votre-activite.fr'],
     optional: true,
-    hint: 'Optional: press Enter to skip.',
+    hint: 'Facultatif : appuyez sur Entrée pour passer.',
     input: { type: 'url', inputMode: 'url', autoComplete: 'url' },
   },
   {
     id: 'links',
-    title: 'Any other links?',
-    label: 'Other links',
-    placeholders: ['instagram.com/yourbusiness', 'facebook.com/yourpage', 'data.gouv.fr/datasets/…'],
+    title: 'D’autres liens ?',
+    label: 'Autres liens',
+    placeholders: ['instagram.com/votreactivite', 'facebook.com/votrepage', 'data.gouv.fr/datasets/…'],
     optional: true,
     multiple: true,
-    hint: 'Social pages, listings, open data. Press Enter to add each one.',
+    hint: 'Réseaux sociaux, annuaires, données ouvertes. Appuyez sur Entrée après chaque lien.',
     input: { type: 'url', inputMode: 'url', autoComplete: 'off' },
   },
 ]
 
 /** Index du récapitulatif (après la dernière question). */
 export const RECAP_STEP = FORM_STEPS.length
-export const RECAP_TITLE = 'Ready to create your app?'
+export const RECAP_TITLE = 'Prêt à créer votre app ?'
 
-const NAME_REQUIRED = 'Enter the name of your app or business.'
+const NAME_REQUIRED = 'Indiquez le nom de votre app ou de votre activité.'
 
 /** Valeur du champ de l'étape (pour les liens : le texte en cours de saisie). */
 export function stepValue(id: StepId, form: IntakeForm, draft: string): string {
@@ -97,7 +97,7 @@ export function firstInvalidStep(form: IntakeForm): number | null {
 /** Phrase annoncée à chaque changement d'étape. */
 export function stepAnnouncement(step: number): string {
   const current = FORM_STEPS[step]
-  return current ? `Step ${step + 1} of ${FORM_STEPS.length}: ${current.title}` : `Review your answers: ${RECAP_TITLE}`
+  return current ? `Étape ${step + 1} sur ${FORM_STEPS.length} : ${current.title}` : `Vérifiez vos réponses : ${RECAP_TITLE}`
 }
 
 /**
@@ -107,15 +107,15 @@ export function stepAnnouncement(step: number): string {
 export function commitLinks(form: IntakeForm, draft: string): { references: string[]; rest: string; error?: string } {
   const { references, rest } = addReferences(form, draft)
   if (!rest) return { references, rest }
-  const error = stepError('links', { ...form, references }, rest) ?? `You can add up to ${MAX_REFERENCES} links.`
+  const error = stepError('links', { ...form, references }, rest) ?? `Vous pouvez ajouter jusqu’à ${MAX_REFERENCES} liens.`
   return { references, rest, error }
 }
 
 /** Texte court d'une réponse pour le récapitulatif. */
 export function recapValue(id: StepId, form: IntakeForm): string {
   const display = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
-  if (id === 'links') return form.references.length ? form.references.map(display).join(', ') : 'None'
+  if (id === 'links') return form.references.length ? form.references.map(display).join(', ') : 'Aucun'
   const value = form[id].trim()
-  if (id === 'website') return value ? display(value) : 'None'
+  if (id === 'website') return value ? display(value) : 'Aucun'
   return value
 }

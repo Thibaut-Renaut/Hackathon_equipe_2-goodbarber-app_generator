@@ -26,38 +26,38 @@ export function ScoresPanel({ refs, immediate }: { refs: Record<string, string>;
   const registry = useArtifactRef<SourceRegistry>(refs.source_registry)
   const { text: accessibility, failed: contrastFailed } = contrastSummary(contrast, contrastQA)
 
-  return <m.section className="gb-scores" aria-label="App readiness" data-testid="scores-panel"
+  return <m.section className="gb-scores" aria-label="Score de préparation" data-testid="scores-panel"
     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={immediate || reduced ? { duration: 0 } : tween('base', false, DURATION_MS.base)}>
-    <h2>App readiness</h2>
+    <h2>Score de préparation</h2>
     <p className="gb-readiness-value" data-testid="readiness-score">
-      {readiness == null ? <small>{qa.isLoading || scoreQuery.isLoading ? 'Loading…' : 'Not calculated yet'}</small> : <>{readiness}<small>/100</small></>}
+      {readiness == null ? <small>{qa.isLoading || scoreQuery.isLoading ? 'Chargement…' : 'Pas encore calculé'}</small> : <>{readiness}<small>/100</small></>}
     </p>
-    <p className="gb-score-caption">Weighted result of the automatic quality checks.</p>
+    <p className="gb-score-caption">Moyenne pondérée des contrôles qualité automatiques.</p>
     {axes.length > 0 && <details>
-      <summary>Readiness by area</summary>
+      <summary>Détail par domaine</summary>
       <ul className="gb-score-list">{axes.map(axis => <li key={axis.axis_id} data-testid="axis-score" data-axis={axis.axis_id}>
         <span>{AXIS_LABELS[axis.axis_id] ?? axis.label}</span>
-        <strong>{axis.score == null ? 'Not calculated yet' : `${axis.score}/100`}</strong>
+        <strong>{axis.score == null ? 'Pas encore calculé' : `${axis.score}/100`}</strong>
       </li>)}</ul>
       {navigationQA && <p className="gb-check-note"><b>Navigation</b> · {navigationQA.message}</p>}
     </details>}
     <div className="gb-accessibility">
-      <h2>Accessibility</h2>
+      <h2>Accessibilité</h2>
       <p className={['gb-accessibility-value', accessibility && contrastFailed ? 'is-failed' : ''].filter(Boolean).join(' ')} data-testid="accessibility-result">
-        {accessibility ?? 'Not calculated yet'}
+        {accessibility ?? 'Pas encore calculé'}
       </p>
-      {accessibility && <p className="gb-score-caption">Text and background colors of the app theme.</p>}
+      {accessibility && <p className="gb-score-caption">Couleurs du texte et des fonds du thème de l’app.</p>}
       {/* P10J : la liste des paires détaille le résultat ci-dessus (même chiffre) : repliée avec les autres détails */}
       {(contrast.length > 0 || contrastQA || statement) && <details>
-        <summary>Accessibility details</summary>
-        {contrast.length > 0 && <ul className="gb-score-list gb-contrast-list" aria-label="Contrast checks">{contrast.map((pair, i) => <li key={i} className={pair.passes_aa ? undefined : 'is-failed'} data-testid="contrast-check">
+        <summary>Détails de l’accessibilité</summary>
+        {contrast.length > 0 && <ul className="gb-score-list gb-contrast-list" aria-label="Contrôles de contraste">{contrast.map((pair, i) => <li key={i} className={pair.passes_aa ? undefined : 'is-failed'} data-testid="contrast-check">
         <span>{pair.foreground.replaceAll('_', ' ')} / {pair.background.replaceAll('_', ' ')}</span>
-        <strong>{pair.ratio}:1 · {pair.passes_aa ? 'AA pass' : 'AA fail'}</strong>
+        <strong>{pair.ratio}:1 · {pair.passes_aa ? 'conforme AA' : 'non conforme AA'}</strong>
       </li>)}</ul>}
         {contrastQA && <p className={['gb-check-note', contrastQA.status === 'failed' ? 'is-failed' : ''].filter(Boolean).join(' ')}>
-          {contrastAxis && <><b>{AXIS_LABELS[contrastAxis.axis_id] ?? contrastAxis.label} check</b> · </>}{contrastQA.status === 'failed' && <b>Failed · </b>}{contrastQA.message}
+          {contrastAxis && <><b>Contrôle {AXIS_LABELS[contrastAxis.axis_id] ?? contrastAxis.label}</b> · </>}{contrastQA.status === 'failed' && <b>Échec · </b>}{contrastQA.message}
         </p>}
-        {statement && <p className="gb-check-note">Website declaration ({statement.sourceDomain}) · <span lang="fr">{statement.value}</span></p>}
+        {statement && <p className="gb-check-note">Déclaration du site ({statement.sourceDomain}) · <span lang="fr">{statement.value}</span></p>}
       </details>}
     </div>
     <SourceGrid registry={registry.data} />

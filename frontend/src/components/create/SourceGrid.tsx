@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { SourceRegistry } from '../../types/generated'
+import { sourceTypeLabel } from '../../features/create/assembly'
 
 /** Carrés affichés au plus ; au-delà, un dernier carré « +N ». */
 export const MAX_SOURCE_TILES = 12
@@ -17,7 +18,7 @@ function safeUrl(raw: string | undefined): URL | null {
   }
 }
 
-const typeLabel = (type: Source['source_type'] | undefined) => (type && type !== 'other' ? type.replaceAll('_', ' ') : null)
+const typeLabel = (type: Source['source_type'] | undefined) => sourceTypeLabel(type)?.toLowerCase() ?? null
 
 /**
  * Sources retenues du run (P10H+) : un carré par source non rejetée, avec le favicon du site source lui-même
@@ -30,13 +31,13 @@ export function SourceGrid({ registry }: { registry: Pick<SourceRegistry, 'sourc
   const more = sources.length - shown.length
   return (
     <section className="gb-source-grid" aria-labelledby="gb-source-grid-title" data-testid="source-grid">
-      <h2 id="gb-source-grid-title">Sources used</h2>
+      <h2 id="gb-source-grid-title">Sources utilisées</h2>
       <ul>
         {shown.map(source => <SourceTile key={source.source_id} source={source} />)}
         {more > 0 && (
-          <li className="gb-source-tile is-more" data-testid="source-more" title={`${more} more sources`}>
+          <li className="gb-source-tile is-more" data-testid="source-more" title={`${more} autres sources`}>
             <span aria-hidden="true">+{more}</span>
-            <span className="gb-sr-only">{more} more sources</span>
+            <span className="gb-sr-only">{more} autres sources</span>
           </li>
         )}
       </ul>
@@ -56,7 +57,7 @@ function SourceTile({ source }: { source: Source }) {
   return (
     <li data-testid="source-tile" data-domain={source.domain}>
       {url ? (
-        <a className="gb-source-tile" href={url.href} target="_blank" rel="noopener noreferrer" title={label} aria-label={`${label} (opens in a new tab)`}>
+        <a className="gb-source-tile" href={url.href} target="_blank" rel="noopener noreferrer" title={label} aria-label={`${label} (s’ouvre dans un nouvel onglet)`}>
           {icon}
         </a>
       ) : (

@@ -20,16 +20,21 @@ import type { AppBlueprint, AssetInventory, BrandDesign, SourceRegistry } from '
 /* ——— Sources ——— */
 
 const SOURCE_TYPE_LABELS: Record<string, string> = {
-  official_website: 'Website',
-  social_profile: 'Social media',
-  directory: 'Directory',
-  press: 'Press',
-  review_platform: 'Reviews',
-  marketplace: 'Marketplace',
-  booking_platform: 'Bookings',
-  open_data: 'Open data',
-  public_registry: 'Public registry',
-  partner: 'Partner',
+  official_website: 'Site web',
+  social_profile: 'Réseaux sociaux',
+  directory: 'Annuaire',
+  press: 'Presse',
+  review_platform: 'Avis',
+  marketplace: 'Place de marché',
+  booking_platform: 'Réservation',
+  open_data: 'Données ouvertes',
+  public_registry: 'Registre public',
+  partner: 'Partenaire',
+}
+
+/** Libellé français d'un type de source du registre (null pour « other » ou un type inconnu). */
+export function sourceTypeLabel(type: string | undefined): string | null {
+  return (type && SOURCE_TYPE_LABELS[type]) || null
 }
 
 export interface SourceCard {
@@ -76,7 +81,7 @@ export function sourceCards(sources: readonly LiveSource[], registry: SourceRegi
 /** Résumé pour les lecteurs d'écran (les cartes elles-mêmes sont décoratives). */
 export function sourcesSummary(count: number): string | null {
   if (count <= 0) return null
-  return `${count} ${count === 1 ? 'source' : 'sources'} found`
+  return `${count} ${count === 1 ? 'source trouvée' : 'sources trouvées'}`
 }
 
 /* ——— Charte ——— */
@@ -417,5 +422,5 @@ export function stepDelay(step: RevealStep, gapMs: number): number {
 /** Texte du résumé pour les lecteurs d'écran, une fois la charte appliquée. */
 export function themeSummary(reveal: Reveal): string | null {
   if (reveal.palette !== 'applied') return null
-  return reveal.font === 'applied' ? 'Colors and font applied' : 'Colors applied'
+  return reveal.font === 'applied' ? 'Couleurs et police appliquées' : 'Couleurs appliquées'
 }

@@ -40,7 +40,7 @@ describe('formulaire → project-intake', () => {
 
   it('aucun champ rempli : erreur « au moins un nom ou un lien »', () => {
     const errors = validateIntake(EMPTY_FORM)
-    expect(errors.form).toMatch(/at least a name, a website or a link/)
+    expect(errors.form).toMatch(/au moins un nom, un site web ou un lien/)
     expect(hasErrors(errors)).toBe(true)
   })
 
@@ -52,18 +52,18 @@ describe('formulaire → project-intake', () => {
 
   it('URL invalides et doublons signalés sous le champ concerné', () => {
     const errors = validateIntake(form({ name: 'X', website: 'pas une url', references: ['https://a.example', 'https://a.example/', 'nope'] }))
-    expect(errors.website).toMatch(/valid web address/)
+    expect(errors.website).toMatch(/adresse web valide/)
     expect(errors.references[0]).toBeUndefined()
-    expect(errors.references[1]).toMatch(/already in the form/)
-    expect(errors.references[2]).toMatch(/valid web address/)
+    expect(errors.references[1]).toMatch(/déjà dans le formulaire/)
+    expect(errors.references[2]).toMatch(/adresse web valide/)
     expect(errors.form).toBeUndefined()
   })
 
   it('description obligatoire (P10G) : vide, espaces ou trop courte refusée, message clair', () => {
     expect(MIN_DESCRIPTION).toBe(20)
-    expect(validateIntake(form({ name: 'X' })).description).toBe('Tell us what your business does.')
-    expect(validateIntake(form({ name: 'X', description: '     ' })).description).toBe('Tell us what your business does.')
-    expect(validateIntake(form({ name: 'X', description: ' A small hotel ' })).description).toBe('Add a little more detail (at least 20 characters).')
+    expect(validateIntake(form({ name: 'X' })).description).toBe('Dites-nous ce que fait votre activité.')
+    expect(validateIntake(form({ name: 'X', description: '     ' })).description).toBe('Dites-nous ce que fait votre activité.')
+    expect(validateIntake(form({ name: 'X', description: ' A small hotel ' })).description).toBe('Ajoutez un peu plus de détails (20 caractères minimum).')
     expect(validateIntake(form({ name: 'X', description: 'a'.repeat(20) })).description).toBeUndefined()
     expect(hasErrors(validateIntake(form({ name: 'X' })))).toBe(true)
   })
@@ -123,21 +123,21 @@ describe('table node → étape client', () => {
     expect(review.steps.map((step) => step.status)).toEqual(['done', 'done', 'done', 'active', 'pending'])
     const run = deriveRunState(atReview)
     expect(review.steps[1].details).toEqual([
-      'We found your website and 1 other source',
-      `We read ${run.counters.documentsStored} pages`,
-      `We noted ${run.counters.factsExtracted} facts about you`,
-      'We set aside 1 source that was not about you',
+      'Nous avons trouvé votre site et 1 autre source',
+      `Nous avons lu ${run.counters.documentsStored} pages`,
+      `Nous avons relevé ${run.counters.factsExtracted} informations à votre sujet`,
+      'Nous avons écarté 1 source qui ne vous concernait pas',
     ])
-    expect(review.steps[2].details).toEqual(['We picked your colors and fonts', `We organised your app into ${fixtures.appBlueprint.sections.length} sections`])
-    expect(review.steps[3].details).toEqual(['Your app is ready for review'])
+    expect(review.steps[2].details).toEqual(['Nous avons choisi vos couleurs et polices', `Nous avons organisé votre app en ${fixtures.appBlueprint.sections.length} rubriques`])
+    expect(review.steps[3].details).toEqual(['Votre app est prête à être vérifiée'])
 
     const done = clientProgress(deriveRunState(DEMO_RUN_SCENARIO), DEMO_RUN_SCENARIO)
     expect(done.completed).toBe(true)
     expect(done.currentIndex).toBe(4)
     expect(done.steps.map((step) => step.status)).toEqual(['done', 'done', 'done', 'done', 'active'])
-    expect(done.steps[3].details).toEqual(['You approved your app', 'We made 2 changes in GoodBarber', 'Your app preview is ready'])
+    expect(done.steps[3].details).toEqual(['Vous avez validé votre app', 'Nous avons fait 2 modifications dans GoodBarber', 'L’aperçu de votre app est prêt'])
     // blueprint non lu : phrase générale, sans chiffre inventé
-    expect(done.steps[2].details).toContain('We organised your app into sections')
+    expect(done.steps[2].details).toContain('Nous avons organisé votre app en rubriques')
   })
 
   it('aucun terme technique dans les phrases du client', () => {

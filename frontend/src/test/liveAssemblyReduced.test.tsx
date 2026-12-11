@@ -69,7 +69,7 @@ describe('prefers-reduced-motion', () => {
     renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate()
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     observer.disconnect()
     restoreLayout()
     // logs (P10I) : simple remplacement du texte, aucun glissement vertical

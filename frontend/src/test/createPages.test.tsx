@@ -100,7 +100,7 @@ describe('page 1 : clone de la page « Create » (/)', () => {
     const { router } = renderApp('/?order=fixed')
     const link = await screen.findByRole('link', { name: 'Already online? Generate your app automatically' })
     fireEvent.click(link)
-    expect(await screen.findByRole('heading', { level: 1, name: 'What’s your app called?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Comment s’appelle votre app ?' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/generate')
   })
 })
@@ -129,19 +129,19 @@ describe('scène de génération, mode Exemples', () => {
     fireEvent.click(create)
 
     // le rejeu s'arrête sur la validation humaine : la carte apparaît et prend le focus
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     expect(screen.queryByTestId('scores-panel')).not.toBeInTheDocument()
     await waitFor(() => expect(card).toHaveFocus())
-    expect(screen.getByRole('heading', { level: 1, name: 'Take a look at your app' })).toBeInTheDocument()
-    expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 4 of 5: Building')
-    expect(screen.queryByRole('button', { name: 'Create my app' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Découvrez votre app' })).toBeInTheDocument()
+    expect(screen.getByTestId('scene-step')).toHaveTextContent('Étape 4 sur 5 : Construction')
+    expect(screen.queryByRole('button', { name: 'Créer mon app' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('cylinder')).not.toBeInTheDocument()
     // plus de liste d'étapes ni de barre de progression
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('progress-research')).not.toBeInTheDocument()
     // P10J : plus de fond aurore (fond neutre)
     expect(screen.queryByTestId('aurora')).not.toBeInTheDocument()
-    expect(screen.getByText('Demo data')).toBeInTheDocument()
+    expect(screen.getByText('Données de démo')).toBeInTheDocument()
     // téléphone : l'app conçue, sans badges d'origine ni outils du Studio
     const phone = await screen.findByRole('region', { name: `Preview of your app “${fixtures.appBlueprint.app_identity.name}”` })
     expect(screen.queryByRole('switch', { name: 'Afficher les origines' })).not.toBeInTheDocument()
@@ -149,19 +149,19 @@ describe('scène de génération, mode Exemples', () => {
     expect(within(phone).queryByTestId('generated-notice')).not.toBeInTheDocument()
     expect(phone).not.toHaveTextContent(/mode Exemples|manquant|asset_|sec_|https?:\/\//)
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Looks good' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
+    fireEvent.click(within(card).getByRole('button', { name: 'C’est bon' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre app est prête' })).toBeInTheDocument()
     recorder.stop()
     // file d'attente : chaque étape est montrée, dans l'ordre, même en rejeu instantané
     expect(recorder.beats).toEqual(['info', 'research', 'design', 'review', 'building', 'ready'])
-    expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 5 of 5: Ready')
-    expect(screen.queryByRole('region', { name: 'Your app is ready for review' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('scene-step')).toHaveTextContent('Étape 5 sur 5 : Prête')
+    expect(screen.queryByRole('region', { name: 'Votre app est prête à être vérifiée' })).not.toBeInTheDocument()
     // exemple : pas de vraie app, le bouton est désactivé avec une explication
-    const open = screen.getByRole('button', { name: 'Open my app in GoodBarber' })
+    const open = screen.getByRole('button', { name: 'Ouvrir mon app dans GoodBarber' })
     expect(open).toBeDisabled()
-    expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
+    expect(open).toHaveAccessibleDescription('Ceci est un exemple : aucune app réelle n’a été créée')
     // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
-    const scores = await screen.findByRole('region', { name: 'App readiness' })
+    const scores = await screen.findByRole('region', { name: 'Score de préparation' })
     // le score arrive d'une requête (fixture résolue au tour suivant) : on attend la valeur, la région s'affiche avant
     await waitFor(() => expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${fixtures.qaReport.readiness_score}/100`))
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
@@ -171,11 +171,11 @@ describe('scène de génération, mode Exemples', () => {
       'information_reliability',
       'navigation',
     ])
-    expect(within(scores).getByText('Visual identity')).toBeInTheDocument()
+    expect(within(scores).getByText('Identité visuelle')).toBeInTheDocument()
     expect(open.compareDocumentPosition(scores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(document.querySelector('.gb-scene-stage')).toHaveClass('has-scores')
 
-    fireEvent.click(screen.getByRole('link', { name: 'See how it was built' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Voir comment elle a été construite' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/studio')
     expect(await screen.findAllByText('run terminé')).not.toHaveLength(0)
@@ -194,12 +194,12 @@ describe('scène de génération, mode Exemples', () => {
     })
     observer.observe(document.body, { subtree: true, childList: true, characterData: true })
     fireEvent.click(create)
-    fireEvent.click(await screen.findByRole('button', { name: 'Looks good' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'C’est bon' }))
     await waitFor(() => expect(document.querySelector('[data-beat]')).toHaveAttribute('data-beat', 'ready'))
     observer.disconnect()
-    expect(secondaries).toContain('Reading what you told us')
-    expect(secondaries).toContain('We made 2 changes in GoodBarber')
-    expect(secondaries.at(-1)).toBe('This is an example: no real app was created.')
+    expect(secondaries).toContain('Nous lisons vos réponses')
+    expect(secondaries).toContain('Nous avons fait 2 modifications dans GoodBarber')
+    expect(secondaries.at(-1)).toBe('Ceci est un exemple : aucune app réelle n’a été créée')
     // l'ancienne phrase quitte le DOM à l'image suivante (AnimatePresence) : on attend qu'il n'en reste qu'une
     await waitFor(() => expect(screen.getAllByTestId('scene-headline')).toHaveLength(1))
     expect(screen.getByTestId('scene-headline').closest('[aria-live="polite"]')).not.toBeNull()
@@ -245,7 +245,7 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     )
     const { router } = renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+    expect(screen.queryByText('Données de démo')).not.toBeInTheDocument()
     await fillAndCreate({ website: 'jardins-du-golfe.example', links: ['https://facebook.example/hotel'] })
 
     await waitFor(() => expect(router.state.location.search).toBe('?project=prj_demo&run=run_demo1'))
@@ -267,17 +267,17 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     expect(stream.url).toBe('/api/runs/run_demo1/events')
     const reviewIndex = DEMO_RUN_SCENARIO.findIndex((event) => event.type === 'review_required')
     act(() => stream.push(DEMO_RUN_SCENARIO.slice(0, reviewIndex + 1)))
-    fireEvent.click(await screen.findByRole('button', { name: 'Looks good' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'C’est bon' }))
     await waitFor(() => expect(calls.some((call) => call.url === '/api/runs/run_demo1/approve')))
     expect(calls.find((call) => call.url.endsWith('/approve'))).toEqual({ url: '/api/runs/run_demo1/approve', method: 'POST', body: { review_id: 'rev_sync1' } })
 
     act(() => stream.push(DEMO_RUN_SCENARIO.slice(reviewIndex + 1)))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre app est prête' })).toBeInTheDocument()
     // mode API : le lien d'aperçu (https) est proposé, dans un nouvel onglet
-    expect(screen.getByRole('link', { name: 'Open my app in GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
-    expect(screen.getByRole('link', { name: 'See how it was built' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
+    expect(screen.getByRole('link', { name: 'Ouvrir mon app dans GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
+    expect(screen.getByRole('link', { name: 'Voir comment elle a été construite' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
     // métriques lues sur GET /api/runs/{id}/scores
-    expect(await screen.findByRole('region', { name: 'App readiness' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Score de préparation' })).toBeInTheDocument()
     expect(calls.some((call) => call.url === '/api/runs/run_demo1/scores' && call.method === 'GET')).toBe(true)
   })
 
@@ -286,13 +286,13 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     renderApp('/generate', { source: 'api' })
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate({ name: 'Hôtel' })
-    expect(await screen.findByRole('alert')).toHaveTextContent('Automatic generation is not available yet on this server.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('La génération automatique n’est pas encore disponible sur ce serveur.')
     // le récapitulatif reste affiché, réponses conservées
-    expect(screen.getByRole('button', { name: /^Name: Hôtel/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Create my app' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Nom : Hôtel/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Créer mon app' })).toBeEnabled()
   })
 
-  it('échec du run : la scène se calme (fond figé), « Try again » ramène au formulaire pré-rempli', async () => {
+  it('échec du run : la scène se calme (fond figé), « Réessayer » ramène au formulaire pré-rempli', async () => {
     FakeEventSource.instances = []
     vi.stubGlobal('EventSource', FakeEventSource)
     vi.stubGlobal(
@@ -316,15 +316,15 @@ describe('génération en direct, mode API (routes provisoires)', () => {
         { ...last, seq: last.seq + 1, type: 'run_failed', node: 'crawl', message: 'Échec', data: {} },
       ]),
     )
-    expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
-    expect(screen.getByTestId('scene-secondary')).toHaveTextContent('Nothing was published.')
-    expect(screen.getByRole('link', { name: 'See what happened' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Un problème est survenu' })).toBeInTheDocument()
+    expect(screen.getByTestId('scene-secondary')).toHaveTextContent('Rien n’a été publié')
+    expect(screen.getByRole('link', { name: 'Voir ce qui s’est passé' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     // retour sur le récapitulatif, réponses conservées ; la ligne des liens ramène à l'étape, pastille comprise
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ready to create your app?' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Other links: facebook\.example\/hotel/ }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Prêt à créer votre app ?' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Autres liens : facebook\.example\/hotel/ }))
     expect(await screen.findByLabelText(stepTitle('links'))).toHaveValue('')
-    expect(within(screen.getByRole('list', { name: 'Links added' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
+    expect(within(screen.getByRole('list', { name: 'Liens ajoutés' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['facebook.example/hotel'])
   })
 })

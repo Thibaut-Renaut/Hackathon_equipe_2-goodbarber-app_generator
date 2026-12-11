@@ -32,14 +32,14 @@ describe('scène : beats', () => {
   it('phrases : chiffres seulement s’ils viennent des événements, sinon phrase générale', () => {
     const empty = progressAt(1).progress
     const context = { demo: true, previewAvailable: false }
-    expect(sceneCopy('research', empty, context)).toEqual({ headline: 'Looking for you online', secondary: 'Searching the web for your business' })
-    expect(sceneCopy('building', empty, context).secondary).toBe('Setting up your sections')
+    expect(sceneCopy('research', empty, context)).toEqual({ headline: 'Nous vous cherchons en ligne', secondary: 'Nous cherchons votre activité sur le web' })
+    expect(sceneCopy('building', empty, context).secondary).toBe('Nous préparons vos rubriques')
 
     const done = progressAt(DEMO_RUN_SCENARIO.length).progress
-    expect(sceneCopy('research', done, context).secondary).toMatch(/^We (noted \d+ facts? about you|read \d+ pages?)$/)
-    expect(sceneCopy('building', done, context).secondary).toBe('We made 2 changes in GoodBarber')
-    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Your app is ready', secondary: 'This is an example: no real app was created.' })
-    expect(sceneCopy('ready', done, { demo: false, previewAvailable: true }).secondary).toBe('It has been created in GoodBarber.')
+    expect(sceneCopy('research', done, context).secondary).toMatch(/^Nous avons (relevé \d+ informations? à votre sujet|lu \d+ pages?)$/)
+    expect(sceneCopy('building', done, context).secondary).toBe('Nous avons fait 2 modifications dans GoodBarber')
+    expect(sceneCopy('ready', done, context)).toEqual({ headline: 'Votre app est prête', secondary: 'Ceci est un exemple : aucune app réelle n’a été créée' })
+    expect(sceneCopy('ready', done, { demo: false, previewAvailable: true }).secondary).toBe('Elle a été créée dans GoodBarber')
   })
 
   it('pastilles de l’étape Research : domaines des sources retenues, sans les sources écartées', () => {
@@ -49,7 +49,7 @@ describe('scène : beats', () => {
     expect(chips).not.toContain('jardins-du-golfe-paris.example')
   })
 
-  it('nom montré à l’étape « Your info » : le nom saisi, sinon le domaine du site', () => {
+  it('nom montré à l’étape « Vos infos » : le nom saisi, sinon le domaine du site', () => {
     expect(introName('  Hôtel  ', null)).toBe('Hôtel')
     expect(introName('', 'https://www.hotel.example/')).toBe('hotel.example')
     expect(introName('', null)).toBeNull()

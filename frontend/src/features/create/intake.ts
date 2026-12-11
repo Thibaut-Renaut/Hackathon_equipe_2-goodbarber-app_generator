@@ -70,7 +70,7 @@ export function normalizeUrl(raw: string): string | null {
   return url.href
 }
 
-const INVALID_URL = 'Enter a valid web address.'
+const INVALID_URL = 'Saisissez une adresse web valide.'
 
 /** Erreurs du formulaire (aucune clé `form`, `description`, `website` et références vides si tout est valable). */
 export function validateIntake(form: IntakeForm): IntakeErrors {
@@ -88,19 +88,19 @@ export function validateIntake(form: IntakeForm): IntakeErrors {
     if (!raw.trim()) return
     const url = normalizeUrl(raw)
     if (!url) errors.references[index] = INVALID_URL
-    else if (seen.has(url)) errors.references[index] = 'This link is already in the form.'
+    else if (seen.has(url)) errors.references[index] = 'Ce lien est déjà dans le formulaire.'
     else seen.add(url)
   })
 
   const description = form.description.trim()
-  if (!description) errors.description = 'Tell us what your business does.'
-  else if (description.length < MIN_DESCRIPTION) errors.description = `Add a little more detail (at least ${MIN_DESCRIPTION} characters).`
+  if (!description) errors.description = 'Dites-nous ce que fait votre activité.'
+  else if (description.length < MIN_DESCRIPTION) errors.description = `Ajoutez un peu plus de détails (${MIN_DESCRIPTION} caractères minimum).`
   else if (form.description.length > INTAKE_LIMITS.maxDescription) {
-    errors.description = `Keep the description under ${INTAKE_LIMITS.maxDescription} characters.`
+    errors.description = `La description doit faire moins de ${INTAKE_LIMITS.maxDescription} caractères.`
   }
 
   const hasLink = Boolean(website) || form.references.some((raw) => raw.trim())
-  if (!form.name.trim() && !hasLink) errors.form = 'Add at least a name, a website or a link.'
+  if (!form.name.trim() && !hasLink) errors.form = 'Indiquez au moins un nom, un site web ou un lien.'
 
   return errors
 }

@@ -49,10 +49,10 @@ export interface RunScores {
 
 /** Libellés affichés (la page /generate est en anglais ; le backend donne les libellés français). */
 export const AXIS_LABELS: Record<AxisId, string> = {
-  visual_identity: 'Visual identity',
-  section_structure: 'Section structure',
-  content_quality: 'Content quality',
-  information_reliability: 'Information reliability',
+  visual_identity: 'Identité visuelle',
+  section_structure: 'Structure des rubriques',
+  content_quality: 'Qualité des contenus',
+  information_reliability: 'Fiabilité des informations',
   navigation: 'Navigation',
 }
 

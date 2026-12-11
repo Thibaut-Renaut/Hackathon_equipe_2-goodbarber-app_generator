@@ -77,7 +77,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
       data-handoff={reveal.handoff ? 'done' : 'pending'}
     >
       <GbPhoneFrame>
-        {props.unavailable ? <div className="gb-phone-unavailable">No app blueprint available</div> :
+        {props.unavailable ? <div className="gb-phone-unavailable">Aucun plan d’app disponible</div> :
         <div className="gb-asm" style={style}>
           <div className="gb-asm-app">
             <div className="gb-asm-layer" aria-hidden={reveal.handoff ? true : undefined} inert={reveal.handoff || undefined} data-testid="assembly-screen">
@@ -125,7 +125,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
                   )}
                 </div>
                 {!tabs && placed.length > 0 ? (
-                  <ul className="gb-asm-cards" aria-label="Your sections" data-testid="assembly-sections">
+                  <ul className="gb-asm-cards" aria-label="Vos rubriques" data-testid="assembly-sections">
                     {placed.map((section) => (
                       <SectionCard key={section.key} label={section.label} />
                     ))}
@@ -148,7 +148,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
               )}
 
               {tabs && (
-                <ul className="gb-asm-tabs" aria-label="Your sections" data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
+                <ul className="gb-asm-tabs" aria-label="Vos rubriques" data-testid="assembly-sections" style={{ background: navbarBg, color: navbarText }}>
                   {placed.slice(0, MAX_TABS).map((section, index) => {
                     return (
                       <m.li

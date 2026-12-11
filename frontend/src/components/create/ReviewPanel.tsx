@@ -11,11 +11,11 @@ export function ReviewPanel({ refs, blueprint, openReviews }: { refs: Record<str
   const blocking = items.filter(item => item.group === 'blocking')
   const information = items.filter(item => item.group === 'information')
   if (!blocking.length && !information.length) return null
-  return <section className="gb-to-review" aria-label="Before you publish">
-    <h2>Before you publish</h2>
+  return <section className="gb-to-review" aria-label="Avant de publier">
+    <h2>Avant de publier</h2>
     {blocking.length > 0 && <BlockingSection rows={blocking} />}
     {information.length > 0 && <details className="gb-review-group" data-group="information">
-      <summary><h3>Information to provide <span className="gb-review-count">({information.length})</span></h3></summary>
+      <summary><h3>Informations à fournir <span className="gb-review-count">({information.length})</span></h3></summary>
       <ReviewList rows={information} />
     </details>}
   </section>
@@ -24,13 +24,13 @@ export function ReviewPanel({ refs, blueprint, openReviews }: { refs: Record<str
 function BlockingSection({ rows }: { rows: ReviewItem[] }) {
   const [expanded, setExpanded] = useState(false)
   const id = useId()
-  const label = 'Must fix before publishing'
+  const label = 'À corriger avant de publier'
   return <section aria-labelledby={id} className="gb-review-group" data-group="blocking">
     <div className="gb-review-group-head">
       <h3 id={id}>{label}</h3>
       {rows.length > BLOCKING_VISIBLE && <button type="button" className="gb-text-button" aria-expanded={expanded} aria-controls={id + '-list'}
-        aria-label={`${expanded ? 'Show fewer' : 'Show more'} · ${label}`} onClick={() => setExpanded(!expanded)}>
-        {expanded ? 'Show less' : `+${rows.length - BLOCKING_VISIBLE} more`}
+        aria-label={`${expanded ? 'Afficher moins' : 'Afficher plus'} · ${label}`} onClick={() => setExpanded(!expanded)}>
+        {expanded ? 'Afficher moins' : `+${rows.length - BLOCKING_VISIBLE} de plus`}
       </button>}
     </div>
     <ReviewList id={id + '-list'} rows={expanded ? rows : rows.slice(0, BLOCKING_VISIBLE)} />

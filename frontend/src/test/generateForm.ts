@@ -6,7 +6,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { expect } from 'vitest'
 import { FORM_STEPS, type StepId } from '../features/create/steps'
 
-export const DESCRIPTION = 'A seaside hotel with a pool and a restaurant'
+export const DESCRIPTION = 'Un hôtel en bord de mer avec piscine et restaurant'
 
 export const stepTitle = (id: StepId) => FORM_STEPS.find((step) => step.id === id)!.title
 
@@ -45,7 +45,7 @@ export async function fillForm({ name = 'Hôtel', description = DESCRIPTION, web
   await answer('website', website)
   for (const link of links) await answer('links', link)
   await answer('links', '')
-  return screen.findByRole('button', { name: 'Create my app' })
+  return screen.findByRole('button', { name: 'Créer mon app' })
 }
 
 /** Remplit le formulaire puis lance la génération. */

@@ -99,8 +99,8 @@ describe('assemblage : données (fonctions pures)', () => {
     const run = deriveRunState(DEMO_RUN_SCENARIO)
     const cards = sourceCards(run.liveSources, fixtures.sourceRegistry as never)
     expect(cards.map((card) => [card.domain, card.typeLabel])).toEqual([
-      ['jardins-du-golfe.example', 'Website'],
-      ['data.corsica', 'Open data'],
+      ['jardins-du-golfe.example', 'Site web'],
+      ['data.corsica', 'Données ouvertes'],
     ])
     const extra = sourceCards(
       [liveSource('a', 'www.a.example'), liveSource('b', 'a.example'), liveSource('c', 'c.example', { status: 'rejected' }), liveSource('d', undefined), liveSource('e', 'e.example', { sourceType: 'other' })],
@@ -279,7 +279,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     const device = await screen.findByTestId('scene-phone')
     expect(within(device).getByTestId('gb-phone-frame')).toBeInTheDocument()
 
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     // la carte de validation est sous le texte de la scène, jamais sur le téléphone (déjà assemblé : le BlueprintPhone a pris le relais)
     expect(screen.getByTestId('scene-phone')).not.toContainElement(card)
     expect(card.closest('.gb-scene-below')!.parentElement).toHaveClass('gb-scene-copy')
@@ -294,7 +294,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     expect(recorder.seen.maxChips).toBeLessThanOrEqual(MAX_SOURCE_CARDS)
     // charte : pastilles de brand_design, puis couleurs et police du thème dans le téléphone
     expect([...recorder.seen.swatches]).toEqual(['#1F5E4B', '#FAF7F2', '#222222'])
-    expect([...recorder.seen.fonts]).toEqual(['FontPlayfair Display'])
+    expect([...recorder.seen.fonts]).toEqual(['PolicePlayfair Display'])
     const assembled = screen.getByTestId('scene-phone').querySelector<HTMLElement>('.gb-asm')!
     expect(assembled.style.getPropertyValue('--bp-primary')).toBe('#1F5E4B')
     expect(assembled.style.getPropertyValue('--bp-font-heading')).toBe('"Playfair Display", serif')
@@ -312,17 +312,17 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     expect(screen.queryByTestId('assembly-image')).not.toBeInTheDocument()
     expect(within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })).toHaveAttribute('src', '/gb-demo/hero.webp')
     // résumé textuel pour les lecteurs d'écran (les éléments animés sont décoratifs)
-    expect(screen.getByTestId('assembly-summary')).toHaveTextContent('2 sources found. Colors and font applied')
+    expect(screen.getByTestId('assembly-summary')).toHaveTextContent('2 sources trouvées. Couleurs et police appliquées')
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Looks good' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your app is ready' })).toBeInTheDocument()
+    fireEvent.click(within(card).getByRole('button', { name: 'C’est bon' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre app est prête' })).toBeInTheDocument()
     recorder.stop()
     // opérations GoodBarber réelles : comptées dans la ligne secondaire seulement (plus d'indicateur dans le téléphone)
     expect(screen.queryByTestId('sync-indicator')).toBeNull()
     // fin : téléphone mis en valeur, deux actions
     expect(screen.getByTestId('scene-phone')).toHaveClass('is-highlighted')
-    expect(screen.getByRole('button', { name: 'Open my app in GoodBarber' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'See how it was built' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ouvrir mon app dans GoodBarber' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Voir comment elle a été construite' })).toBeInTheDocument()
     // les cartes de sources se sont effacées quand la construction a commencé
     expect(screen.queryAllByTestId('source-chip')).toHaveLength(0)
     // aucun champ e-mail, jamais
@@ -344,7 +344,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     renderApp('/generate?replay=x1')
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate({ name: 'Hôtel' })
-    expect(await screen.findByTestId('long-wait')).toHaveTextContent('This can take a few minutes. Your app keeps building, you can leave this tab open.')
+    expect(await screen.findByTestId('long-wait')).toHaveTextContent('Cela peut prendre quelques minutes. La construction continue, vous pouvez laisser cet onglet ouvert.')
     expect(document.querySelector('input[type="email"]')).toBeInTheDocument()
   })
 })
@@ -431,7 +431,7 @@ describe('génération en mode API', () => {
   it('artefacts non servis : ni pastilles, ni logo, ni phrase, ni relais ; aucune erreur, le nom reste en texte', async () => {
     const stream = await startApiRun([])
     act(() => stream.push(until('review_required')))
-    expect(await screen.findByRole('region', { name: 'Your app is ready for review' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' })).toBeInTheDocument()
     expect(screen.queryAllByTestId('swatch')).toHaveLength(0)
     expect(screen.queryByTestId('font-name')).not.toBeInTheDocument()
     expect(screen.queryByTestId('assembly-logo')).not.toBeInTheDocument()
@@ -444,7 +444,7 @@ describe('génération en mode API', () => {
   it('logo servi : posé dans le header (texte alternatif de l’inventaire), gardé par le BlueprintPhone au relais ; échec de chargement : nom seul', async () => {
     const stream = await startApiRun(Object.keys(ARTIFACTS))
     act(() => stream.push(until('review_required')))
-    await screen.findByRole('region', { name: 'Your app is ready for review' })
+    await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' })
     const logo = await screen.findByTestId('assembly-logo')
     expect(logo).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_logo')
     expect(logo).toHaveAttribute('alt', 'Les Jardins du Golfe')
@@ -459,7 +459,7 @@ describe('génération en mode API', () => {
   it('images : servies par la route d’assets, posées à leur place ; une image en erreur n’apparaît pas, sans erreur', async () => {
     const stream = await startApiRun(Object.keys(ARTIFACTS))
     act(() => stream.push(until('review_required')))
-    await screen.findByRole('region', { name: 'Your app is ready for review' })
+    await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' })
     const real = within(screen.getByTestId('real-phone')).getByRole('img', { name: "Vue sur le golfe d'Ajaccio" })
     expect(real).toHaveAttribute('src', '/api/projects/prj_demo/assets/asset_hero')
   })
@@ -484,7 +484,7 @@ describe('scénario « photos » (mode Exemples par défaut)', () => {
     const create = await fillForm({ name: 'Hôtel Les Jardins du Golfe' })
     const recorder = recordScene()
     fireEvent.click(create)
-    await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     recorder.stop()
 
     // vignettes : en-tête, 3 images des contenus d'accueil, 1 image de rubrique (Chambres)
@@ -519,7 +519,7 @@ describe('scénario « photos » (mode Exemples par défaut)', () => {
     renderApp('/generate?replay=instant')
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate()
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' }, { timeout: 5000 })
     await waitFor(() => expect(card).toHaveFocus())
     const call = focus.mock.contexts.findIndex((element) => element === card)
     expect(focus.mock.calls[call]).toEqual([{ preventScroll: true }])
@@ -600,7 +600,7 @@ describe('image en erreur', () => {
       renderApp('/generate?replay=instant')
       await screen.findByRole('heading', { level: 1 })
       await fillAndCreate()
-      await screen.findByRole('region', { name: 'Your app is ready for review' })
+      await screen.findByRole('region', { name: 'Votre app est prête à être vérifiée' })
       expect(screen.queryByTestId('assembly-image')).not.toBeInTheDocument()
       expect(screen.queryByTestId('image-thumbs')).not.toBeInTheDocument()
       expect(screen.getByTestId('scene-phone').querySelector('.gb-asm-skel.gb-asm-hero')).toBeInTheDocument()

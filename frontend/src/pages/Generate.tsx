@@ -53,7 +53,7 @@ export default function GeneratePage() {
     staleTime: Infinity,
   })
   if (!recorded) return <Generate />
-  if (!recording.data) return <p role="status">{recording.isError ? 'The recorded run could not be loaded.' : 'Loading recorded run…'}</p>
+  if (!recording.data) return <p role="status">{recording.isError ? 'La génération enregistrée n’a pas pu être chargée.' : 'Chargement de la génération enregistrée…'}</p>
   return (
     <DataSourceProvider initial="fixtures">
       <RecordedRunContext.Provider value={recording.data}><Generate key={recording.data.run.run_id} /></RecordedRunContext.Provider>
@@ -140,12 +140,12 @@ function Generate() {
             right={
               <div className="gb-gen-header-right">
                 {source === 'fixtures' && (
-                  <span className="gb-demo-badge" title="This page replays an example: no real app is created.">
-                    Demo data
+                  <span className="gb-demo-badge" title="Cette page rejoue un exemple : aucune app réelle n’est créée.">
+                    Données de démo
                   </span>
                 )}
                 <Link className="gb-back" to="/">
-                  ← Back to templates
+                  ← Retour aux modèles
                 </Link>
               </div>
             }
@@ -216,7 +216,7 @@ function SceneEnter({ children }: { children: ReactNode }) {
 }
 
 function launchErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'not_found') return 'Automatic generation is not available yet on this server.'
-  if (error instanceof ApiError && error.code === 'provider_error') return 'We could not reach our service. Check your connection.'
-  return 'We could not start the generation. Please try again.'
+  if (error instanceof ApiError && error.code === 'not_found') return 'La génération automatique n’est pas encore disponible sur ce serveur.'
+  if (error instanceof ApiError && error.code === 'provider_error') return 'Notre service est injoignable. Vérifiez votre connexion.'
+  return 'La génération n’a pas pu démarrer. Réessayez.'
 }
