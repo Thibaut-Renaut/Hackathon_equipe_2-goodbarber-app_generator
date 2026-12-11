@@ -13,7 +13,7 @@ import photosBlueprint from './demo-photos/app-blueprint.json'
 import photosInventory from './demo-photos/asset-inventory.json'
 import photosContent from './demo-photos/content-package.json'
 
-export type ExampleScenarioId = 'photos' | 'original'
+export type ExampleScenarioId = 'photos' | 'original' | 'corsica-ferries-final'
 
 export const EXAMPLE_SCENARIO_STORAGE_KEY = 'studio.exampleScenario'
 
@@ -24,9 +24,10 @@ function readInitial(): ExampleScenarioId {
       window.localStorage.setItem(EXAMPLE_SCENARIO_STORAGE_KEY, fromUrl)
       return fromUrl
     }
-    return window.localStorage.getItem(EXAMPLE_SCENARIO_STORAGE_KEY) === 'original' ? 'original' : 'photos'
+    const stored = window.localStorage.getItem(EXAMPLE_SCENARIO_STORAGE_KEY)
+    return stored === 'original' || stored === 'photos' ? stored : 'corsica-ferries-final'
   } catch {
-    return 'photos'
+    return 'corsica-ferries-final'
   }
 }
 
@@ -43,5 +44,5 @@ const PHOTOS: Fixtures = {
 
 /** Données d'exemple du scénario courant. */
 export function exampleFixtures(): Fixtures {
-  return EXAMPLE_SCENARIO.current === 'photos' ? PHOTOS : fixtures
+  return EXAMPLE_SCENARIO.current === 'original' ? fixtures : PHOTOS
 }

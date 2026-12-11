@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
-import { useRunScores } from '../../api/scores'
+import { useRecordedRun } from '../../data/recordedRun'
 import { useDataSource } from '../../data/DataSourceContext'
 import { useRunContext } from '../../data/runContext'
 import { findFontAsset, resolveBlueprint, type InventoryAsset } from '../../features/blueprint/resolve'
@@ -43,6 +43,10 @@ export interface GenerationSceneProps {
   onTryAgain: () => void
   /** Force l'effet cannelé du fond (true) ou son repli (false) ; par défaut : détection. */
   fluted?: boolean
+  skipAssembly?: boolean
+  partialSummary?: boolean
+  captureCount?: number
+  openReviews?: string[]
 }
 
 const EASE_OUT: Transition['ease'] = [0.22, 1, 0.36, 1]
@@ -83,7 +87,8 @@ function useBlueprintPhoneChunk(wanted: boolean): ChunkState {
  */
 export function GenerationScene(props: GenerationSceneProps) {
   const { progress, sources, blueprint, blueprintRef, latestArtifacts, introName, syncCount, demo, runId, onRelease, previewUrl, studioLink, onTryAgain, fluted } = props
-  const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs)
+  const recording = useRecordedRun()
+  const beat = usePacedBeats(targetBeat(progress), 'info', demo ? SCENE_PACING.minBeatMs : SCENE_PACING.liveMinBeatMs, props.skipAssembly)
   const reduce = useReducedMotion() ?? false
   const { source } = useDataSource()
   const { projectId } = useRunContext()
@@ -93,7 +98,12 @@ export function GenerationScene(props: GenerationSceneProps) {
   const stepIndex = failed ? -1 : beatStepIndex(beat)
   const shownStep = failed ? progress.currentIndex : stepIndex
   const link = demo ? null : previewUrl
-  const copy = sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
+  const showSummary = ready || props.partialSummary
+  const copy = props.partialSummary
+    ? { headline: 'Partial run summary', secondary: 'This recording stopped before the app was built.' }
+    : ready && recording
+      ? { headline: 'Your app is ready', secondary: 'Recorded generation for ' + (blueprint?.app_identity.name ?? 'this app') + '.' }
+      : sceneCopy(beat, progress, { demo, previewAvailable: Boolean(link) })
 
   // artefacts annoncés (lus seulement après leur artifact_created, à la version annoncée)
   const brand = useArtifactRef<BrandDesign>(latestArtifacts.brand_design ?? null)
@@ -154,7 +164,7 @@ export function GenerationScene(props: GenerationSceneProps) {
   const landed = data.images.findIndex((image) => fates[image.key]?.kind !== 'placed' && fates[image.key]?.kind !== 'skipped')
   const imagesLanded = landed === -1 ? data.images.length : landed
   const gates = { stepIndex, phoneReady, imagesSettled, imagesLanded }
-  const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs)
+  const reveal = useAssemblyReveal(data, gates, demo ? ASSEMBLY_PACING.demoGapMs : ASSEMBLY_PACING.liveGapMs, props.skipAssembly)
   useImageFates(sceneRef, data.images, reveal.imagesPlaced, reduce, fatesState)
   // la carte de validation (à côté du téléphone) attend la fin de l'assemblage
   // (relais fait, ou plus rien à montrer ni à charger : données absentes, code du BlueprintPhone indisponible)
@@ -171,10 +181,6 @@ export function GenerationScene(props: GenerationSceneProps) {
 
   const longWait = useLongWait(!ready && !failed && beat !== 'review')
 
-  // métriques (ADR-090) : une fois l'app prête, le téléphone glisse à droite et les scores s'affichent à gauche
-  const scores = useRunScores(runId, latestArtifacts.qa_report ?? null).data ?? null
-  const showScores = ready && scores !== null
-
   const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
   const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)
   const summaries = [sourcesSummary(reveal.sources), themeSummary(reveal)].filter(Boolean).join('. ')
@@ -187,7 +193,7 @@ export function GenerationScene(props: GenerationSceneProps) {
       <FlightLayer images={data.images} fates={fates} />
       <AuroraBackground tone={toneOf(shownStep)} paused={failed} fluted={fluted} />
       <LayoutGroup>
-        <div className={['gb-scene-stage', showScores ? 'has-scores' : ''].filter(Boolean).join(' ')}>
+        <div className={['gb-scene-stage', showSummary ? 'has-scores' : ''].filter(Boolean).join(' ')}>
           <m.div layout="position" transition={spring} className="gb-scene-copy">
             <div aria-live="polite" aria-atomic="true">
               <div className="gb-scene-stack">
@@ -248,11 +254,9 @@ export function GenerationScene(props: GenerationSceneProps) {
               </AnimatePresence>
             </div>
 
-            <AnimatePresence>{showScores && <ScoresPanel key="scores" scores={scores} delay={reduce ? 0 : 0.45} />}</AnimatePresence>
-
             <AnimatePresence>
-              {ready && (
-                <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
+              {showSummary && (
+                <m.div key="ready" className="gb-scene-actions" initial={props.skipAssembly ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
                   {link ? (
                     <a className="gb-next" href={link} target="_blank" rel="noopener noreferrer">
                       Open my app in GoodBarber
@@ -262,17 +266,17 @@ export function GenerationScene(props: GenerationSceneProps) {
                       Open my app in GoodBarber
                     </button>
                   )}
-                  <Link className="gb-link" to={studioLink}>
-                    See how it was built
-                  </Link>
+                  {!props.partialSummary && (recording
+                    ? <a className="gb-link" href="?examples=corsica-ferries-final&amp;replay=x4">Replay assembly</a>
+                    : <Link className="gb-link" to={studioLink}>See how it was built</Link>)}
                   {!link && (
                     <span id="gb-open-why" hidden>
-                      {demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
+                      {recording ? 'This recording has no preview link.' : demo ? 'This is an example: no real app was created.' : 'The preview link is not available yet.'}
                     </span>
                   )}
                 </m.div>
               )}
-              {failed && (
+              {failed && !props.partialSummary && (
                 <m.div key="failed" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={fade}>
                   <button type="button" className="gb-next" onClick={onTryAgain}>
                     Try again
@@ -283,6 +287,7 @@ export function GenerationScene(props: GenerationSceneProps) {
                 </m.div>
               )}
             </AnimatePresence>
+            {showSummary && <ScoresPanel refs={latestArtifacts} blueprint={blueprint} captureCount={props.captureCount} openReviews={props.openReviews} immediate={props.skipAssembly} />}
           </m.div>
 
           <m.div layout="position" transition={spring} className="gb-scene-center">
@@ -297,6 +302,7 @@ export function GenerationScene(props: GenerationSceneProps) {
               highlighted={ready}
               imageSrc={srcOf}
               imageFates={fates}
+              unavailable={props.partialSummary}
             />
           </m.div>
 

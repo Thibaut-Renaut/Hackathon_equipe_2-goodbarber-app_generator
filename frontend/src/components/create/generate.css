@@ -1022,127 +1022,69 @@
   font-size: 16px;
 }
 
-/* ——— Métriques de l'app prête (ADR-090) : le téléphone glisse à droite, les scores à gauche ———
-   Grand écran seulement : la grille passe à 2 colonnes (texte + scores | téléphone) ; le glissement est une
-   animation de layout de motion (transform). Petit écran : rien ne change, la carte suit le texte. */
+/* Final summary. The phone keeps its central grid track on desktop. */
 @media (min-width: 1024px) and (min-aspect-ratio: 1001/1000) {
-  .gb-create.gb-gen .gb-scene-stage.has-scores {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(56px, 7vw, 120px);
+  .gb-create.gb-gen .has-scores .gb-scene-copy {
+    display: flex;
+    flex-direction: column;
+    max-width: 435px;
+    max-height: 100%;
+    min-height: 0;
   }
-  .gb-create.gb-gen .gb-scene-stage.has-scores .gb-scene-copy {
-    max-width: 420px;
+  .gb-create.gb-gen .has-scores .gb-scene-actions {
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
   }
-  .gb-create.gb-gen .gb-scene-stage.has-scores .gb-scene-center {
-    justify-self: start;
-  }
-  .gb-create.gb-gen .gb-scene-stage.has-scores .gb-scene-side {
-    display: none;
+  .gb-create.gb-gen .has-scores .gb-scene-dots-wrap { margin-top: 12px; }
+  .gb-create.gb-gen .has-scores .gb-scene-side { visibility: hidden; }
+  .gb-create.gb-gen .gb-scores {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }
 .gb-create.gb-gen .gb-scores {
-  margin-top: 28px;
-  padding: 22px 24px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 24px 60px -20px rgba(28, 42, 57, 0.35);
+  margin-top: 18px;
+  padding: clamp(14px, 1.4vw, 22px);
+  border: 1px solid rgba(28, 42, 57, .12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 14px 42px -26px rgba(28, 42, 57, .35);
   color: var(--gb-ink);
   text-align: left;
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-}
-.gb-create.gb-gen .gb-scores-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(28, 42, 57, 0.08);
-}
-.gb-create.gb-gen .gb-scores-title {
-  margin: 0;
-  color: var(--gb-text-soft);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.gb-create.gb-gen .gb-scores-total {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.gb-create.gb-gen .gb-scores-total-value {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.gb-create.gb-gen .gb-scores-total-max {
-  color: var(--gb-text-soft);
-  font-size: 15px;
-  font-weight: 600;
-}
-.gb-create.gb-gen .gb-scores-axes {
-  display: grid;
-  gap: 12px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.gb-create.gb-gen .gb-scores-axis {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px 30px;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  line-height: 1.3;
-}
-.gb-create.gb-gen .gb-scores-axis-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.gb-create.gb-gen .gb-scores-bar {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: rgba(28, 42, 57, 0.1);
-}
-.gb-create.gb-gen .gb-scores-bar-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 99px;
-  background: var(--gb-coral);
-  transform-origin: left center;
-}
-.gb-create.gb-gen .gb-scores-axis-value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.gb-create.gb-gen .gb-scores-note {
-  margin: 16px 0 0;
-  color: var(--gb-text-soft);
   font-size: 13px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-@media (max-height: 720px) {
-  .gb-create.gb-gen .gb-scores {
-    margin-top: 18px;
-    padding: 16px 20px 14px;
-  }
-  .gb-create.gb-gen .gb-scores-axes {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .gb-create.gb-gen .gb-scores-total-value {
-    font-size: 32px;
-  }
+.gb-create.gb-gen .gb-score-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.gb-create.gb-gen .gb-scores h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.gb-create.gb-gen .gb-scores h3 { margin: 10px 0 4px; font-size: 13px; font-weight: 700; }
+.gb-create.gb-gen .gb-score-pair p { margin: 4px 0 0; color: var(--gb-text-soft); }
+.gb-create.gb-gen .gb-scores .gb-score-value { display: flex; align-items: baseline; min-height: 35px; color: var(--gb-ink); font-size: 31px; font-weight: 700; line-height: 1.18; }
+.gb-create.gb-gen .gb-score-value small { margin: auto 0; font-size: 14px; }
+.gb-create.gb-gen .gb-scores details, .gb-create.gb-gen .gb-to-review { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(28, 42, 57, .14); }
+.gb-create.gb-gen .gb-scores summary { width: fit-content; color: var(--gb-ink); font-weight: 650; cursor: pointer; }
+.gb-create.gb-gen .gb-scores summary:focus-visible, .gb-create.gb-gen .gb-scores:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gb-create.gb-gen .gb-scores ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.gb-create.gb-gen .gb-score-detail li, .gb-create.gb-gen .gb-run-details dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.gb-create.gb-gen .gb-scores dl { margin: 8px 0 0; }
+.gb-create.gb-gen .gb-scores dd { margin: 0; text-align: right; font-weight: 650; }
+.gb-create.gb-gen .gb-to-review h2 span { color: var(--gb-text-soft); font-size: 13px; font-weight: 500; }
+.gb-create.gb-gen .gb-to-review li { padding: 4px 0; }
+.gb-create.gb-gen .gb-review-blocking { color: #983d35; }
+.gb-create.gb-gen .gb-to-review [data-origin] { margin-left: 5px; }
+.gb-create.gb-gen .gb-to-review details { padding: 0; border: 0; }
+.gb-create.gb-gen .gb-phone-unavailable { display: grid; height: 100%; place-content: center; padding: 25px; background: #fafafa; color: var(--gb-text-soft); text-align: center; }
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .gb-create.gb-gen .has-scores .gb-scene-actions { order: 2; margin-top: 0; }
+  .gb-create.gb-gen .has-scores .gb-scores { order: 3; }
+  .gb-create.gb-gen .has-scores .gb-scene-side { display: none; }
 }
 
 /* ——— Fond aurore (adapté d'Aurora Hero, Vengeance UI, MIT : voir AuroraBackground.tsx) ——— */

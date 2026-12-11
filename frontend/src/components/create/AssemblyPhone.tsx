@@ -32,6 +32,7 @@ export interface AssemblyPhoneProps {
   imageSrc: (asset: InventoryAsset) => string | null
   /** Images posées (P10G) : à la position exacte qu'elles ont dans le BlueprintPhone. */
   imageFates: Record<string, ImageFate>
+  unavailable?: boolean
 }
 
 /**
@@ -75,6 +76,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
       data-handoff={reveal.handoff ? 'done' : 'pending'}
     >
       <DeviceIphone>
+        {props.unavailable ? <div className="gb-phone-unavailable">No app blueprint available</div> :
         <div className="gb-asm" style={style}>
           <IphoneStatusBar background={navbarBg} color={navbarText} right={<SyncIndicator count={data.syncCount} />} />
           <div className="gb-asm-app">
@@ -185,7 +187,7 @@ export function AssemblyPhone(props: AssemblyPhoneProps) {
           <div className="gb-asm-home-indicator" style={{ background: tabs ? navbarBg : (theme?.roles.background ?? '#ffffff') }} aria-hidden="true">
             <span />
           </div>
-        </div>
+        </div>}
       </DeviceIphone>
     </m.div>
   )

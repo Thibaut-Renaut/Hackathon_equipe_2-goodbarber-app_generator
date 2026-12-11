@@ -9,19 +9,21 @@ export interface OriginBadgeProps {
   /** Version compacte (icône seule, libellé dans le nom accessible et l'info-bulle) : aperçu du téléphone. */
   compact?: boolean
   className?: string
+  /** English label on the customer-facing generation page. */
+  englishLabel?: string
 }
 
 /**
  * Origine d'une information : icône + libellé court + couleur (jamais la couleur seule).
  * Nom accessible explicite (« Origine : Observé ») ; focalisable pour ouvrir l'explication au clavier.
  */
-export function OriginBadge({ origin, plain = false, compact = false, className }: OriginBadgeProps) {
+export function OriginBadge({ origin, plain = false, compact = false, className, englishLabel }: OriginBadgeProps) {
   const meta = ORIGIN_META[origin]
   const Icon = meta.icon
   const badge = (
     <span
       role="img"
-      aria-label={`Origine : ${meta.label}`}
+      aria-label={englishLabel ? `Origin: ${englishLabel}` : `Origine : ${meta.label}`}
       tabIndex={plain ? undefined : 0}
       data-origin={origin}
       className={cn(
@@ -32,7 +34,7 @@ export function OriginBadge({ origin, plain = false, compact = false, className 
       )}
     >
       <Icon aria-hidden="true" size="1.1em" weight="bold" />
-      {!compact && meta.label}
+      {!compact && (englishLabel ?? meta.label)}
     </span>
   )
   const description = compact ? `${meta.label} : ${meta.description}` : meta.description

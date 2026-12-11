@@ -127,6 +127,7 @@ describe('scène de génération, mode Exemples', () => {
 
     // le rejeu s'arrête sur la validation humaine : la carte apparaît et prend le focus
     const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
+    expect(screen.queryByTestId('scores-panel')).not.toBeInTheDocument()
     await waitFor(() => expect(card).toHaveFocus())
     expect(screen.getByRole('heading', { level: 1, name: 'Take a look at your app' })).toBeInTheDocument()
     expect(screen.getByTestId('scene-step')).toHaveTextContent('Step 4 of 5: Building')
@@ -155,9 +156,9 @@ describe('scène de génération, mode Exemples', () => {
     const open = screen.getByRole('button', { name: 'Open my app in GoodBarber' })
     expect(open).toBeDisabled()
     expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
-    // métriques (ADR-090) : à gauche du téléphone, avant « Open my app in GoodBarber »
+    // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
     const scores = await screen.findByRole('region', { name: 'App readiness' })
-    expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${Math.round(fixtures.qaReport.readiness_score!)}/100`)
+    expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${fixtures.qaReport.readiness_score}/100`)
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
       'visual_identity',
       'section_structure',
@@ -166,7 +167,7 @@ describe('scène de génération, mode Exemples', () => {
       'navigation',
     ])
     expect(within(scores).getByText('Visual identity')).toBeInTheDocument()
-    expect(scores.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(open.compareDocumentPosition(scores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(document.querySelector('.gb-scene-stage')).toHaveClass('has-scores')
 
     fireEvent.click(screen.getByRole('link', { name: 'See how it was built' }))

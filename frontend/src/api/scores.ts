@@ -63,7 +63,8 @@ function brief(check: Check): ScoreCheck {
 /** Même vue que `scores_view` côté backend, à partir d'un qa-report complet. */
 export function scoresFromReport(report: QaReport, runId: string, projectId: string, ref: string | null): RunScores {
   const byId = new Map(report.checks.map((check) => [check.check_id, check]))
-  const inAxes = new Set(report.axis_scores.flatMap((axis) => axis.check_ids))
+  const axes = report.axis_scores ?? []
+  const inAxes = new Set(axes.flatMap((axis) => axis.check_ids))
   return {
     run_id: runId,
     project_id: projectId,
@@ -72,7 +73,7 @@ export function scoresFromReport(report: QaReport, runId: string, projectId: str
     qa_report_ref: ref,
     readiness_score: report.readiness_score ?? null,
     overall_status: report.overall_status,
-    axes: report.axis_scores.map((axis) => ({
+    axes: axes.map((axis) => ({
       ...axis,
       checks: axis.check_ids.flatMap((id) => {
         const check = byId.get(id)
@@ -95,7 +96,7 @@ export function useRunScores(runId: string | null, qaReportRef: string | null) {
       source === 'fixtures'
         ? Promise.resolve(scoresFromReport(fixtures.qaReport, runId ?? fixtures.qaReport.run_id, fixtures.qaReport.project_id, qaReportRef))
         : apiGet<RunScores>(endpoints.runScores(runId!), { signal }),
-    select: (scores) => (scores.available && scores.axes ? scores : null),
+    select: (scores) => (scores.available ? scores : null),
     // mode Exemples : pas toujours de run dans l'adresse ; la fixture suffit dès que le rapport est annoncé
     enabled: Boolean(qaReportRef && (source === 'fixtures' || runId)),
     retry: shouldRetry,

@@ -7,7 +7,7 @@ import { beatsBetween, SCENE_PACING, type SceneBeat } from './scene'
  * `SCENE_PACING.liveMinBeatMs`, 600 ms, simple délai de lisibilité de la phrase). Les étapes sautées par un lot d'événements sont
  * rejouées dans l'ordre ; un échec remplace ce qui reste en file. Purement visuel : le run n'est jamais ralenti.
  */
-export function usePacedBeats(target: SceneBeat, initial: SceneBeat = 'info', minMs: number = SCENE_PACING.minBeatMs): SceneBeat {
+export function usePacedBeats(target: SceneBeat, initial: SceneBeat = 'info', minMs: number = SCENE_PACING.minBeatMs, instant = false): SceneBeat {
   const [shown, setShown] = useState<SceneBeat>(initial)
   const queue = useRef<SceneBeat[]>([])
   const lastQueued = useRef<SceneBeat>(initial)
@@ -20,12 +20,12 @@ export function usePacedBeats(target: SceneBeat, initial: SceneBeat = 'info', mi
   }, [])
 
   useEffect(() => {
-    if (target === lastQueued.current) return
+    if (instant || target === lastQueued.current) return
     const added = beatsBetween(lastQueued.current, target)
     queue.current = target === 'failed' ? added : [...queue.current, ...added]
     lastQueued.current = target
     setVersion((value) => value + 1)
-  }, [target])
+  }, [target, instant])
 
   useEffect(() => {
     if (queue.current.length === 0) return
@@ -40,5 +40,5 @@ export function usePacedBeats(target: SceneBeat, initial: SceneBeat = 'info', mi
     return () => clearTimeout(timer)
   }, [version, minMs])
 
-  return shown
+  return instant ? target : shown
 }

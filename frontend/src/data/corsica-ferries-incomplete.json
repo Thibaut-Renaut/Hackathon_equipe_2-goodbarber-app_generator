@@ -1,0 +1,130 @@
+{
+  "run": {
+    "run_id": "run_01M9HGJ44ZN4MMS6C7B7A3K4HP",
+    "project_id": "prj_01M9HGJ42WZX0WKNZYGY89A3XY",
+    "status": "stopped"
+  },
+  "schema_version": "2.0.0",
+  "events": [
+    {
+      "seq": 59,
+      "ts": "2026-12-11T02:59:55.831785Z",
+      "type": "artifact_created",
+      "node": "crawl",
+      "message": "Artefact source_registry:v2",
+      "artifact_ref": "source_registry:v2"
+    },
+    {
+      "seq": 70,
+      "ts": "2026-12-11T03:00:07.898269Z",
+      "type": "artifact_created",
+      "node": "brand_extraction",
+      "message": "Artefact brand_design:v1",
+      "artifact_ref": "brand_design:v1"
+    },
+    {
+      "seq": 123,
+      "ts": "2026-12-11T03:03:00.511745Z",
+      "type": "run_failed",
+      "node": "pipeline",
+      "message": "Extraction sémantique en échec sur toutes les pages",
+      "data": {
+        "code": "invalid_llm_output"
+      }
+    }
+  ],
+  "artifacts": {
+    "source_registry:v2": {
+      "coverage": {
+        "qualified": 9
+      },
+      "sources": []
+    },
+    "brand_design:v1": {
+      "mobile_theme": {
+        "colors": {
+          "primary": {
+            "value": "#FFED00",
+            "origin": "observed",
+            "based_on_token": "button-bg",
+            "reason": null
+          },
+          "background": {
+            "value": "#FFFFFF",
+            "origin": "observed",
+            "based_on_token": "body-bg",
+            "reason": null
+          },
+          "text": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "body-text",
+            "reason": null
+          },
+          "navbar_bg": {
+            "value": "#FFED00",
+            "origin": "observed",
+            "based_on_token": "header-bg",
+            "reason": null
+          },
+          "navbar_text": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "header-text",
+            "reason": null
+          },
+          "text_on_primary": {
+            "value": "#252B6A",
+            "origin": "observed",
+            "based_on_token": "header-text",
+            "reason": null
+          }
+        },
+        "fonts": {
+          "heading": {
+            "family": "Montserrat",
+            "origin": "observed",
+            "fallback": null,
+            "reason": null
+          },
+          "body": {
+            "family": "Montserrat",
+            "origin": "observed",
+            "fallback": null,
+            "reason": null
+          }
+        },
+        "corner_style": "unknown",
+        "photo_style": null,
+        "style_keywords": [],
+        "contrast_checks": [
+          {
+            "foreground": "text",
+            "background": "background",
+            "ratio": 12.87,
+            "passes_aa": true
+          },
+          {
+            "foreground": "text_on_primary",
+            "background": "primary",
+            "ratio": 10.64,
+            "passes_aa": true
+          },
+          {
+            "foreground": "navbar_text",
+            "background": "navbar_bg",
+            "ratio": 10.64,
+            "passes_aa": true
+          }
+        ]
+      },
+      "logos": {
+        "primary_logo_ref": "asset_01M9HGP0Z6JDRXD7ASGPQMKT4T"
+      }
+    }
+  },
+  "factCount": 63,
+  "scores": {
+    "available": false
+  }
+}
