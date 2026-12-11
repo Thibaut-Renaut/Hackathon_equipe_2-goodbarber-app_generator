@@ -4,14 +4,17 @@
  * sans glissement ; l'assemblage reste complet (simples fondus) ; images posées en fondu, sans vol.
  */
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
 import { ONE_STEP } from '../features/create/stage'
 import { fillAndCreate, pressEnter, stepTitle } from './generateForm'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
 import { stubPhoneLayout } from './phoneLayout'
 import { EXAMPLE_SCENARIO } from '../data/exampleScenario'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.generate)
 
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
 

@@ -1,7 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { renderApp } from './render'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { renderApp, preload } from './render'
 import { setViewportWidth } from './setup'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 describe('StudioLayout', () => {
   it('affiche les 3 colonnes côte à côte à 1920 px', async () => {

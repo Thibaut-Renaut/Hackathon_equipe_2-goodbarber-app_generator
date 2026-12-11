@@ -1,7 +1,10 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { NAV_ITEMS } from '../app/navigation'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 const PAGES = [
   { path: '/studio/nouveau', title: 'Nouveau projet', fixtureText: /Jardins du Golfe/ },

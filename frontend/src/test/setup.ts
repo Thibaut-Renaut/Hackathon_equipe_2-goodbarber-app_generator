@@ -7,7 +7,6 @@ import { afterEach, beforeEach, vi } from 'vitest'
 // motion (scène de /generate) : animations terminées immédiatement en test (sorties comprises).
 MotionGlobalConfig.skipAnimations = true
 
-
 /** Largeur d'écran simulée pour les media queries (jsdom n'implémente pas matchMedia). */
 let viewportWidth = 1920
 
@@ -21,7 +20,8 @@ function matches(query: string): boolean {
   return (!min || viewportWidth >= Number(min[1])) && (!max || viewportWidth <= Number(max[1]))
 }
 
-beforeEach(() => {
+/** Globales de test (matchMedia, Image, fetch, stockage, scénario d'exemples) : avant chaque test, et pour un rendu de chauffe (render.tsx). */
+export function installTestGlobals() {
   viewportWidth = 1920
   window.localStorage.clear()
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -42,7 +42,9 @@ beforeEach(() => {
   vi.stubGlobal('Image', TestImage)
   // Le backend n'est pas lancé pendant les tests : /api/health répond « injoignable ».
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('fetch indisponible en test'))))
-})
+}
+
+beforeEach(installTestGlobals)
 
 /** Image de préchargement pour jsdom (voir useImageLoads). */
 class TestImage {

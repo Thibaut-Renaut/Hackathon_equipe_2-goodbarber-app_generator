@@ -1,12 +1,15 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppColumn } from '../components/studio/AppColumn'
 import { deriveRunState } from '../features/run/derive'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { WorkflowEvent } from '../types/generated'
-import { renderApp, renderWithProviders } from './render'
+import { renderApp, renderWithProviders, preload } from './render'
 import { setViewportWidth } from './setup'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 const PREVIEW_INDEX = DEMO_RUN_SCENARIO.findIndex((event) => event.type === 'preview_updated')
 const BLUEPRINT_INDEX = DEMO_RUN_SCENARIO.findIndex((event) => event.artifact_ref === 'app_blueprint:v1')

@@ -3,11 +3,14 @@
  * liveAssemblyReduced.test.tsx). Entrée = soumission du formulaire du champ (voir generateForm.ts).
  */
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { commitLinks, firstInvalidStep, FORM_STEPS, formReady, recapValue, stepAnnouncement, stepError } from '../features/create/steps'
 import { ONE_STEP } from '../features/create/stage'
 import { answer, DESCRIPTION, field, fillForm, pressEnter, settle, stepTitle } from './generateForm'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.generate)
 
 const announcement = () => screen.getByTestId('step-announcement')
 const dot = (name: string | RegExp) => within(screen.getByRole('navigation', { name: 'Form steps' })).getByRole('button', { name })

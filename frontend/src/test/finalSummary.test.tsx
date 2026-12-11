@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { loadRecordedRun } from '../data/recordedRun'
 import { contrastSummary, reviewItems, syncCounts } from '../features/create/finalSummary'
 import { MAX_SOURCE_TILES, SourceGrid } from '../components/create/SourceGrid'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
 import type { GoodbarberSyncPlan } from '../types/generated'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.generate)
 
 const recorded = '/generate?examples=corsica-ferries-final'
 

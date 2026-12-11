@@ -276,6 +276,8 @@ export function GenerationScene(props: GenerationSceneProps) {
               )}
             </AnimatePresence>
             {showSummary && <ReviewPanel refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} />}
+            {/* détails du run dans la colonne de gauche : en s'ouvrant, c'est elle qui défile, jamais le téléphone qui rétrécit */}
+            {showSummary && <RunDetails refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
           </m.div>
 
           <m.div layout="position" transition={spring} className="gb-scene-center">
@@ -386,7 +388,6 @@ export function GenerationScene(props: GenerationSceneProps) {
               </m.p>
             )}
           </div>}
-          {showSummary && <RunDetails refs={latestArtifacts} blueprint={blueprint} openReviews={props.openReviews} sectionCount={blueprint?.sections.length} captureCount={props.captureCount} />}
         </div>
       </LayoutGroup>
     </section>

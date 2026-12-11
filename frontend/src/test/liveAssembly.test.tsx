@@ -4,7 +4,7 @@
  * (motion lit la préférence une fois par module : un fichier par préférence).
  */
 import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventSourceLike } from '../api/events'
 import {
   applyRevealStep,
@@ -35,10 +35,13 @@ import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { AppBlueprint, AssetInventory, BrandDesign, WorkflowEvent } from '../types/generated'
 import { fillAndCreate, fillForm } from './generateForm'
 import { stubPhoneLayout, PHONE_LAYOUT } from './phoneLayout'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
 import { IMAGE_FLIGHT, placeInScreen } from '../features/create/imageFlights'
 import { EXAMPLE_SCENARIO, exampleFixtures } from '../data/exampleScenario'
 import { DEMO_ASSET_IMAGES } from '../features/create/demoAssets'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.generate)
 
 /** Media queries : mouvement normal, souris (inclinaison possible). */
 function stubMedia({ reduce = false, fine = true } = {}) {

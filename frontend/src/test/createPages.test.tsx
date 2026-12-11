@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventSourceLike } from '../api/events'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
@@ -8,7 +8,10 @@ import { scoresFromReport } from '../api/scores'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import { DESCRIPTION, fillAndCreate, fillForm, stepTitle } from './generateForm'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(() => Promise.all([preload.create(), preload.generate()]))
 
 /** Rythmes d'affichage à zéro (P10E : file des phrases ; P10F : mode API et assemblage), puis valeurs d'origine. */
 const PACING_DEFAULTS = { scene: { ...SCENE_PACING }, assembly: { ...ASSEMBLY_PACING } }
@@ -158,7 +161,8 @@ describe('scène de génération, mode Exemples', () => {
     expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
     // Récapitulatif sous le bouton GoodBarber, sous-scores repliés.
     const scores = await screen.findByRole('region', { name: 'App readiness' })
-    expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${fixtures.qaReport.readiness_score}/100`)
+    // le score arrive d'une requête (fixture résolue au tour suivant) : on attend la valeur, la région s'affiche avant
+    await waitFor(() => expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${fixtures.qaReport.readiness_score}/100`))
     expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
       'visual_identity',
       'section_structure',
@@ -195,6 +199,8 @@ describe('scène de génération, mode Exemples', () => {
     expect(secondaries).toContain('Reading what you told us')
     expect(secondaries).toContain('We made 2 changes in GoodBarber')
     expect(secondaries.at(-1)).toBe('This is an example: no real app was created.')
+    // l'ancienne phrase quitte le DOM à l'image suivante (AnimatePresence) : on attend qu'il n'en reste qu'une
+    await waitFor(() => expect(screen.getAllByTestId('scene-headline')).toHaveLength(1))
     expect(screen.getByTestId('scene-headline').closest('[aria-live="polite"]')).not.toBeNull()
   })
 

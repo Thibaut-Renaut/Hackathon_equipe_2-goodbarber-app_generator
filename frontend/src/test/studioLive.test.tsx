@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { CostTimeCard } from '../components/studio/CostTimeCard'
 import { DecisionsFeed } from '../components/studio/DecisionsFeed'
 import { RunTimeline } from '../components/studio/RunTimeline'
@@ -8,8 +8,11 @@ import { deriveRunState } from '../features/run/derive'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import type { WorkflowEvent } from '../types/generated'
-import { renderApp } from './render'
+import { renderApp, preload } from './render'
 import { setViewportWidth } from './setup'
+
+// pages et téléphone chargés à la demande : importés avant les tests (voir preload dans render.tsx)
+beforeAll(preload.studio)
 
 const fullRun = deriveRunState(DEMO_RUN_SCENARIO)
 
