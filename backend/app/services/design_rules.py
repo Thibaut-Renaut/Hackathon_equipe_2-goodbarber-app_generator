@@ -19,36 +19,6 @@ def _images(section: dict[str, Any], contents: dict[str, dict[str, Any]]) -> int
     return len(dict.fromkeys(refs))
 
 
-def _reserved(label: str, section_type: str, cfg: dict[str, Any]) -> bool:
-    """Libellé vide ou réservé (« Plus » se confond avec l'onglet « Plus » de GoodBarber)."""
-    norm = " ".join(label.split()).casefold()
-    allowed = {a.casefold() for a in cfg.get("reserved_allowed_for_type", {}).get(section_type, [])}
-    return not norm or (norm in {r.casefold() for r in cfg["reserved_labels"]} and norm not in allowed)
-
-
-def _replace_reserved_labels(
-    items: list[dict[str, Any]], sections: dict[str, dict[str, Any]], cfg: dict[str, Any]
-) -> list[str]:
-    """ADR-085 : onglet et titre de rubrique réservés remplacés par le titre de la rubrique s'il est
-    valable, sinon par le libellé type du `section_type`."""
-    warnings: list[str] = []
-    for item in items:
-        section = sections.get(item["section_ref"])
-        section_type = section["section_type"] if section else "other"
-        title_ok = section is not None and not _reserved(section["title"], section_type, cfg)
-        if section is not None and not title_ok:
-            new_title = cfg["type_labels"].get(section_type, "Infos")
-            warnings.append(
-                f"Design : rubrique « {section['title']} » renommée « {new_title} » (titre réservé)"
-            )
-            section["title"] = new_title
-        if _reserved(item["label"], section_type, cfg):
-            new_label = section["title"] if section else cfg["type_labels"].get(section_type, "Infos")
-            warnings.append(f"Design : onglet « {item['label']} » renommé « {new_label} » (libellé réservé)")
-            item["label"] = new_label
-    return warnings
-
-
 def apply_design_rules(blueprint: dict[str, Any], contents: dict[str, dict[str, Any]]) -> list[str]:
     """Corrige le blueprint sur place (bloc `design`, `detail_style`) ; retourne les corrections faites."""
     rules = get_settings().config["design_rules"]
@@ -68,7 +38,6 @@ def apply_design_rules(blueprint: dict[str, Any], contents: dict[str, dict[str, 
 
     nav = blueprint.get("navigation") or {}
     items = nav.get("items") or []
-    warnings += _replace_reserved_labels(items, sections, rules["navigation"])
     if nav.get("pattern") == "tab_bar" and len(items) > rules["navigation"]["max_tab_items"]:
         nav["pattern"] = "tab_bar_with_more"
         warnings.append(

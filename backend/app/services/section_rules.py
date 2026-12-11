@@ -58,13 +58,8 @@ def _photos(assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def apply_section_rules(
-    blueprint: dict[str, Any],
-    contents: dict[str, dict[str, Any]],
-    assets: list[dict[str, Any]],
-    max_sections: int | None = None,
+    blueprint: dict[str, Any], contents: dict[str, dict[str, Any]], assets: list[dict[str, Any]]
 ) -> list[str]:
-    """`max_sections` (rubriques hors accueil, ADR-085) : les rubriques ajoutées ne font jamais dépasser ce
-    total ; Contact puis À propos passent avant la Galerie."""
     cfg = get_settings().config["design_rules"]["sections"]
     warnings: list[str] = []
     sections: list[dict[str, Any]] = blueprint["sections"]
@@ -122,16 +117,6 @@ def apply_section_rules(
                     rationale=f"Règle : contenu « {content_type} » sans rubrique dans la proposition",
                 )
             )  # fmt: skip
-    if max_sections is not None:
-        room = max(0, max_sections - sum(1 for s in sections if s["section_type"] != "home"))
-        preference = {"contact": 0, "about": 1, "gallery": 2}
-        ranked = sorted(added, key=lambda s: preference.get(s["section_type"], 3))
-        warnings += [
-            f"Rubriques : « {s['title']} » non ajoutée (au plus {max_sections} rubriques)"
-            for s in ranked[room:]
-        ]
-        kept = {id(s) for s in ranked[:room]}
-        added = [s for s in added if id(s) in kept]
     sections.extend(added)
     warnings += [f"Rubriques : « {s['title']} » ajoutée ({s['rationale']})" for s in added]
 

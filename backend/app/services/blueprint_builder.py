@@ -11,8 +11,6 @@ décision relie chaque décision humaine aux rubriques concernées (`related_ref
 from __future__ import annotations
 
 import re
-import unicodedata
-from collections.abc import Iterable
 from typing import Any
 
 from app.contracts.schema_registry import schema_version, validate
@@ -27,7 +25,7 @@ MIN_SECTIONS = 3  # rubriques avec contenus créables automatiquement (critère 
 MAX_SECTIONS = (
     10  # ADR-080 : app complète (P04 limitait à 5) ; au-delà, rubriques les moins prioritaires écartées
 )
-MAX_PROPOSED = 10  # borne du prompt app_architect (4 à 8 rubriques en général, 10 au plus)
+MAX_PROPOSED = 10  # borne du prompt app_architect (6–10 rubriques en général)
 _EXCLUSION_REASONS = {
     "low_relevance",
     "outdated",
@@ -126,70 +124,16 @@ def _design(design: dict[str, Any] | None) -> dict[str, Any] | None:
     return {**design, "rationale": _clip(design.get("rationale") or "—", 600)}
 
 
-_CTA_FALLBACK_TYPES: dict[str, tuple[str, ...]] = {
-    "tel": ("contact",),
-    "mailto": ("contact",),
-    "sms": ("contact",),
-    "geo": ("map_locations", "contact"),
-    "maps": ("map_locations", "contact"),
-}
-
-
-def _cta(
-    cta: dict[str, Any] | None,
-    section_ids: dict[str, str],
-    sections: list[dict[str, Any]],
-    warnings: list[str],
-) -> dict[str, Any] | None:
-    """Bouton d'action de l'accueil (ADR-080) : cible = rubrique du plan (clé locale) ou URL http(s).
-    ADR-085 : un lien d'appel ou d'email (`tel:`, `mailto:`, `sms:`) vise la rubrique Contact, un lien de
-    carte (`geo:`, `maps:`) la rubrique d'accès ; toute autre cible inutilisable retire le bouton, avec un
-    avertissement (jamais en silence)."""
+def _cta(cta: dict[str, Any] | None, section_ids: dict[str, str]) -> dict[str, Any] | None:
+    """Bouton d'action de l'accueil (ADR-080) : cible = rubrique du plan (clé locale) ou URL http(s)."""
     if not cta or not (cta.get("label") or "").strip():
         return None
-    label = _clip(cta["label"].strip(), 30)
     target = (cta.get("target") or "").strip()
     if target in section_ids:
-        return {"label": label, "target": section_ids[target]}
-    if re.match(r"^https?://", target):
-        return {"label": label, "target": target}
-    scheme = target.split(":", 1)[0].casefold() if ":" in target else ""
-    wanted = _CTA_FALLBACK_TYPES.get(scheme, ())
-    section = next((s for t in wanted for s in sections if s["section_type"] == t), None)
-    if section is None:
-        warnings.append(
-            f"Accueil : bouton « {label} » retiré (cible « {target[:60]} » : ni rubrique du plan ni URL"
-            + (", et aucune rubrique pour la remplacer)" if wanted else ")")
-        )
+        target = section_ids[target]
+    elif not re.match(r"^https?://", target):
         return None
-    warnings.append(
-        f"Accueil : bouton « {label} » dirigé vers la rubrique « {section['title']} » "
-        f"(cible « {target[:60]} » non utilisable dans l'app)"
-    )
-    return {"label": label, "target": section["section_id"]}
-
-
-_QUOTES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "“": '"', "”": '"', "«": '"', "»": '"', "\u00a0": " "})
-
-
-def _norm(text: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", text).translate(_QUOTES).casefold().split())
-
-
-def _headline_origin(
-    headline: str, origin: str, source_texts: Iterable[str] | None, warnings: list[str]
-) -> str:
-    """ADR-085 : une accroche `existing` doit se retrouver mot pour mot dans un fait, une citation ou un
-    contenu ; sinon elle passe en `adapted` (texte retravaillé par l'IA), avec un avertissement."""
-    if origin != "existing" or source_texts is None:
-        return origin
-    needle = _norm(headline).strip(" .!")
-    if needle and any(needle in _norm(t) for t in source_texts if t):
-        return origin
-    warnings.append(
-        f"Accueil : accroche « {headline} » non retrouvée mot pour mot dans les sources : origine adapted"
-    )
-    return "adapted"
+    return {"label": _clip(cta["label"].strip(), 30), "target": target}
 
 
 def _clip(text: str, limit: int) -> str:
@@ -213,7 +157,6 @@ def build_blueprint(
     selection_rule: str,
     decision_version: int,
     assets: list[dict[str, Any]] | None = None,
-    source_texts: Iterable[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     """Retourne (blueprint, final-decision-package, avertissements). Le ref du blueprint est renseigné par
     l'appelant dans le package après enregistrement (`app_blueprint_ref`)."""
@@ -320,9 +263,6 @@ def build_blueprint(
     identity = data["app_identity"]
     theme = brand["mobile_theme"]
     home = data["home"]
-    headline = _clip(home["headline"] or identity["name"], 120)
-    if source_texts is not None:
-        source_texts = list(source_texts)
     blueprint = {
         "schema_version": schema_version("app-blueprint"),
         "project_id": project_id,
@@ -368,13 +308,13 @@ def build_blueprint(
         "navigation": {"pattern": data["navigation"]["pattern"], "items": nav_items},
         "home": {
             "hero_asset_ref": home["hero_asset_id"] if home["hero_asset_id"] in known.assets else None,
-            "headline": headline,
-            "headline_origin": _headline_origin(headline, home["headline_origin"], source_texts, warnings),
+            "headline": _clip(home["headline"] or identity["name"], 120),
+            "headline_origin": home["headline_origin"],
             "subheadline": _clip(home["subheadline"], 200) if home["subheadline"] else None,
             "highlight_section_refs": [
                 section_ids[k] for k in home["highlight_section_keys"] if k in section_ids
             ],
-            "primary_cta": _cta(home.get("primary_cta"), section_ids, sections, warnings),
+            "primary_cta": _cta(home.get("primary_cta"), section_ids),
         },
         "sections": sections,
         "selection": {"final_decision_ref": f"final_decision_package:v{decision_version}"},
@@ -398,7 +338,7 @@ def build_blueprint(
             }
         ],
     }
-    warnings += apply_section_rules(blueprint, contents, assets or [], MAX_SECTIONS)  # ADR-080, ADR-085
+    warnings += apply_section_rules(blueprint, contents, assets or [])  # ADR-080
     warnings += apply_design_rules(blueprint, contents)  # ADR-078 : seuils de config/design_rules.json
     errors = validate("app-blueprint", blueprint)
     if errors:
