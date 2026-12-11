@@ -1,1 +1,123 @@
 @import "tailwindcss";
+
+/* Polices auto-hébergées (Fontsource) : rendu identique partout, fonctionne hors connexion. */
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+
+/*
+ * Design system du Studio — sobre, éditorial.
+ * Fond papier, encre presque noire, un seul accent (brique). Pas de dégradé, pas de verre dépoli,
+ * ombres très légères. Les couleurs d'origine (observé, inféré…) ne servent qu'aux badges et ne
+ * portent jamais seules l'information (icône + libellé).
+ * Contrastes (WCAG) calculés : ink/paper 15.7:1, ink-muted/paper 6.4:1, ink-faint/paper 4.9:1,
+ * accent/surface 6.9:1, blanc sur accent 7.0:1 — tous ≥ 4.5:1 (AA).
+ */
+@theme {
+  --font-display: "Source Serif 4 Variable", "Iowan Old Style", Charter, Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Surfaces */
+  --color-paper: #f6f4ef;
+  --color-surface: #fffefb;
+  --color-sunken: #eeebe3;
+  --color-line: #ddd8cc;
+  --color-line-strong: #b9b2a3;
+
+  /* Texte */
+  --color-ink: #1c1b18;
+  --color-ink-muted: #5c5850;
+  --color-ink-faint: #6f6a60;
+
+  /* Accent unique */
+  --color-accent: #9a3a1f;
+  --color-accent-strong: #7c2d16;
+  --color-accent-soft: #f5e6df;
+
+  /* États */
+  --color-danger: #a3261b;
+  --color-danger-soft: #f8e5e2;
+  --color-ok: #2f6436;
+
+  /* Origines (badges uniquement) — texte foncé sur fond clair, ratio de 6.8:1 à 8.2:1 */
+  --color-origin-observed: #24572c;
+  --color-origin-observed-soft: #e4efe2;
+  --color-origin-inferred: #6b4a0c;
+  --color-origin-inferred-soft: #f5ecd6;
+  --color-origin-user: #1f4566;
+  --color-origin-user-soft: #e1eaf2;
+  --color-origin-generated: #7c2d16;
+  --color-origin-generated-soft: #f7e4dc;
+  --color-origin-existing: #2c4f4a;
+  --color-origin-existing-soft: #e0ecea;
+  --color-origin-adapted: #4f3d66;
+  --color-origin-adapted-soft: #ebe5f1;
+
+  /* Rayons, ombres */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-card: 0 1px 0 rgb(28 27 24 / 0.04), 0 1px 3px rgb(28 27 24 / 0.06);
+  --shadow-pop: 0 4px 16px rgb(28 27 24 / 0.12);
+
+  /* Échelle de texte (rem : suit la taille racine, agrandie sur écran de projection) */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+
+  /* Points de rupture : tablette = une colonne à la fois sous lg (1024 px) */
+  --breakpoint-projector: 1600px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Écran de projection (1920×1080 lu à ~3 m) : on agrandit toute l'échelle rem. */
+  @media (min-width: 1600px) {
+    html {
+      font-size: 118.75%; /* 19 px */
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility skeleton {
+  background: var(--color-sunken);
+  border-radius: var(--radius-sm);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

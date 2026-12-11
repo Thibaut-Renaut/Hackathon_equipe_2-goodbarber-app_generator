@@ -1,0 +1,747 @@
+/*
+ * Pages client (P10D) : reproduction de la page « Create » de GoodBarber (autorisée pour le hackathon).
+ * Mesures : frontend/docs/CREATE_PAGE_REFERENCE.md. Toutes les règles sont sous .gb-create (classe racine des pages
+ * / et /generate) et n'utilisent que des classes gb-* : rien ne s'applique au Studio ni à l'intérieur du téléphone
+ * conçu (BlueprintPhone). Unités en px, comme la référence (l'échelle rem du Studio est neutralisée par
+ * html.gb-create-html pendant que ces pages sont affichées).
+ * Police : Plus Jakarta Sans 400 et 700 seulement (la référence ne charge que ces deux graisses : 300 s'affiche
+ * en 400, 500 en 400, 600 en 700).
+ */
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+
+html.gb-create-html {
+  font-size: 100% !important;
+  background: #fff;
+}
+
+.gb-create {
+  --gb-ink: #1c2a39;
+  --gb-coral: #fe6c75;
+  --gb-cream: #fff2e3;
+  --gb-sand: #f5c389;
+  --gb-mist: #bfd0d7;
+  --gb-grey: #6a707f;
+  --gb-error: #b42318;
+
+  min-height: 100vh;
+  background-color: #fff;
+  background-image: linear-gradient(#fff2e3 -10.5%, rgba(255, 255, 255, 0) 30.45%);
+  background-attachment: fixed;
+  color: #000;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.15;
+  -webkit-font-smoothing: auto;
+  text-rendering: auto;
+}
+
+/* La base du Studio (index.css) donne aux h1–h3 sa police de titre : on rend la police de la page. */
+.gb-create h1,
+.gb-create h2,
+.gb-create h3 {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.gb-create :focus-visible {
+  outline: 2px solid var(--gb-ink);
+  outline-offset: 2px;
+}
+
+/* ——— En-tête fixe : logo + barre d'étapes ——— */
+.gb-create .gb-header {
+  position: fixed;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 90px;
+  background: #fff;
+}
+.gb-create .gb-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1200px;
+  max-width: 100%;
+  padding: 0 20px;
+}
+.gb-create .gb-header-left,
+.gb-create .gb-header-right {
+  flex: 1 1 0%;
+}
+.gb-create .gb-header-left {
+  display: flex;
+  align-items: center;
+}
+.gb-create .gb-logo {
+  display: block;
+  width: 177px;
+  height: 38px;
+}
+.gb-create .gb-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.gb-create .gb-steps-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+.gb-create .gb-steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gb-create .gb-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 150px;
+  padding: 0 18px;
+  font-weight: 300;
+  text-align: center;
+}
+.gb-create .gb-step::before,
+.gb-create .gb-step::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  border-top: 3px solid var(--gb-cream);
+}
+.gb-create .gb-step::before {
+  left: 0;
+  right: 50%;
+}
+.gb-create .gb-step::after {
+  left: 50%;
+  right: 0;
+}
+.gb-create .gb-step:first-child {
+  padding-left: 0;
+}
+.gb-create .gb-step:first-child::before {
+  display: none;
+}
+.gb-create .gb-step:last-child {
+  padding-right: 0;
+}
+.gb-create .gb-step:last-child::after {
+  display: none;
+}
+.gb-create .gb-step-num {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--gb-cream);
+  border-radius: 50%;
+  background: var(--gb-cream);
+  color: var(--gb-sand);
+  font-size: 18px;
+  line-height: 23px;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-step-num svg {
+  display: none;
+  width: 70%;
+  height: 70%;
+}
+.gb-create .gb-step-label {
+  display: block;
+  margin-top: 15px;
+  font-size: 12px;
+  cursor: default;
+}
+.gb-create .gb-step.is-active::before {
+  border-color: var(--gb-coral);
+}
+.gb-create .gb-step.is-active .gb-step-num {
+  border-color: var(--gb-coral);
+  background: #fff;
+  color: var(--gb-coral);
+}
+.gb-create .gb-step.is-active .gb-step-label,
+.gb-create .gb-step.is-done .gb-step-label {
+  color: var(--gb-coral);
+}
+.gb-create .gb-step.is-done::before,
+.gb-create .gb-step.is-done::after {
+  border-color: var(--gb-coral);
+}
+.gb-create .gb-step.is-done .gb-step-num {
+  border-color: var(--gb-coral);
+  background: var(--gb-coral);
+  color: #fff;
+}
+.gb-create .gb-step.is-done .gb-step-num span {
+  display: none;
+}
+.gb-create .gb-step.is-done .gb-step-num svg {
+  display: block;
+}
+.gb-create .gb-steps-legend {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--gb-grey);
+  font-size: 12px;
+}
+.gb-create .gb-steps-legend-name {
+  color: var(--gb-coral);
+  font-weight: 600;
+}
+
+/* ——— Contenu : deux colonnes ——— */
+.gb-create .gb-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 90px auto 0;
+  padding: 0 20px 50px;
+}
+.gb-create .gb-columns {
+  display: flex;
+  justify-content: space-between;
+  gap: 100px;
+  width: 100%;
+  padding-bottom: 100px;
+}
+.gb-create .gb-left {
+  flex-grow: 1;
+  min-width: 0;
+}
+.gb-create .gb-preview {
+  position: relative;
+  flex-shrink: 0;
+  width: 331px;
+}
+
+.gb-create .gb-intro {
+  margin: 30px 0;
+  color: var(--gb-ink);
+  text-align: left;
+}
+.gb-create .gb-title {
+  margin: 0.67em 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.gb-create .gb-title b {
+  color: var(--gb-coral);
+  font-weight: 700;
+}
+.gb-create .gb-description {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5em;
+}
+.gb-create .gb-platforms {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+.gb-create .gb-platforms img {
+  display: block;
+  height: 23px;
+  width: auto;
+}
+
+/* Ajout P10D : bouton vers notre parcours (le seul élément absent de la référence). */
+.gb-create .gb-generate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 10px 20px;
+  border: 2px solid var(--gb-coral);
+  border-radius: 100px;
+  background: #fff;
+  color: var(--gb-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-generate-link:hover {
+  background: var(--gb-cream);
+}
+.gb-create .gb-arrow {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: url("/gb-create/arrow-right.svg") no-repeat center / contain;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-generate-link:hover .gb-arrow {
+  transform: translateX(4px);
+}
+
+/* ——— Filtres ——— */
+.gb-create .gb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.gb-create .gb-filter {
+  padding: 8px 18px;
+  border: 1px solid var(--gb-mist);
+  border-radius: 100px;
+  background: #fff;
+  color: var(--gb-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-filter:hover {
+  border-color: #9fb2bb;
+}
+.gb-create .gb-filter.is-active {
+  border-color: var(--gb-ink);
+  background: var(--gb-ink);
+  color: #fff;
+}
+
+/* ——— Grille des modèles ——— */
+.gb-create .gb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gb-create .gb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  max-height: 245px;
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 2px solid var(--gb-cream);
+  border-radius: 15px;
+  background: var(--gb-cream);
+  color: var(--gb-ink);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease-in-out;
+}
+.gb-create .gb-card:hover,
+.gb-create .gb-card:focus-visible,
+.gb-create .gb-card.is-selected {
+  border-color: var(--gb-coral);
+}
+.gb-create .gb-card:hover,
+.gb-create .gb-card:focus-visible {
+  overflow: visible;
+}
+.gb-create .gb-card-title {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 80%;
+  height: 60px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5em;
+}
+.gb-create .gb-card-title img {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+.gb-create .gb-card-label {
+  display: block;
+  margin: 13.28px 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.gb-create .gb-card-img {
+  display: block;
+  overflow: hidden;
+}
+.gb-create .gb-card-img img {
+  display: inline;
+  width: 205px;
+  height: 224px;
+  max-width: none;
+}
+.gb-create .gb-tooltip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #323e4c;
+  border-radius: 8px;
+  background-color: rgba(28, 42, 57, 0.9);
+  box-shadow: 0 2px 8px rgba(63, 73, 96, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(100% + 9px));
+  transition: opacity 0.2s ease-in-out;
+}
+.gb-create .gb-card:hover .gb-tooltip,
+.gb-create .gb-card:focus-visible .gb-tooltip {
+  opacity: 1;
+}
+.gb-create .gb-tooltip-text {
+  display: flex;
+  align-items: center;
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+}
+.gb-create .gb-tooltip-arrow {
+  position: absolute;
+  top: -9px;
+  left: 45%;
+  width: 0;
+  height: 0;
+  border-right: 6px solid transparent;
+  border-bottom: 9px solid #323e4c;
+  border-left: 6px solid transparent;
+}
+
+/* ——— Téléphone ——— */
+.gb-create .gb-phone {
+  position: sticky;
+  top: 110px;
+  z-index: 150;
+  align-self: flex-start;
+  width: 331px;
+  height: 672px;
+  margin-top: 20px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 12px 48px -16px rgba(169, 151, 117, 0.8);
+  transition: 0.2s ease-in-out;
+}
+@media (min-height: 949px) {
+  .gb-create .gb-phone {
+    margin-top: 126px;
+  }
+}
+.gb-create .gb-phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+}
+.gb-create .gb-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff url("/gb-create/preview-placeholder.png") no-repeat center / cover;
+}
+.gb-create .gb-placeholder-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+}
+.gb-create .gb-placeholder-layer img {
+  display: block;
+  width: 29px;
+  height: 39px;
+}
+.gb-create .gb-placeholder-label {
+  margin-top: 10px;
+  padding: 0 30px;
+  color: var(--gb-grey);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5em;
+  text-align: center;
+}
+.gb-create .gb-preview-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* ——— Pied de page fixe : bouton « Next » / « Generate my app » ——— */
+.gb-create .gb-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 30px;
+  background: linear-gradient(rgba(255, 255, 255, 0) -77%, #fff 10%);
+  box-shadow: 0 -20px 34px #fff;
+}
+@media (max-height: 1002px) {
+  .gb-create .gb-footer {
+    width: calc(100% - 431px);
+  }
+}
+@media (max-height: 1002px) and (max-width: 991px) {
+  .gb-create .gb-footer {
+    width: calc(100% - 331px);
+  }
+}
+@media (max-height: 1002px) and (max-width: 767px) {
+  .gb-create .gb-footer {
+    width: 100%;
+  }
+}
+.gb-create .gb-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  padding: 19px;
+  border: none;
+  border-radius: 100px;
+  background: var(--gb-coral);
+  box-shadow: 0 5px 10px rgba(28, 42, 57, 0.15);
+  color: var(--gb-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-next::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: url("/gb-create/arrow-right.svg") no-repeat center / contain;
+  transition: 0.2s ease-in-out;
+}
+.gb-create .gb-next:hover::after {
+  transform: translateX(6px);
+}
+@media (min-width: 480px) {
+  .gb-create .gb-next:hover:not(:disabled) {
+    box-shadow: inset 0 0 400px rgba(255, 255, 255, 0.3), 0 5px 10px rgba(28, 42, 57, 0.15);
+  }
+}
+.gb-create .gb-next:disabled,
+.gb-create .gb-next[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ——— Page 2 (/generate) : éléments partagés (mise en page propre à la page : generate.css, P10E) ——— */
+.gb-create .gb-back {
+  color: var(--gb-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gb-create .gb-demo-badge {
+  padding: 4px 10px;
+  border: 1px solid var(--gb-mist);
+  border-radius: 100px;
+  background: #fff;
+  color: var(--gb-grey);
+  font-size: 12px;
+  font-weight: 600;
+}
+.gb-create .gb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 2px solid var(--gb-cream);
+  border-radius: 15px;
+  background: var(--gb-cream);
+  color: var(--gb-ink);
+}
+.gb-create .gb-field-label {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.gb-create .gb-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--gb-mist);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--gb-ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.gb-create .gb-input:focus-visible {
+  border-color: var(--gb-coral);
+  outline: 2px solid var(--gb-ink);
+  outline-offset: 1px;
+}
+.gb-create .gb-input[aria-invalid="true"] {
+  border: 2px solid var(--gb-error);
+}
+.gb-create .gb-error {
+  margin: 0;
+  color: var(--gb-error);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.gb-create .gb-link {
+  color: var(--gb-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ——— Points de rupture de la référence ——— */
+@media (max-width: 991px) {
+  .gb-create .gb-columns {
+    gap: 20px;
+  }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  .gb-create .gb-step {
+    width: 120px;
+  }
+}
+@media (max-width: 767px) {
+  .gb-create .gb-step {
+    width: auto;
+  }
+  .gb-create .gb-header-right,
+  .gb-create .gb-step-label {
+    display: none;
+  }
+  .gb-create .gb-steps-legend {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-left: 9px;
+  }
+  .gb-create .gb-steps-legend-count {
+    color: #9aa7b0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .gb-create .gb-preview {
+    display: none;
+  }
+}
+@media (max-width: 479px) {
+  .gb-create .gb-header {
+    height: 70px;
+  }
+  .gb-create .gb-logo {
+    width: auto;
+    height: 28px;
+  }
+  .gb-create .gb-intro {
+    margin: 0 0 30px;
+    padding: 0;
+    text-align: left;
+  }
+  .gb-create .gb-title {
+    font-size: 24px;
+    line-height: 1.5em;
+  }
+  .gb-create .gb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .gb-create .gb-card {
+    max-height: 200px;
+  }
+  .gb-create .gb-card-title {
+    max-width: 100%;
+  }
+  .gb-create .gb-card-label {
+    margin-block: 1.3em;
+    font-size: 14px;
+    line-height: 1.5em;
+  }
+  .gb-create .gb-card-img img {
+    height: auto;
+    max-width: 150px;
+  }
+}
+@media (max-width: 430px) {
+  /* la référence applique ce retrait à toutes les pastilles, première et dernière comprises */
+  .gb-create .gb-step,
+  .gb-create .gb-step:first-child,
+  .gb-create .gb-step:last-child {
+    padding: 0 8px;
+  }
+}
+
+/* Téléphone réduit quand la fenêtre est basse (mêmes paliers que la référence). */
+@media (max-height: 802px) { .gb-create .gb-phone { margin-bottom: 0; transform: scale(1); transform-origin: center top; } }
+@media (max-height: 792px) { .gb-create .gb-phone { margin-bottom: -10px; transform: scale(0.985119); transform-origin: center top; } }
+@media (max-height: 782px) { .gb-create .gb-phone { margin-bottom: -20px; transform: scale(0.970238); transform-origin: center top; } }
+@media (max-height: 772px) { .gb-create .gb-phone { margin-bottom: -30px; transform: scale(0.955357); transform-origin: center top; } }
+@media (max-height: 762px) { .gb-create .gb-phone { margin-bottom: -40px; transform: scale(0.940476); transform-origin: center top; } }
+@media (max-height: 752px) { .gb-create .gb-phone { margin-bottom: -50px; transform: scale(0.925595); transform-origin: center top; } }
+@media (max-height: 742px) { .gb-create .gb-phone { margin-bottom: -60px; transform: scale(0.910714); transform-origin: center top; } }
+@media (max-height: 732px) { .gb-create .gb-phone { margin-bottom: -70px; transform: scale(0.895833); transform-origin: center top; } }
+@media (max-height: 722px) { .gb-create .gb-phone { margin-bottom: -80px; transform: scale(0.880952); transform-origin: center top; } }
+@media (max-height: 712px) { .gb-create .gb-phone { margin-bottom: -90px; transform: scale(0.866071); transform-origin: center top; } }
+@media (max-height: 702px) { .gb-create .gb-phone { margin-bottom: -100px; transform: scale(0.85119); transform-origin: center top; } }
+@media (max-height: 692px) { .gb-create .gb-phone { margin-bottom: -110px; transform: scale(0.83631); transform-origin: center top; } }
+@media (max-height: 682px) { .gb-create .gb-phone { margin-bottom: -120px; transform: scale(0.821429); transform-origin: center top; } }
+@media (max-height: 672px) { .gb-create .gb-phone { margin-bottom: -130px; transform: scale(0.806548); transform-origin: center top; } }
+@media (max-height: 662px) { .gb-create .gb-phone { margin-bottom: -140px; transform: scale(0.791667); transform-origin: center top; } }
+@media (max-height: 652px) { .gb-create .gb-phone { margin-bottom: -150px; transform: scale(0.776786); transform-origin: center top; } }
+@media (max-height: 642px) { .gb-create .gb-phone { margin-bottom: -160px; transform: scale(0.761905); transform-origin: center top; } }
+@media (max-height: 632px) { .gb-create .gb-phone { margin-bottom: -170px; transform: scale(0.747024); transform-origin: center top; } }
+@media (max-height: 622px) { .gb-create .gb-phone { margin-bottom: -180px; transform: scale(0.732143); transform-origin: center top; } }
+@media (max-height: 612px) { .gb-create .gb-phone { margin-bottom: -190px; transform: scale(0.717262); transform-origin: center top; } }
+@media (max-height: 602px) { .gb-create .gb-phone { margin-bottom: -200px; transform: scale(0.702381); transform-origin: center top; } }
+@media (max-height: 592px) { .gb-create .gb-phone { margin-bottom: -210px; transform: scale(0.6875); transform-origin: center top; } }
+@media (max-height: 582px) { .gb-create .gb-phone { margin-bottom: -220px; transform: scale(0.672619); transform-origin: center top; } }
+@media (max-height: 572px) { .gb-create .gb-phone { margin-bottom: -230px; transform: scale(0.657738); transform-origin: center top; } }
+@media (max-height: 562px) { .gb-create .gb-phone { margin-bottom: -240px; transform: scale(0.642857); transform-origin: center top; } }
+@media (max-height: 552px) { .gb-create .gb-phone { margin-bottom: -250px; transform: scale(0.627976); transform-origin: center top; } }
+@media (max-height: 542px) { .gb-create .gb-phone { margin-bottom: -260px; transform: scale(0.613095); transform-origin: center top; } }
+@media (max-height: 532px) { .gb-create .gb-phone { margin-bottom: -270px; transform: scale(0.598214); transform-origin: center top; } }
+@media (max-height: 522px) { .gb-create .gb-phone { margin-bottom: -280px; transform: scale(0.583333); transform-origin: center top; } }
+@media (max-height: 512px) { .gb-create .gb-phone { margin-bottom: -290px; transform: scale(0.568452); transform-origin: center top; } }

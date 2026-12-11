@@ -5,6 +5,7 @@
 
 # Données de runs (corpus brut, artefacts, bases) — jamais versionnées
 data/
+!frontend/src/data/
 *.sqlite
 *.sqlite-*
 *.db

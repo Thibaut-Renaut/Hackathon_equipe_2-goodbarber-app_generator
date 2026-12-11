@@ -27,6 +27,8 @@ SCHEMA_VERSIONS = {
     "app-blueprint": "2.1.0",  # ADR-077 : bloc design (transitions, animations, formes, accueil) + detail_style
 }
 
+# Variante des exemples utilisée par le front (mode Exemples), validée avec les mêmes schémas.
+DEMO_SCENARIO = ROOT / "frontend" / "src" / "data" / "demo-photos"
 # Exemples qui ne sont pas dans examples/valid (le fichier de config fait office d'exemple).
 EXAMPLE_OVERRIDES = {"tool-policy": ROOT / "config" / "tool_policies.json"}
 # Mots-clés interdits dans les schémas destinés aux sorties structurées strictes des LLM.
@@ -180,6 +182,19 @@ def main() -> int:
         if errs:
             for e in errs[:5]:
                 fail(f"[example] {name} @ /{'/'.join(map(str, e.absolute_path))}: {e.message[:160]}")
+        else:
+            ok()
+
+    # 2b. Scénario de démo du front (P10G, mode Exemples de /generate) : variante des exemples, valide elle aussi.
+    for ex_path in sorted(DEMO_SCENARIO.glob("*.json")):
+        name = ex_path.stem
+        if name not in validators:
+            fail(f"[demo] {ex_path.relative_to(ROOT)}: aucun schéma {name}")
+            continue
+        errs = sorted(validators[name].iter_errors(load(ex_path)), key=lambda e: list(e.absolute_path))
+        if errs:
+            for e in errs[:5]:
+                fail(f"[demo] {name} @ /{'/'.join(map(str, e.absolute_path))}: {e.message[:160]}")
         else:
             ok()
 

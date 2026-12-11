@@ -1,0 +1,27 @@
+/* eslint-disable */
+// FICHIER GÉNÉRÉ par scripts/gen-types.mjs depuis schemas/*.schema.json : ne pas éditer.
+// Régénérer : npm run gen:types
+
+export type * from './common'
+export type { AgentResult } from './agent-result'
+export type { AppBlueprint } from './app-blueprint'
+export type { AssetInventory } from './asset-inventory'
+export type { BrandDesign } from './brand-design'
+export type { BusinessDna } from './business-dna'
+export type { CompetitiveIntelligence } from './competitive-intelligence'
+export type { ContentPackage } from './content-package'
+export type { CrawlReport } from './crawl-report'
+export type { ExtractionBatch } from './extraction-batch'
+export type { FinalDecisionPackage } from './final-decision-package'
+export type { GoodbarberCapabilities } from './goodbarber-capabilities'
+export type { GoodbarberSyncPlan } from './goodbarber-sync-plan'
+export type { KnowledgeFact } from './knowledge-fact'
+export type { MobileStrategy } from './mobile-strategy'
+export type { ProjectIntake } from './project-intake'
+export type { QaReport } from './qa-report'
+export type { RunMetrics } from './run-metrics'
+export type { SourceDocument } from './source-document'
+export type { SourceRegistry } from './source-registry'
+export type { ToolPolicy } from './tool-policy'
+export type { ValidationDecision } from './validation-decision'
+export type { WorkflowEvent } from './workflow-event'
