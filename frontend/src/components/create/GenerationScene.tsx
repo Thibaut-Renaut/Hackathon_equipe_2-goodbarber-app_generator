@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useArtifactRef } from '../../api/hooks'
 import { approveReview } from '../../api/runs'
+import { useRunScores } from '../../api/scores'
 import { useDataSource } from '../../data/DataSourceContext'
 import { useRunContext } from '../../data/runContext'
 import { findFontAsset, resolveBlueprint, type InventoryAsset } from '../../features/blueprint/resolve'
@@ -22,6 +23,7 @@ import type { AppBlueprint, AssetInventory, BrandDesign, ContentPackage, SourceR
 import { useScopedFont } from '../phone/useScopedFont'
 import { AssemblyPhone } from './AssemblyPhone'
 import { AuroraBackground, type AuroraTone } from './AuroraBackground'
+import { ScoresPanel } from './ScoresPanel'
 
 export interface GenerationSceneProps {
   progress: ClientProgress
@@ -169,6 +171,10 @@ export function GenerationScene(props: GenerationSceneProps) {
 
   const longWait = useLongWait(!ready && !failed && beat !== 'review')
 
+  // métriques (ADR-076) : une fois l'app prête, le téléphone glisse à droite et les scores s'affichent à gauche
+  const scores = useRunScores(runId, latestArtifacts.qa_report ?? null).data ?? null
+  const showScores = ready && scores !== null
+
   const showSources = !failed && (stepIndex === 1 || stepIndex === 2)
   const visibleSources = data.sources.slice(0, reveal.sources).slice(-MAX_SOURCE_CARDS)
   const summaries = [sourcesSummary(reveal.sources), themeSummary(reveal)].filter(Boolean).join('. ')
@@ -181,8 +187,8 @@ export function GenerationScene(props: GenerationSceneProps) {
       <FlightLayer images={data.images} fates={fates} />
       <AuroraBackground tone={toneOf(shownStep)} paused={failed} fluted={fluted} />
       <LayoutGroup>
-        <div className="gb-scene-stage">
-          <div className="gb-scene-copy">
+        <div className={['gb-scene-stage', showScores ? 'has-scores' : ''].filter(Boolean).join(' ')}>
+          <m.div layout="position" transition={spring} className="gb-scene-copy">
             <div aria-live="polite" aria-atomic="true">
               <div className="gb-scene-stack">
                 <AnimatePresence initial={false}>
@@ -242,6 +248,8 @@ export function GenerationScene(props: GenerationSceneProps) {
               </AnimatePresence>
             </div>
 
+            <AnimatePresence>{showScores && <ScoresPanel key="scores" scores={scores} delay={reduce ? 0 : 0.45} />}</AnimatePresence>
+
             <AnimatePresence>
               {ready && (
                 <m.div key="ready" className="gb-scene-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...fade, delay: reduce ? 0 : 0.35 }}>
@@ -275,9 +283,9 @@ export function GenerationScene(props: GenerationSceneProps) {
                 </m.div>
               )}
             </AnimatePresence>
-          </div>
+          </m.div>
 
-          <div className="gb-scene-center">
+          <m.div layout="position" transition={spring} className="gb-scene-center">
             <AssemblyPhone
               data={data}
               reveal={reveal}
@@ -290,7 +298,7 @@ export function GenerationScene(props: GenerationSceneProps) {
               imageSrc={srcOf}
               imageFates={fates}
             />
-          </div>
+          </m.div>
 
           <div className="gb-scene-side" aria-hidden="true">
             <m.ul layout className="gb-scene-sources" data-testid="source-cards">

@@ -4,6 +4,7 @@ import type { EventSourceLike } from '../api/events'
 import { ASSEMBLY_PACING } from '../features/create/assembly'
 import { SCENE_PACING } from '../features/create/scene'
 import { GOODBARBER_CREATE_URL } from '../features/create/templates'
+import { scoresFromReport } from '../api/scores'
 import { fixtures } from '../fixtures'
 import { DEMO_RUN_SCENARIO } from '../fixtures/scenarios/demoRun'
 import { DESCRIPTION, fillAndCreate, fillForm, stepTitle } from './generateForm'
@@ -154,6 +155,19 @@ describe('scène de génération, mode Exemples', () => {
     const open = screen.getByRole('button', { name: 'Open my app in GoodBarber' })
     expect(open).toBeDisabled()
     expect(open).toHaveAccessibleDescription('This is an example: no real app was created.')
+    // métriques (ADR-076) : à gauche du téléphone, avant « Open my app in GoodBarber »
+    const scores = await screen.findByRole('region', { name: 'App readiness' })
+    expect(screen.getByTestId('readiness-score')).toHaveTextContent(`${Math.round(fixtures.qaReport.readiness_score!)}/100`)
+    expect(within(scores).getAllByTestId('axis-score').map((row) => row.getAttribute('data-axis'))).toEqual([
+      'visual_identity',
+      'section_structure',
+      'content_quality',
+      'information_reliability',
+      'navigation',
+    ])
+    expect(within(scores).getByText('Visual identity')).toBeInTheDocument()
+    expect(scores.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(document.querySelector('.gb-scene-stage')).toHaveClass('has-scores')
 
     fireEvent.click(screen.getByRole('link', { name: 'See how it was built' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument()
@@ -225,6 +239,8 @@ describe('génération en direct, mode API (routes provisoires)', () => {
         if (url === '/api/projects') return new Response(JSON.stringify({ project_id: 'prj_demo' }), { status: 201 })
         if (url === '/api/runs') return new Response(JSON.stringify({ run_id: 'run_demo1' }), { status: 201 })
         if (url.endsWith('/approve')) return new Response(null, { status: 204 })
+        if (url === '/api/runs/run_demo1/scores')
+          return new Response(JSON.stringify(scoresFromReport(fixtures.qaReport, 'run_demo1', 'prj_demo', 'qa_report:v1')), { status: 200 })
         return new Response('{}', { status: 404 })
       }),
     )
@@ -261,6 +277,9 @@ describe('génération en direct, mode API (routes provisoires)', () => {
     // mode API : le lien d'aperçu (https) est proposé, dans un nouvel onglet
     expect(screen.getByRole('link', { name: 'Open my app in GoodBarber' })).toHaveAttribute('href', 'https://preview.example/jardins-du-golfe')
     expect(screen.getByRole('link', { name: 'See how it was built' })).toHaveAttribute('href', '/studio?project=prj_demo&run=run_demo1')
+    // métriques lues sur GET /api/runs/{id}/scores
+    expect(await screen.findByRole('region', { name: 'App readiness' })).toBeInTheDocument()
+    expect(calls.some((call) => call.url === '/api/runs/run_demo1/scores' && call.method === 'GET')).toBe(true)
   })
 
   it('route de lancement absente (404) : message clair, le formulaire reste rempli', async () => {
