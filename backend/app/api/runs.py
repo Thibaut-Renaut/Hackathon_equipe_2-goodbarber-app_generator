@@ -33,6 +33,7 @@ from app.core.errors import AppError, ErrorCode
 from app.graph.build import NODE_ORDER
 from app.graph.runner import PipelineRunner
 from app.services.crawl import read_text
+from app.services.qa_rules import scores_view
 from app.storage.files import ProjectPaths
 
 DEMO_PAGE = Path(__file__).resolve().parents[1] / "static" / "demo.html"
@@ -256,6 +257,21 @@ def build_router() -> APIRouter:
         except AppError as exc:
             raise _http(exc) from exc
 
+    @router.get("/runs/{run_id}/scores")
+    async def scores(run_id: str, request: Request) -> dict[str, Any]:
+        """Application Readiness Score + 5 sous-scores (ADR-090), dès que le nœud qa a tourné
+        (après la décision sur le sync plan). Avant : available=false et le statut du run."""
+        r = runner(request)
+        try:
+            status = await r.status(run_id)
+        except AppError as exc:
+            raise _http(exc) from exc
+        base = {"run_id": run_id, "project_id": status.project_id, "run_status": status.status}
+        ref = status.refs.get("qa_report")
+        if ref is None:
+            return {**base, "available": False, "qa_report_ref": None}
+        report = r.deps.store.load(ref, status.project_id)
+        return {**base, "available": True, "qa_report_ref": ref, **scores_view(report)}
     @router.get("/projects/{project_id}/artifacts/{kind}/v{version}")
     def artifact_version(project_id: str, kind: str, version: int, request: Request) -> dict[str, Any]:
         """Version exacte, données brutes (une version est immuable, ADR-021)."""

@@ -110,7 +110,7 @@ Rappels GoodBarber (`docs/GOODBARBER_FINDINGS.md`) : Builder API `POST …/funct
 - Partir de **`main`** ; une branche par mission (`p09-sync`). Les anciennes branches (`p05-discovery`, `integration-p07`, `p0x-…`) sont entièrement contenues dans `main` : ne plus travailler dessus.
 - L'utilisateur a demandé : « tout ce que je pousse, merge-le sur main ». Pratique établie : commit sur la branche → push → fast-forward `main` → push. **Avant de pousser `main`, `git fetch`** : Ylan et Thibaut poussent aussi (Ylan fusionne par PR). Si `main` a avancé : fusionner `origin/main` dans la branche, relancer les tests, puis pousser.
 - Code d'un coéquipier : **branche tampon** (ex. `integration-p07`), fusion, tests + run réel, puis **demander à l'utilisateur** avant de mettre sur `main`.
-- Collisions de numéros d'ADR entre coéquipiers : renuméroter sans changer le contenu. **Dernière ADR : ADR-073 (068–072 = Studio de Thibaut sur `integration-p10`) → la prochaine est ADR-074.** Insérer la ligne après la précédente dans `docs/DECISIONS.md`.
+- Collisions de numéros d'ADR entre coéquipiers : renuméroter sans changer le contenu. **Dernière ADR : ADR-090 → la prochaine est ADR-091.** Insérer la ligne après la précédente dans `docs/DECISIONS.md`.
 - Messages de commit en français, terminés par la ligne `Co-Authored-By` demandée par l'environnement.
 
 ---

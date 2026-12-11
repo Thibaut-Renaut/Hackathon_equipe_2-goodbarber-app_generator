@@ -1,6 +1,9 @@
 {
   "description": "Chaque cas part d'un exemple valide, applique des patchs JSON (RFC 6902 : add/replace/remove) et DOIT être rejeté. Chaque cas teste une règle précise du contrat.",
   "cases": [
+    { "id": "qa.missing_axis_scores", "schema": "qa-report", "patch": [{ "op": "remove", "path": "/axis_scores" }], "rule": "qa-report 2.1.0 : sous-scores par axe obligatoires" },
+    { "id": "qa.axis_score_out_of_range", "schema": "qa-report", "patch": [{ "op": "replace", "path": "/axis_scores/0/score", "value": 120 }], "rule": "un sous-score est compris entre 0 et 100" },
+    { "id": "qa.unknown_axis", "schema": "qa-report", "patch": [{ "op": "replace", "path": "/axis_scores/0/axis_id", "value": "performance" }], "rule": "axes limités aux 5 axes du plan" },
     { "id": "fact.observed_without_evidence", "schema": "knowledge-fact", "patch": [{ "op": "replace", "path": "/evidence", "value": [] }], "rule": "observed ⇒ au moins une preuve" },
     { "id": "fact.inferred_without_reasoning", "schema": "knowledge-fact", "patch": [{ "op": "replace", "path": "/fact_kind", "value": "inferred" }], "rule": "inferred ⇒ inference.reason + based_on_fact_refs" },
     { "id": "fact.user_provided_without_intake_field", "schema": "knowledge-fact", "patch": [{ "op": "replace", "path": "/fact_kind", "value": "user_provided" }, { "op": "replace", "path": "/evidence", "value": [] }, { "op": "replace", "path": "/provenance", "value": [] }], "rule": "user_provided ⇒ user_input" },

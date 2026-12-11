@@ -44,6 +44,7 @@ describe('découpage du bundle', () => {
       'components/create/GenerationScene.tsx',
       'components/create/ImageFlights.tsx',
       'components/create/OneStepForm.tsx',
+      'components/create/ScoresPanel.tsx',
       'components/create/StepInput.tsx',
       'pages/Generate.tsx',
     ])
@@ -53,6 +54,8 @@ describe('découpage du bundle', () => {
     expect(importers('CylinderBackground')).toEqual(['components/create/OneStepForm.tsx'])
     expect(importers('StepInput')).toEqual(['components/create/OneStepForm.tsx'])
     expect(importers('AssemblyPhone')).toEqual(['components/create/GenerationScene.tsx'])
+    // métriques de l'app prête (ADR-090) : seulement dans la scène de génération
+    expect(importers('ScoresPanel')).toEqual(['components/create/GenerationScene.tsx'])
     // le cadre iPhone (sans motion) n'est plus utilisé que par le téléphone de la génération
     expect(importers('DeviceIphone')).toEqual(['components/create/AssemblyPhone.tsx'])
   })

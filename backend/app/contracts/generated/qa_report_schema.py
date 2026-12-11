@@ -18,11 +18,32 @@ class OverallStatus(Enum):
     blocked = 'blocked'
 
 
+class AxisId(Enum):
+    visual_identity = 'visual_identity'
+    section_structure = 'section_structure'
+    content_quality = 'content_quality'
+    information_reliability = 'information_reliability'
+    navigation = 'navigation'
+
+
+class AxisScore(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    axis_id: AxisId
+    label: Annotated[str, Field(min_length=1)]
+    score: Annotated[float | None, Field(ge=0.0, le=100.0)]
+    checks_run: Annotated[int, Field(ge=0)]
+    checks_passed: Annotated[int, Field(ge=0)]
+    check_ids: list[str]
+
+
 class Category(Enum):
     schema = 'schema'
     provenance = 'provenance'
     coverage = 'coverage'
     content = 'content'
+    structure = 'structure'
     brand = 'brand'
     navigation = 'navigation'
     asset_rights = 'asset_rights'
@@ -88,7 +109,7 @@ class QualityAssuranceReport(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    schema_version: Literal['2.0.0']
+    schema_version: Literal['2.1.0']
     project_id: common_schema.ProjectId
     run_id: common_schema.RunId
     created_at: common_schema.Timestamp
@@ -98,11 +119,17 @@ class QualityAssuranceReport(BaseModel):
     readiness_score: Annotated[
         float | None,
         Field(
-            description='Score calculé = part pondérée des checks passés (formule dans config/qa_rules.json). Jamais inventé.',
+            description='Application Readiness Score : part pondérée des checks réussis parmi les checks exécutés (formule dans config/qa_rules.json). Jamais inventé ; null si aucun check exécuté.',
             ge=0.0,
             le=100.0,
         ),
     ] = None
+    axis_scores: Annotated[
+        list[AxisScore],
+        Field(
+            description="Sous-scores par axe (identité visuelle, structure des rubriques, qualité des contenus, fiabilité des informations, navigation), même formule que readiness_score restreinte aux checks de l'axe (config/qa_rules.json > axes)."
+        ),
+    ]
     checks: list[Check]
     coverage_summary: CoverageSummary
     blocking_issues: list[str]

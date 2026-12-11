@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.local/schemas/qa-report.schema.json",
   "title": "Quality Assurance Report",
-  "description": "Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation.",
+  "description": "Contrôles déterministes (règles) + contrôles sémantiques optionnels (LLM). Vérifie le blueprint ET l'état réel GoodBarber après synchronisation. v2.1.0 (ADR-090) : sous-scores par axe (axis_scores) et catégorie structure.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "project_id", "run_id", "created_at", "overall_status", "checks", "coverage_summary", "blocking_issues", "recommended_actions"],
+  "required": ["schema_version", "project_id", "run_id", "created_at", "overall_status", "axis_scores", "checks", "coverage_summary", "blocking_issues", "recommended_actions"],
   "properties": {
-    "schema_version": { "const": "2.0.0" },
+    "schema_version": { "const": "2.1.0" },
     "project_id": { "$ref": "common.schema.json#/$defs/ProjectId" },
     "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
     "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
@@ -15,8 +15,25 @@
     "sync_plan_ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/ArtifactRef" }, { "type": "null" }] },
     "overall_status": { "enum": ["passed", "passed_with_warnings", "failed", "blocked"] },
     "readiness_score": {
-      "description": "Score calculé = part pondérée des checks passés (formule dans config/qa_rules.json). Jamais inventé.",
+      "description": "Application Readiness Score : part pondérée des checks réussis parmi les checks exécutés (formule dans config/qa_rules.json). Jamais inventé ; null si aucun check exécuté.",
       "type": ["number", "null"], "minimum": 0, "maximum": 100
+    },
+    "axis_scores": {
+      "description": "Sous-scores par axe (identité visuelle, structure des rubriques, qualité des contenus, fiabilité des informations, navigation), même formule que readiness_score restreinte aux checks de l'axe (config/qa_rules.json > axes).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis_id", "label", "score", "checks_run", "checks_passed", "check_ids"],
+        "properties": {
+          "axis_id": { "enum": ["visual_identity", "section_structure", "content_quality", "information_reliability", "navigation"] },
+          "label": { "type": "string", "minLength": 1 },
+          "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "checks_run": { "type": "integer", "minimum": 0 },
+          "checks_passed": { "type": "integer", "minimum": 0 },
+          "check_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
     },
     "checks": {
       "type": "array",
@@ -26,7 +43,7 @@
         "required": ["check_id", "category", "method", "status", "severity", "message"],
         "properties": {
           "check_id": { "type": "string" },
-          "category": { "enum": ["schema", "provenance", "coverage", "content", "brand", "navigation", "asset_rights", "goodbarber_compatibility", "sync", "security", "preview", "open_data", "cost"] },
+          "category": { "enum": ["schema", "provenance", "coverage", "content", "structure", "brand", "navigation", "asset_rights", "goodbarber_compatibility", "sync", "security", "preview", "open_data", "cost"] },
           "method": { "enum": ["rule", "llm_review", "remote_read", "human"] },
           "status": { "enum": ["passed", "warning", "failed", "not_run"] },
           "severity": { "enum": ["critical", "high", "medium", "low"] },

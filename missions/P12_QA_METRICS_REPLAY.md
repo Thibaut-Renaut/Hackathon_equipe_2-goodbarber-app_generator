@@ -26,7 +26,7 @@ Validation JSON/Pydantic ; provenance obligatoire ; couverture de tous les chunk
 Jeu de référence annoté pour 2–3 sites : sources attendues, faits attendus, contradictions, charte (couleurs/polices/logo), rubriques attendues, contenus adaptés. Mesurer précision, rappel, taux de faits sans preuve vérifiée, taux de JSON valide, contribution de chaque fournisseur de recherche (Exa/Tavily/Firecrawl), pertinence des rubriques, latence, coût. Ne jamais présenter un score de confiance comme une précision mesurée.
 
 ## QA d'un run
-Règles de `config/qa_rules.json` (méthode `rule`), lecture de l'état GoodBarber réel (`remote_read`), revue sémantique optionnelle (`llm_review`) ; `readiness_score` = formule documentée, jamais inventée ; problèmes bloquants et actions recommandées.
+Règles de `config/qa_rules.json` (méthode `rule`), lecture de l'état GoodBarber réel (`remote_read`), revue sémantique optionnelle (`llm_review`) ; `readiness_score` (Application Readiness Score) + 5 sous-scores `axis_scores` (identité visuelle, structure des rubriques, qualité des contenus, fiabilité des informations, navigation) = formule documentée dans `config/qa_rules.json`, jamais inventée (ADR-090) ; problèmes bloquants et actions recommandées.
 
 ## Métriques et coût
 `run-metrics` par nœud (durée, attente humaine, appels LLM, tokens, appels fournisseurs) ; coût calculé avec `config/pricing.json` (null si prix inconnu, affiché comme tel).

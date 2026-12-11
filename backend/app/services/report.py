@@ -86,11 +86,22 @@ def markdown_report(
             "",
             "## Contrôle qualité",
             "",
-            f"Statut : **{qa['overall_status']}** — score "
-            f"{qa['readiness_score'] if qa['readiness_score'] is not None else 'non calculé'}",
+            f"Statut : **{qa['overall_status']}** — Application Readiness Score "
+            f"**{qa['readiness_score'] if qa['readiness_score'] is not None else 'non calculé'}**/100",
             "",
+            "| Axe | Score | Contrôles réussis |",
+            "|---|---|---|",
         ]
+        lines += [
+            f"| {a['label']} | {a['score'] if a['score'] is not None else 'non calculé'} "
+            f"| {a['checks_passed']}/{a['checks_run']} |"
+            for a in qa.get("axis_scores", [])
+        ]
+        lines += ["", "Score heuristique déterministe (config/qa_rules.json), pas une précision mesurée.", ""]
         lines += [f"- [{c['status']}] {c['check_id']} : {c['message']}" for c in qa["checks"]]
+        if qa["recommended_actions"]:
+            lines += ["", "### Actions recommandées", ""]
+            lines += [f"- {a}" for a in qa["recommended_actions"]]
     if warnings:
         lines += ["", "## Avertissements", ""]
         lines += [f"- {w}" for w in warnings[:50]]

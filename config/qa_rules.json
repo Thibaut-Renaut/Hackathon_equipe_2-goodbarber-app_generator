@@ -1,22 +1,71 @@
 {
   "schema_version": "2.0.0",
-  "_doc": "Règles déterministes du QA et pondération du readiness_score (= somme des poids des checks passés / somme des poids des checks exécutés × 100).",
+  "_doc": "Règles déterministes du QA (services/qa_rules.py). Poids d'un check = severity_weights[sévérité] ; apport = poids × status_factors[statut] ; les checks not_run sont exclus. readiness_score (Application Readiness Score) = somme des apports / somme des poids des checks exécutés × 100, sur tous les checks ; chaque sous-score d'axe (axes) applique la même formule aux seuls checks de l'axe (null si aucun n'a été exécuté). ADR-090.",
   "severity_weights": { "critical": 5, "high": 3, "medium": 2, "low": 1 },
+  "status_factors": { "passed": 1.0, "warning": 0.5, "failed": 0.0 },
+  "thresholds": {
+    "sections_min": 3,
+    "sections_max": 9,
+    "nav_label_max_chars": 14,
+    "tab_bar_max_items": 5,
+    "content_title_max_chars": 60,
+    "content_summary_max_chars": 160,
+    "generated_share_max": 0.5,
+    "key_family_gaps_failed_from": 2
+  },
+  "axes": [
+    {
+      "axis_id": "visual_identity",
+      "label": "Identité visuelle",
+      "check_ids": ["brand.logo_present", "brand.colors_observed", "brand.contrast_aa", "brand.theme_matches_brand"]
+    },
+    {
+      "axis_id": "section_structure",
+      "label": "Structure des rubriques",
+      "check_ids": ["structure.section_count", "content.no_empty_section", "structure.sections_justified", "structure.unique_section_titles", "gb.all_sections_mapped_or_manual"]
+    },
+    {
+      "axis_id": "content_quality",
+      "label": "Qualité des contenus",
+      "check_ids": ["content.generated_flagged_and_in_review", "content.generated_share", "content.mobile_format", "content.no_outdated_used", "assets.no_unknown_rights_published"]
+    },
+    {
+      "axis_id": "information_reliability",
+      "label": "Fiabilité des informations",
+      "check_ids": ["prov.observed_have_verified_quote", "prov.refs_resolve", "prov.no_disputed_facts_used", "coverage.key_families_found"]
+    },
+    {
+      "axis_id": "navigation",
+      "label": "Navigation",
+      "check_ids": ["nav.items_point_to_existing_sections", "nav.pattern_fits_items", "nav.sections_reachable", "nav.label_length"]
+    }
+  ],
   "rules": [
-    { "check_id": "prov.observed_have_verified_quote", "category": "provenance", "severity": "critical" },
-    { "check_id": "prov.refs_resolve", "category": "provenance", "severity": "critical" },
-    { "check_id": "content.generated_flagged_and_in_review", "category": "content", "severity": "high" },
-    { "check_id": "content.no_empty_section", "category": "content", "severity": "high" },
-    { "check_id": "nav.items_point_to_existing_sections", "category": "navigation", "severity": "critical" },
-    { "check_id": "nav.label_length", "category": "navigation", "severity": "low" },
-    { "check_id": "brand.contrast_aa", "category": "brand", "severity": "medium" },
-    { "check_id": "brand.logo_present", "category": "brand", "severity": "medium" },
-    { "check_id": "assets.no_unknown_rights_published", "category": "asset_rights", "severity": "high" },
-    { "check_id": "gb.all_sections_mapped_or_manual", "category": "goodbarber_compatibility", "severity": "high" },
-    { "check_id": "sync.remote_state_matches_plan", "category": "sync", "severity": "critical" },
-    { "check_id": "preview.captured", "category": "preview", "severity": "medium" },
-    { "check_id": "open_data.license_cited", "category": "open_data", "severity": "medium" },
-    { "check_id": "cost.within_budget", "category": "cost", "severity": "low" },
-    { "check_id": "coverage.key_families_found", "category": "coverage", "severity": "medium" }
+    { "check_id": "brand.logo_present", "category": "brand", "severity": "medium", "action": "Fournir un logo de bonne qualité (SVG ou PNG transparent) et le reporter dans l'app." },
+    { "check_id": "brand.colors_observed", "category": "brand", "severity": "medium", "action": "Vérifier la couleur principale de l'app : elle n'est pas reprise telle quelle du site." },
+    { "check_id": "brand.contrast_aa", "category": "brand", "severity": "medium", "action": "Corriger les couleurs de texte dont le contraste est insuffisant (WCAG AA)." },
+    { "check_id": "brand.theme_matches_brand", "category": "brand", "severity": "low", "action": "Aligner le thème de l'app sur le thème mobile de la charte." },
+    { "check_id": "structure.section_count", "category": "structure", "severity": "medium", "action": "Revoir le nombre de rubriques (3 à 9 recommandées)." },
+    { "check_id": "content.no_empty_section", "category": "structure", "severity": "high", "action": "Alimenter ou retirer les rubriques sans source de contenu." },
+    { "check_id": "structure.sections_justified", "category": "structure", "severity": "low", "action": "Rattacher chaque rubrique à des faits, contenus ou fonctionnalités." },
+    { "check_id": "structure.unique_section_titles", "category": "structure", "severity": "low", "action": "Renommer les rubriques portant le même titre." },
+    { "check_id": "gb.all_sections_mapped_or_manual", "category": "goodbarber_compatibility", "severity": "high", "action": "Traiter à la main ou remplacer les rubriques non réalisables dans GoodBarber." },
+    { "check_id": "content.generated_flagged_and_in_review", "category": "content", "severity": "high", "action": "Signaler et faire valider les contenus générés." },
+    { "check_id": "content.generated_share", "category": "content", "severity": "medium", "action": "Faire relire les contenus générés par l'organisation avant publication." },
+    { "check_id": "content.mobile_format", "category": "content", "severity": "low", "action": "Raccourcir les titres et résumés trop longs pour le mobile." },
+    { "check_id": "content.no_outdated_used", "category": "content", "severity": "medium", "action": "Retirer ou mettre à jour les contenus périmés ou rejetés." },
+    { "check_id": "assets.no_unknown_rights_published", "category": "asset_rights", "severity": "high", "action": "Confirmer les droits d'utilisation des médias ou les remplacer." },
+    { "check_id": "prov.observed_have_verified_quote", "category": "provenance", "severity": "critical", "action": "Écarter les faits observés dont la citation n'a pas été retrouvée." },
+    { "check_id": "prov.refs_resolve", "category": "provenance", "severity": "critical", "action": "Corriger les références du blueprint qui ne pointent vers rien." },
+    { "check_id": "prov.no_disputed_facts_used", "category": "provenance", "severity": "medium", "action": "Faire trancher les informations contestées ou périmées utilisées par l'app." },
+    { "check_id": "coverage.key_families_found", "category": "coverage", "severity": "medium", "action": "Compléter les informations essentielles manquantes (questions à l'organisation)." },
+    { "check_id": "nav.items_point_to_existing_sections", "category": "navigation", "severity": "critical", "action": "Corriger la navigation : chaque entrée doit ouvrir une rubrique existante." },
+    { "check_id": "nav.pattern_fits_items", "category": "navigation", "severity": "medium", "action": "Choisir un modèle de navigation adapté au nombre d'entrées." },
+    { "check_id": "nav.sections_reachable", "category": "navigation", "severity": "medium", "action": "Rendre chaque rubrique accessible (menu ou accueil)." },
+    { "check_id": "nav.label_length", "category": "navigation", "severity": "low", "action": "Raccourcir les libellés de navigation (14 caractères au plus)." },
+    { "check_id": "sync.remote_state_matches_plan", "category": "sync", "severity": "critical", "action": "Relire l'état GoodBarber et reprendre les opérations non vérifiées." },
+    { "check_id": "preview.captured", "category": "preview", "severity": "medium", "action": "Capturer l'aperçu GoodBarber après synchronisation." },
+    { "check_id": "open_data.license_cited", "category": "open_data", "severity": "medium", "action": "Citer la licence de chaque jeu open data utilisé." },
+    { "check_id": "cost.within_budget", "category": "cost", "severity": "low", "action": "Réduire le profil de limites ou relever le budget du run." }
   ]
 }
