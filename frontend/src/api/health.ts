@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiGet } from './client'
+import { endpoints } from './endpoints'
 
 export type Health = { status: string; schema_version: string }
 
-export async function fetchHealth(): Promise<Health> {
-  const response = await fetch('/api/health')
-  if (!response.ok) throw new Error(`API ${response.status}`)
-  return response.json()
+export function fetchHealth(signal?: AbortSignal): Promise<Health> {
+  return apiGet<Health>(endpoints.health(), { signal, timeoutMs: 5_000 })
 }
 
 export function useHealth() {
-  return useQuery({ queryKey: ['health'], queryFn: fetchHealth, refetchInterval: 10_000, retry: false })
+  return useQuery({ queryKey: ['health'], queryFn: ({ signal }) => fetchHealth(signal), refetchInterval: 10_000, retry: false })
 }

@@ -1,0 +1,8 @@
+{
+  "schema_version": "2.0.0",
+  "project_id": "prj_demo",
+  "market_context": [],
+  "entities": [],
+  "opportunities": [],
+  "limitations": ["Module désactivé dans le profil demo (P2)."]
+}

@@ -7,6 +7,10 @@ GET  /api/runs/{run_id}/events                       SSE ; reprise via l'en-têt
 GET  /api/runs/{run_id}/events/history               événements déjà publiés (?after=seq)
 POST /api/runs/{run_id}/approve                      décision humaine sur l'interruption en cours
 GET  /api/projects/{project_id}/artifacts/{kind}/latest   dernière version d'un artefact
+GET  /api/projects/{project_id}/artifacts/{kind}/v{n}     version exacte (données brutes, Studio)
+GET  /api/projects/{project_id}/assets/{asset_id}         fichier d'un média téléchargé (Studio)
+GET  /api/projects/{project_id}/artifacts/goodbarber_sync_plan/v{n}/screenshots/{i}  capture de l'aperçu
+GET  /api/projects/{project_id}/facts/{fact_id}           un fait prouvé (Studio)
 GET  /api/platforms                                  plateformes excluables (menu « ne pas chercher sur »)
 Aucune écriture GoodBarber sans passage par /approve (interrupt LangGraph). Erreurs : codes de agent-result.
 """
@@ -14,13 +18,14 @@ Aucune écriture GoodBarber sans passage par /approve (interrupt LangGraph). Err
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.config import get_settings
@@ -41,6 +46,9 @@ _STATUS = {
 
 
 class ProjectIn(BaseModel):
+    """Saisie du projet : forme courte (/demo : url, name) ou `project-intake` du Studio (entity_name, urls,
+    run_settings), ramenée à la forme courte (ADR-089)."""
+
     url: str | None = Field(default=None, min_length=8, max_length=2000)  # facultatif : recherche par nom
     name: str | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
@@ -49,6 +57,27 @@ class ProjectIn(BaseModel):
     language: str | None = Field(default=None, max_length=10)
     profile: Literal["demo", "full"] = "demo"
     autonomy: Literal["review_before_sync", "review_each_stage", "auto"] = "review_before_sync"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _from_intake(cls, data: Any) -> Any:
+        if isinstance(data, dict) and ("entity_name" in data or "urls" in data):
+            urls = [u for u in data.get("urls") or [] if isinstance(u, str)]
+            settings = data.get("run_settings") or {}
+            short = {
+                "url": data.get("url") or (urls[0] if urls else None),
+                "name": data.get("name") or data.get("entity_name"),
+                "description": data.get("description"),
+                "location_hint": data.get("location_hint"),
+                "country": data.get("country"),
+                "language": data.get("language"),
+            }
+            if settings.get("profile") in ("demo", "full"):
+                short["profile"] = settings["profile"]
+            if settings.get("autonomy") in ("review_before_sync", "review_each_stage", "auto"):
+                short["autonomy"] = settings["autonomy"]
+            return {k: v for k, v in short.items() if v is not None}
+        return data
 
     @model_validator(mode="after")
     def _url_or_name(self) -> ProjectIn:
@@ -69,7 +98,8 @@ class RunIn(BaseModel):
 
 
 class DecisionIn(BaseModel):
-    decision: Literal["approved", "rejected", "needs_changes", "deferred"]
+    # le Studio envoie {review_id} (ou rien) pour « Looks good » : approbation par défaut (ADR-089)
+    decision: Literal["approved", "rejected", "needs_changes", "deferred"] = "approved"
     reviewer: str | None = Field(default=None, max_length=100)
     comments: list[str] = Field(default_factory=list, max_length=20)
 
@@ -153,19 +183,21 @@ def build_router() -> APIRouter:
 
     @router.get("/runs/{run_id}/events")
     async def stream(
-        run_id: str, request: Request, last_event_id: str | None = Header(default=None)
+        run_id: str,
+        request: Request,
+        last_event_id: str | None = Header(default=None),
+        last_seq: int = 0,  # reprise du Studio (?last_seq=N), en plus de l'en-tête Last-Event-ID
     ) -> StreamingResponse:
-        try:
-            last_seq = int(last_event_id or 0)
-        except ValueError:
-            last_seq = 0
+        with contextlib.suppress(ValueError):
+            last_seq = max(last_seq, int(last_event_id or 0))
         bus = runner(request).deps.events
 
         async def events() -> AsyncIterator[str]:
             async for event in bus.subscribe(run_id, last_seq):
                 if await request.is_disconnected():
                     return
-                yield f"id: {event['seq']}\nevent: {event['type']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"  # noqa: E501
+                # sans champ `event:` (contrat du Studio, EVENTS_CONTRACT.md) : le type est dans le JSON
+                yield f"id: {event['seq']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
         return StreamingResponse(
             events(),
@@ -189,7 +221,7 @@ def build_router() -> APIRouter:
                     "retryable": False,
                 },
             )
-        spawn(r.resume(run_id, body.model_dump()))
+        spawn(r.resume(run_id, body.model_dump(include={"decision", "reviewer", "comments"})))
         return {"run_id": run_id, "decision": body.decision, "interrupt": status.interrupt}
 
     @router.post("/runs/{run_id}/resume", status_code=202)
@@ -223,6 +255,53 @@ def build_router() -> APIRouter:
             return {"ref": ref, "status": store.status(ref, project_id), "data": store.load(ref, project_id)}
         except AppError as exc:
             raise _http(exc) from exc
+
+    @router.get("/projects/{project_id}/artifacts/{kind}/v{version}")
+    def artifact_version(project_id: str, kind: str, version: int, request: Request) -> dict[str, Any]:
+        """Version exacte, données brutes (une version est immuable, ADR-021)."""
+        try:
+            return runner(request).deps.store.load(f"{kind}:v{version}", project_id)
+        except AppError as exc:
+            raise _http(exc) from exc
+
+    def _project_file(project_id: str, request: Request, relative: str | None) -> FileResponse:
+        """Fichier du dossier du projet, jamais en dehors (chemins relatifs stockés dans les artefacts)."""
+        root = ProjectPaths(project_id, runner(request).deps.data_dir).root.resolve()
+        if relative:
+            path = Path(relative)
+            path = (path if path.is_absolute() else root / path).resolve()
+            if path.is_relative_to(root) and path.is_file():
+                return FileResponse(path)
+        raise HTTPException(
+            404, detail={"code": "not_found", "message": "Fichier introuvable", "retryable": False}
+        )
+
+    @router.get("/projects/{project_id}/assets/{asset_id}")
+    def asset_file(project_id: str, asset_id: str, request: Request) -> FileResponse:
+        assets = runner(request).deps.assets.list(project_id)
+        asset = next((a for a in assets if a.get("asset_id") == asset_id), None)
+        return _project_file(project_id, request, (asset or {}).get("local_path"))
+
+    @router.get("/projects/{project_id}/artifacts/goodbarber_sync_plan/v{version}/screenshots/{index}")
+    def sync_screenshot(project_id: str, version: int, index: int, request: Request) -> FileResponse:
+        try:
+            plan = runner(request).deps.store.load(f"goodbarber_sync_plan:v{version}", project_id)
+        except AppError as exc:
+            raise _http(exc) from exc
+        shots = ((plan.get("preview") or {}).get("screenshot_paths")) or []
+        return _project_file(project_id, request, shots[index] if 0 <= index < len(shots) else None)
+
+    @router.get("/projects/{project_id}/facts/{fact_id}")
+    def fact(project_id: str, fact_id: str, request: Request) -> dict[str, Any]:
+        try:
+            data = runner(request).deps.facts.get(fact_id)
+        except AppError as exc:
+            raise _http(exc) from exc
+        if data.get("project_id") not in (None, project_id):
+            raise HTTPException(
+                404, detail={"code": "not_found", "message": "Fait introuvable", "retryable": False}
+            )
+        return data
 
     @router.get("/runs/{run_id}/export")
     async def export(run_id: str, request: Request, markdown: bool = True) -> dict[str, Any]:
@@ -261,7 +340,12 @@ def demo_router() -> APIRouter:
     router = APIRouter()
 
     @router.get("/demo", include_in_schema=False)
-    def demo_page() -> FileResponse:
+    def demo_page() -> RedirectResponse:
+        """ADR-089 — démo = parcours client du Studio (/generate) ; ancienne page : /demo/legacy."""
+        return RedirectResponse(get_settings().studio_url.rstrip("/") + "/generate")
+
+    @router.get("/demo/legacy", include_in_schema=False)
+    def legacy_demo_page() -> FileResponse:
         return FileResponse(DEMO_PAGE, media_type="text/html")
 
     return router
