@@ -330,8 +330,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 50% 56% at 50% 50%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0.7) 88%, rgba(255, 255, 255, 0.5) 100%),
-    linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4));
+    radial-gradient(ellipse 50% 56% at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.85) 60%, rgba(255, 255, 255, 0.6) 88%, rgba(255, 255, 255, 0.4) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3));
   /* le haut reste au dégradé crème de la page (comme sur /) : le voile n'arrive qu'au niveau du cylindre */
   -webkit-mask-image: linear-gradient(transparent, #000 25%);
   mask-image: linear-gradient(transparent, #000 25%);
