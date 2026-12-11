@@ -196,7 +196,8 @@ def build_router() -> APIRouter:
             async for event in bus.subscribe(run_id, last_seq):
                 if await request.is_disconnected():
                     return
-                yield f"id: {event['seq']}\nevent: {event['type']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"  # noqa: E501
+                # sans champ `event:` (contrat du Studio, EVENTS_CONTRACT.md) : le type est dans le JSON
+                yield f"id: {event['seq']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
         return StreamingResponse(
             events(),

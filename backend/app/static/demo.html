@@ -117,10 +117,10 @@ const machineMs = () => Date.now() - clock.t0 - clock.humanMs - (clock.askedAt ?
 
 function listen(runId) {
   es = new EventSource(`/api/runs/${runId}/events`);
-  es.onmessage = () => {};
-  for (const t of EVENTS) {
-    es.addEventListener(t, (ev) => { const d = JSON.parse(ev.data); log(`${d.ts.slice(11,19)}  ${d.node.padEnd(22)} ${d.message}`); });
-  }
+  es.onmessage = (ev) => {  // trames sans nom : le type est dans le JSON
+    const d = JSON.parse(ev.data);
+    if (EVENTS.includes(d.type)) log(`${d.ts.slice(11,19)}  ${d.node.padEnd(22)} ${d.message}`);
+  };
 }
 
 async function follow(runId) {
