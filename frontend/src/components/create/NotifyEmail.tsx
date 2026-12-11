@@ -5,10 +5,10 @@ import { isValidEmail } from '../../features/create/capabilities'
 type State = 'idle' | 'sending' | 'sent' | 'error'
 
 /**
- * « Prévenez-moi » (P10I, préparé) : affiché seulement si `CLIENT_CAPABILITIES.emailWhenReady` est vrai, ou en
- * développement avec `?capabilities=email` (`simulated`).
- * SIMULATION : avec `simulated`, AUCUN appel réseau n'est fait et l'adresse n'est envoyée nulle part ; l'état
- * « Sent » est affiché après un court délai, pour vérifier le rendu seulement.
+ * « Prévenez-moi » (P10I) : toujours affiché en mode Exemples (simulé) ; en mode API seulement si
+ * `CLIENT_CAPABILITIES.emailWhenReady` est vrai (ou en développement avec `?capabilities=email`, simulé).
+ * SIMULATION : avec `simulated`, AUCUN appel réseau n'est fait et l'adresse n'est gardée nulle part (ni
+ * localStorage ni autre stockage : seulement l'état du champ) ; la confirmation s'affiche après un court délai.
  */
 export function NotifyEmail({ runId, simulated }: { runId: string | null; simulated: boolean }) {
   const id = useId()
@@ -29,6 +29,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
       else if (runId) await requestReadyEmail(runId, email.trim())
       else throw new Error('run_id absent')
       setState('sent')
+      setEmail('') // l'adresse n'est pas gardée après l'envoi
     } catch {
       setState('error')
     }
@@ -37,7 +38,7 @@ export function NotifyEmail({ runId, simulated }: { runId: string | null; simula
   if (state === 'sent') {
     return (
       <p className="gb-notify gb-notify-sent" role="status" data-testid="notify-email">
-        Sent. We'll email you when your app is ready.
+        Done, we'll email you when it's ready.
       </p>
     )
   }

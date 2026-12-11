@@ -4,7 +4,7 @@
 import { act, fireEvent, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import recorded from '../data/corsica-ferries-final.json'
-import { devPreviews, isValidEmail, safeHttpsUrl } from '../features/create/capabilities'
+import { devPreviews, isValidEmail, notifyEmailMode, safeHttpsUrl } from '../features/create/capabilities'
 import { currentStage, formatElapsed, LIVE_LOG_PACING, liveLogLines, logGapMs, STAGE_LABELS, type LiveLogLine } from '../features/create/liveLog'
 import { SCENE_PACING } from '../features/create/scene'
 import { useLiveLog, useStageTimer, useThrottledAnnouncement } from '../features/create/useLiveLog'
@@ -246,31 +246,37 @@ describe('e-mail et QR code : préparés, invisibles par défaut', () => {
     for (const bad of ['', 'marie', 'marie@', '@exemple.fr', 'marie@exemple', 'ma rie@exemple.fr']) expect(isValidEmail(bad)).toBe(false)
   })
 
-  it('pendant la génération : logs visibles, aucun champ e-mail par défaut', async () => {
-    renderApp('/generate?replay=instant')
-    fireEvent.click(await fillForm({ name: 'Hôtel' }))
-    expect(await screen.findByTestId('live-log')).toBeInTheDocument()
-    expect(await screen.findByTestId('live-log-current')).toBeInTheDocument()
-    expect(screen.queryByTestId('notify-email')).toBeNull()
-    expect(screen.queryByRole('textbox', { name: /email/i })).toBeNull()
+  it('mode du champ : Exemples toujours simulé ; API caché tant que emailWhenReady est faux', () => {
+    expect(notifyEmailMode({ demo: true, enabled: false, devPreview: false })).toBe('simulated')
+    expect(notifyEmailMode({ demo: true, enabled: true, devPreview: false })).toBe('simulated')
+    expect(notifyEmailMode({ demo: false, enabled: false, devPreview: false })).toBe('hidden')
+    expect(notifyEmailMode({ demo: false, enabled: true, devPreview: false })).toBe('live')
+    expect(notifyEmailMode({ demo: false, enabled: false, devPreview: true })).toBe('simulated')
   })
 
-  it('?capabilities=email (développement) : champ visible, format vérifié, envoi simulé', async () => {
-    renderApp('/generate?replay=instant&capabilities=email')
+  it('mode Exemples, sans paramètre : logs et champ visibles, format vérifié, envoi simulé sans réseau ni stockage', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    renderApp('/generate?replay=instant')
     fireEvent.click(await fillForm({ name: 'Hôtel' }))
-    const field = await screen.findByLabelText('Leave your email, we’ll let you know when your app is ready.'.replace('’', "'"))
+    expect(await screen.findByTestId('live-log-current')).toBeInTheDocument()
+    const field = await screen.findByLabelText("Leave your email, we'll let you know when your app is ready.")
     expect(screen.getByText('Used only to send this notification.')).toBeInTheDocument()
     fireEvent.change(field, { target: { value: 'marie@' } })
     fireEvent.click(screen.getByRole('button', { name: 'Notify me' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Please enter a valid email address.')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    setItem.mockClear()
     fireEvent.change(field, { target: { value: 'marie@exemple.fr' } })
     fireEvent.click(screen.getByRole('button', { name: 'Notify me' }))
-    expect(await screen.findByText('Sent. We’ll email you when your app is ready.'.replace('’', "'"))).toBeInTheDocument()
-    // simulation : aucun appel réseau
+    expect(await screen.findByText("Done, we'll email you when it's ready.")).toBeInTheDocument()
+    // simulation : aucun appel réseau, l'adresse n'est écrite nulle part
     expect(fetchSpy).not.toHaveBeenCalled()
+    for (const call of setItem.mock.calls) expect(String(call[1])).not.toContain('marie@exemple.fr')
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('marie@exemple.fr')
+    expect(document.body.innerHTML).not.toContain('marie@exemple.fr')
     fetchSpy.mockRestore()
+    setItem.mockRestore()
   })
 
   it('QR code : absent sans lien réel (run enregistré), présent avec ?qr= en développement', async () => {

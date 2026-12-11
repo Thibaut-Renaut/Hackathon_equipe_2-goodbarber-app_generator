@@ -154,7 +154,7 @@ Donnée absente (artefact non annoncé ou non servi, logo en erreur) : l'éléme
 - un événement `notification_scheduled` (puis `notification_sent` / `notification_failed`) avec `data: { channel: "email" }` sans l'adresse, pour confirmer au client que l'envoi est bien prévu ;
 - une capacité annoncée par le backend (par exemple `GET /api/health` → `features.email_notifications: true`) pour que le front n'affiche le champ que si l'envoi existe.
 
-Préparé côté front en P10I (`components/create/NotifyEmail.tsx`, masqué) : sous le texte de la scène, pendant la génération seulement. Appel prévu `POST /api/runs/{run_id}/notify` (`api/runs.ts` → `requestReadyEmail`), corps `{ "email": "<adresse>" }`, format vérifié côté front (le backend reste juge). Réponses attendues :
+Préparé côté front en P10I (`components/create/NotifyEmail.tsx`) : sous le texte de la scène, pendant la génération seulement. **Mode Exemples : toujours affiché, envoi simulé** (aucun appel réseau, aucune adresse gardée ; confirmation « Done, we'll email you when it's ready. »). **Mode API : masqué** tant que `emailWhenReady` est faux. Appel prévu `POST /api/runs/{run_id}/notify` (`api/runs.ts` → `requestReadyEmail`), corps `{ "email": "<adresse>" }`, format vérifié côté front (le backend reste juge). Réponses attendues :
 
 | Code | Sens | Affichage |
 |---|---|---|

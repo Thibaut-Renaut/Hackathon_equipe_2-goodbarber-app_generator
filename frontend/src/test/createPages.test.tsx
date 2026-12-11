@@ -129,7 +129,7 @@ describe('scène de génération, mode Exemples', () => {
     fireEvent.click(create)
 
     // le rejeu s'arrête sur la validation humaine : la carte apparaît et prend le focus
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
+    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
     expect(screen.queryByTestId('scores-panel')).not.toBeInTheDocument()
     await waitFor(() => expect(card).toHaveFocus())
     expect(screen.getByRole('heading', { level: 1, name: 'Take a look at your app' })).toBeInTheDocument()

@@ -19,7 +19,7 @@ import { useImageLoads } from '../../features/create/useImageLoads'
 import { useLongWait } from '../../features/create/useLongWait'
 import { currentStage, liveLogLines, logGapMs } from '../../features/create/liveLog'
 import { useLiveLog, useStageTimer } from '../../features/create/useLiveLog'
-import { CLIENT_CAPABILITIES, safeHttpsUrl, type DevPreviews } from '../../features/create/capabilities'
+import { CLIENT_CAPABILITIES, notifyEmailMode, safeHttpsUrl, type DevPreviews } from '../../features/create/capabilities'
 import type { ReplaySpeed } from '../../api/events'
 import type { WorkflowEvent } from '../../types/generated'
 import { AppQrCode } from './AppQrCode'
@@ -205,8 +205,8 @@ export function GenerationScene(props: GenerationSceneProps) {
   const shownLines = useLiveLog(logLines, props.skipAssembly ? 0 : logGapMs(demo, props.replaySpeed))
   const stage = useMemo(() => currentStage(events), [events])
   const elapsedMs = useStageTimer(ready || failed || beat === 'review' ? null : stage, !demo)
-  const emailSimulated = !CLIENT_CAPABILITIES.emailWhenReady && Boolean(props.devPreviews?.email)
-  const showEmail = (CLIENT_CAPABILITIES.emailWhenReady || emailSimulated) && !showSummary && !failed
+  const email = notifyEmailMode({ demo, enabled: CLIENT_CAPABILITIES.emailWhenReady, devPreview: Boolean(props.devPreviews?.email) })
+  const showEmail = email !== 'hidden' && !showSummary && !failed
   // QR code : un lien réel seulement (aperçu de l'API), ou le lien de vérification en développement
   const qrUrl = props.devPreviews?.qrUrl ?? safeHttpsUrl(link)
 
@@ -272,8 +272,8 @@ export function GenerationScene(props: GenerationSceneProps) {
               </AnimatePresence>
             </div>
 
-            {/* « prévenez-moi » : derrière CLIENT_CAPABILITIES.emailWhenReady (désactivé : aucun champ affiché) */}
-            {showEmail && <NotifyEmail runId={runId} simulated={emailSimulated} />}
+            {/* « prévenez-moi » : mode Exemples, toujours (envoi simulé) ; mode API, derrière CLIENT_CAPABILITIES.emailWhenReady */}
+            {showEmail && <NotifyEmail runId={runId} simulated={email === 'simulated'} />}
 
             <AnimatePresence>
               {showSummary && (

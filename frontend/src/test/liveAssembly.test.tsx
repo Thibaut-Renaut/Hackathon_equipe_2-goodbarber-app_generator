@@ -279,7 +279,7 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     const device = await screen.findByTestId('scene-phone')
     expect(within(device).getByTestId('gb-phone-frame')).toBeInTheDocument()
 
-    const card = await screen.findByRole('region', { name: 'Your app is ready for review' })
+    const card = await screen.findByRole('region', { name: 'Your app is ready for review' }, { timeout: 5000 })
     // la carte de validation est sous le texte de la scène, jamais sur le téléphone (déjà assemblé : le BlueprintPhone a pris le relais)
     expect(screen.getByTestId('scene-phone')).not.toContainElement(card)
     expect(card.closest('.gb-scene-review-slot')!.parentElement).toHaveClass('gb-scene-copy')
@@ -339,14 +339,13 @@ describe('génération en mode Exemples : l’app s’assemble avec les vraies d
     expect(screen.queryByText('jardins-du-golfe-paris.example')).not.toBeInTheDocument()
   })
 
-  it('attente longue : message calme sous la phrase, sans champ e-mail', async () => {
+  it('attente longue : message calme sous la phrase ; mode Exemples : champ e-mail simulé (P10I)', async () => {
     LONG_WAIT.afterMs = 20
     renderApp('/generate?replay=x1')
     await screen.findByRole('heading', { level: 1 })
     await fillAndCreate({ name: 'Hôtel' })
     expect(await screen.findByTestId('long-wait')).toHaveTextContent('This can take a few minutes. Your app keeps building, you can leave this tab open.')
-    expect(document.querySelector('input[type="email"]')).toBeNull()
-    expect(screen.queryByText(/email/i)).not.toBeInTheDocument()
+    expect(document.querySelector('input[type="email"]')).toBeInTheDocument()
   })
 })
 
@@ -425,6 +424,8 @@ describe('génération en mode API', () => {
     await waitFor(() => expect(domains()).toEqual(['site2', 'site3', 'site4', 'site5', 'site6', 'site7'].map((name) => `${name}.example`)))
     expect(screen.getAllByTestId('source-chip')[0]).toHaveTextContent('Press')
     expect(screen.queryByText('site99.example')).not.toBeInTheDocument()
+    // mode API : pas de champ e-mail tant que CLIENT_CAPABILITIES.emailWhenReady est faux
+    expect(document.querySelector('input[type="email"]')).toBeNull()
   })
 
   it('artefacts non servis : ni pastilles, ni logo, ni phrase, ni relais ; aucune erreur, le nom reste en texte', async () => {

@@ -39,6 +39,17 @@ export function safeHttpsUrl(value: string | null | undefined): string | null {
   }
 }
 
+/**
+ * Champ « prévenez-moi » : caché, simulé (aucun appel réseau, aucune adresse gardée) ou réel.
+ * Mode Exemples : toujours affiché, envoi simulé. Mode API : réel si `emailWhenReady`, sinon caché
+ * (sauf vérification de rendu en développement, simulée).
+ */
+export function notifyEmailMode({ demo, enabled, devPreview }: { demo: boolean; enabled: boolean; devPreview: boolean }): 'hidden' | 'simulated' | 'live' {
+  if (demo) return 'simulated'
+  if (enabled) return 'live'
+  return devPreview ? 'simulated' : 'hidden'
+}
+
 /** Format d'adresse e-mail accepté par le champ (vérification simple ; le backend reste juge). */
 export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim()) && value.trim().length <= 254
